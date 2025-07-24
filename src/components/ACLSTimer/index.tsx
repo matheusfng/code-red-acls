@@ -3,6 +3,7 @@ import { useACLSTimer } from '@/hooks/useACLSTimer';
 import { useMedications } from '@/hooks/useMedications';
 import { useAudio } from '@/hooks/useAudio';
 import { useWakeLock } from '@/hooks/useWakeLock';
+import { useAIReport } from '@/hooks/useAIReport';
 import { TimerDisplay } from './TimerDisplay';
 import { ControlButtons } from './ControlButtons';
 import { PulseCheckAlert } from './PulseCheckAlert';
@@ -11,12 +12,15 @@ import { ActionLog } from './ActionLog';
 import { ChecklistPanel } from './ChecklistPanel';
 import { ArrestTypeSelector } from './ArrestTypeSelector';
 import { SessionSummary } from './SessionSummary';
+import { ReportActions } from './ReportActions';
+import { ReportPanel } from './ReportPanel';
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
   const medications = useMedications();
   const { playAlert, playMetronome } = useAudio();
   const { toggleWakeLock, isActive: wakeLockActive } = useWakeLock();
+  const aiReport = useAIReport();
   
   const [arrestType, setArrestType] = useState('');
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -62,9 +66,25 @@ export const ACLSTimer: React.FC = () => {
   const handleReset = () => {
     timer.resetTimer();
     medications.clearAll();
+    aiReport.clearReport();
     setArrestType('');
     setCheckedItems({});
     setMetronomeActive(false);
+  };
+
+  const handleGenerateReport = () => {
+    const reportData = {
+      arrestType,
+      startTime: timer.startTime,
+      endTime: timer.endTime,
+      totalSeconds: timer.totalSeconds,
+      completedCycles: timer.completedCycles,
+      medications: medications.medications,
+      shockLog: medications.shockLog,
+      checkedItems,
+    };
+    
+    aiReport.generateReport(reportData, timer.formatTime);
   };
 
   const toggleCheck = (item: string) => {
@@ -75,6 +95,9 @@ export const ACLSTimer: React.FC = () => {
   const isEpinephrineUrgent = medications.isEpinephrineUrgent(timer.totalSeconds);
   const medicationCounts = medications.getMedicationCounts();
   const { defibrillations, cardioversions } = medications.getShockCounts();
+
+  // Verificar se há dados suficientes para gerar relatório
+  const hasReportData = timer.totalSeconds > 0 || medications.medications.length > 0 || medications.shockLog.length > 0;
 
   return (
     <div className={`min-h-screen bg-background text-foreground p-4 transition-all duration-300 ${
@@ -172,7 +195,32 @@ export const ACLSTimer: React.FC = () => {
           totalShocks={defibrillations + cardioversions}
           formatTime={timer.formatTime}
         />
+
+        {/* Report Actions */}
+        <ReportActions
+          hasData={hasReportData}
+          hasReport={!!aiReport.report}
+          isGenerating={aiReport.isGenerating}
+          onGenerateReport={handleGenerateReport}
+          onShowReport={() => aiReport.setShowReportPanel(true)}
+          onCopy={aiReport.copyToClipboard}
+          onDownload={aiReport.downloadReport}
+          onShareWhatsApp={aiReport.shareViaWhatsApp}
+          reportPreview={aiReport.report}
+        />
       </div>
+
+      {/* Report Modal */}
+      <ReportPanel
+        isOpen={aiReport.showReportPanel}
+        onClose={() => aiReport.setShowReportPanel(false)}
+        report={aiReport.report}
+        isGenerating={aiReport.isGenerating}
+        onDownload={aiReport.downloadReport}
+        onCopy={aiReport.copyToClipboard}
+        onShareWhatsApp={aiReport.shareViaWhatsApp}
+        onShareEmail={aiReport.shareViaEmail}
+      />
     </div>
   );
 };
