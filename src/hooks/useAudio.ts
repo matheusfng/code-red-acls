@@ -1,7 +1,7 @@
 import { useCallback, useRef, useEffect } from 'react';
 
 interface AudioHookReturn {
-  playAlert: (type: 'cycle' | 'epinephrine' | 'pulse-check' | 'metronome') => void;
+  playAlert: (type: 'cycle' | 'epinephrine' | 'pulse-check' | 'metronome' | 'cycle-warning' | 'cycle-end' | 'pulse-start' | 'pulse-countdown' | 'pulse-end' | 'epi-exact' | 'epi-overdue' | 'session-start' | 'session-pause' | 'session-resume' | 'session-end') => void;
   playMetronome: () => void;
 }
 
@@ -54,12 +54,23 @@ export const useAudio = (): AudioHookReturn => {
     }
   }, []);
 
-  const playAlert = useCallback((type: 'cycle' | 'epinephrine' | 'pulse-check' | 'metronome') => {
+  const playAlert = useCallback((type: 'cycle' | 'epinephrine' | 'pulse-check' | 'metronome' | 'cycle-warning' | 'cycle-end' | 'pulse-start' | 'pulse-countdown' | 'pulse-end' | 'epi-exact' | 'epi-overdue' | 'session-start' | 'session-pause' | 'session-resume' | 'session-end') => {
     const frequencies = {
       cycle: 800,
       epinephrine: 1000,
       'pulse-check': 600,
       metronome: 1200,
+      'cycle-warning': 750,
+      'cycle-end': 900,
+      'pulse-start': 650,
+      'pulse-countdown': 700,
+      'pulse-end': 850,
+      'epi-exact': 1100,
+      'epi-overdue': 1200,
+      'session-start': 500,
+      'session-pause': 400,
+      'session-resume': 600,
+      'session-end': 300,
     };
 
     const durations = {
@@ -67,6 +78,17 @@ export const useAudio = (): AudioHookReturn => {
       epinephrine: 0.5,
       'pulse-check': 0.5,
       metronome: 0.1,
+      'cycle-warning': 0.3,
+      'cycle-end': 0.8,
+      'pulse-start': 0.4,
+      'pulse-countdown': 0.2,
+      'pulse-end': 0.6,
+      'epi-exact': 0.7,
+      'epi-overdue': 0.3,
+      'session-start': 0.8,
+      'session-pause': 0.3,
+      'session-resume': 0.4,
+      'session-end': 1.0,
     };
 
     const volumes = {
@@ -74,9 +96,34 @@ export const useAudio = (): AudioHookReturn => {
       epinephrine: 0.4,
       'pulse-check': 0.5,
       metronome: 0.1,
+      'cycle-warning': 0.3,
+      'cycle-end': 0.6,
+      'pulse-start': 0.5,
+      'pulse-countdown': 0.4,
+      'pulse-end': 0.5,
+      'epi-exact': 0.7,
+      'epi-overdue': 0.8,
+      'session-start': 0.4,
+      'session-pause': 0.2,
+      'session-resume': 0.3,
+      'session-end': 0.5,
     };
 
-    createBeep(frequencies[type], durations[type], volumes[type]);
+    // Para alertas críticos, tocar múltiplos beeps
+    if (type === 'epi-overdue') {
+      createBeep(frequencies[type], 0.2, volumes[type]);
+      setTimeout(() => createBeep(frequencies[type], 0.2, volumes[type]), 300);
+      setTimeout(() => createBeep(frequencies[type], 0.2, volumes[type]), 600);
+    } else if (type === 'cycle-end') {
+      createBeep(frequencies[type], 0.3, volumes[type]);
+      setTimeout(() => createBeep(frequencies[type], 0.3, volumes[type]), 400);
+    } else if (type === 'epi-exact') {
+      createBeep(frequencies[type], 0.2, volumes[type]);
+      setTimeout(() => createBeep(frequencies[type], 0.2, volumes[type]), 250);
+      setTimeout(() => createBeep(frequencies[type], 0.3, volumes[type]), 500);
+    } else {
+      createBeep(frequencies[type], durations[type], volumes[type]);
+    }
   }, [createBeep]);
 
   const playMetronome = useCallback(() => {

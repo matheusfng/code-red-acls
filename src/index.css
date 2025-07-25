@@ -180,16 +180,6 @@
     }
   }
   
-  /* Heartbeat animation */
-  .animate-heartbeat {
-    animation: heartbeat 0.5s ease-in-out;
-  }
-  
-  @keyframes heartbeat {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-    100% { transform: scale(1); }
-  }
   
   /* Hover scale for interactive elements */
   .hover-scale {

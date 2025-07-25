@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useAudio } from './useAudio';
 
 export interface Medication {
   id: string;
@@ -19,6 +20,7 @@ export const useMedications = () => {
   const [medications, setMedications] = useState<Medication[]>([]);
   const [shockLog, setShockLog] = useState<Shock[]>([]);
   const [lastEpinephrine, setLastEpinephrine] = useState(0);
+  const { playAlert } = useAudio();
 
   const addMedication = useCallback((name: string, totalTime: number) => {
     const medication: Medication = {
@@ -32,6 +34,7 @@ export const useMedications = () => {
 
     if (name === 'Epinefrina') {
       setLastEpinephrine(totalTime);
+      playAlert('epi-exact');
     }
   }, []);
 
@@ -80,6 +83,20 @@ export const useMedications = () => {
     const countdown = getEpinephrineCountdown(currentTime);
     return countdown <= 30 && countdown > 0;
   }, [getEpinephrineCountdown]);
+
+  // Alertas de epinefrina atrasada
+  useEffect(() => {
+    const checkOverdueEpinephrine = setInterval(() => {
+      if (lastEpinephrine > 0) {
+        const timeSinceLastEpi = Date.now() / 1000 - lastEpinephrine;
+        if (timeSinceLastEpi > 180 && timeSinceLastEpi < 300) { // Entre 3-5 min
+          playAlert('epi-overdue');
+        }
+      }
+    }, 30000); // Verificar a cada 30s
+
+    return () => clearInterval(checkOverdueEpinephrine);
+  }, [lastEpinephrine, playAlert]);
 
   return {
     medications,

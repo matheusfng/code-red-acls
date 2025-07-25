@@ -135,7 +135,7 @@ export default {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'pulse-emergency': 'pulse-emergency 1s ease-in-out infinite',
-				'heartbeat': 'heartbeat 0.6s ease-in-out',
+				'heartbeat': 'heartbeat 0.4s ease-in-out',
 				'fade-in': 'fade-in 0.3s ease-out'
 			}
 		}
