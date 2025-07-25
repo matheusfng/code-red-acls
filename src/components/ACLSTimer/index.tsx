@@ -44,7 +44,7 @@ export const ACLSTimer: React.FC = () => {
       const interval = setInterval(() => {
         setHeartBeat(true);
         playMetronome();
-        setTimeout(() => setHeartBeat(false), 400);
+        setTimeout(() => setHeartBeat(false), 545);
       }, Math.floor(60000 / 110));
       
       return () => clearInterval(interval);
