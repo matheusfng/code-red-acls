@@ -171,6 +171,30 @@ export const ACLSTimer: React.FC = () => {
           />
         </div>
 
+        {/* Control Panel - Entre o timer e medicações */}
+        <div className="px-4 mb-4">
+          <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4">
+            <ControlButtons
+              isRunning={timer.isRunning}
+              showPulseCheck={timer.showPulseCheck}
+              metronomeActive={metronomeActive}
+              epinephrineCount={medications.getEpinephrineCount()}
+              defibrillationCount={defibrillations}
+              cardioversionCount={cardioversions}
+              isEpinephrineUrgent={isEpinephrineUrgent}
+              onStart={timer.startTimer}
+              onPause={timer.pauseTimer}
+              onStop={timer.stopTimer}
+              onReset={handleReset}
+              onPulseCheck={timer.startPulseCheck}
+              onEpinephrine={() => handleAddMedication('Epinefrina')}
+              onDefibrillation={() => handleAddShock('Desfibrilação')}
+              onCardioversion={() => handleAddShock('Cardioversão')}
+              onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
+            />
+          </div>
+        </div>
+
         {/* Medication Panel */}
         <div className="px-4 mb-4">
           <MedicationPanel
@@ -228,29 +252,6 @@ export const ACLSTimer: React.FC = () => {
           />
         </div>
 
-        {/* Control Panel - Não fixo para não tampar relatórios */}
-        <div className="px-4 pb-6">
-          <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4">
-            <ControlButtons
-              isRunning={timer.isRunning}
-              showPulseCheck={timer.showPulseCheck}
-              metronomeActive={metronomeActive}
-              epinephrineCount={medications.getEpinephrineCount()}
-              defibrillationCount={defibrillations}
-              cardioversionCount={cardioversions}
-              isEpinephrineUrgent={isEpinephrineUrgent}
-              onStart={timer.startTimer}
-              onPause={timer.pauseTimer}
-              onStop={timer.stopTimer}
-              onReset={handleReset}
-              onPulseCheck={timer.startPulseCheck}
-              onEpinephrine={() => handleAddMedication('Epinefrina')}
-              onDefibrillation={() => handleAddShock('Desfibrilação')}
-              onCardioversion={() => handleAddShock('Cardioversão')}
-              onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
-            />
-          </div>
-        </div>
       </div>
 
       {/* Report Modal */}
