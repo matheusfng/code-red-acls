@@ -10,7 +10,7 @@ export const ArrestTypeSelector: React.FC<ArrestTypeSelectorProps> = ({
 }) => {
   return <Card className="border-warning/30 bg-warning/5">
       <CardHeader>
-        <CardTitle className="text-warning mx-[290px]">Tipo de Parada Cardiorrespiratória</CardTitle>
+        <CardTitle className="text-warning text-center">Tipo de Parada Cardiorrespiratória</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
