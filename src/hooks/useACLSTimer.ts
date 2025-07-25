@@ -18,10 +18,7 @@ export interface ACLSTimerState {
 }
 
 export const useACLSTimer = () => {
-  const audioHook = useAudio();
-  console.log('audioHook:', audioHook);
-  const { playAlert } = audioHook;
-  console.log('playAlert:', playAlert);
+  const { playAlert } = useAudio();
   
   const [state, setState] = useState<ACLSTimerState>({
     isRunning: false,

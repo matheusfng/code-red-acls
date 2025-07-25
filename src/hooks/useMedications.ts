@@ -36,7 +36,7 @@ export const useMedications = () => {
       setLastEpinephrine(totalTime);
       playAlert('epi-exact');
     }
-  }, []);
+  }, [playAlert]);
 
   const addShock = useCallback((type: 'Desfibrilação' | 'Cardioversão', totalTime: number, cycle: number) => {
     const shock: Shock = {
