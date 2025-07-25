@@ -19,7 +19,7 @@ export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
   const medications = useMedications();
   const { playAlert, playMetronome } = useAudio();
-  const { toggleWakeLock, isActive: wakeLockActive } = useWakeLock();
+  const { toggleWakeLock, isActive: wakeLockActive, isSupported: wakeLockSupported } = useWakeLock();
   const aiReport = useAIReport();
   
   const [arrestType, setArrestType] = useState('');
@@ -27,10 +27,10 @@ export const ACLSTimer: React.FC = () => {
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
 
-  // Wake lock management
+  // Wake lock management - activate immediately when app opens
   useEffect(() => {
-    toggleWakeLock(timer.isRunning);
-  }, [timer.isRunning, toggleWakeLock]);
+    toggleWakeLock(true);
+  }, [toggleWakeLock]);
 
   // Metronome effect
   useEffect(() => {
@@ -109,7 +109,21 @@ export const ACLSTimer: React.FC = () => {
       <div className="text-center mb-6">
         <h1 className="text-3xl font-bold text-primary">ACLS Timer Pro</h1>
         <p className="text-sm text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
-        {wakeLockActive && <p className="text-xs text-success">🔒 Tela Bloqueada</p>}
+        <div className="flex items-center justify-center gap-2 text-xs">
+          {wakeLockSupported ? (
+            wakeLockActive ? (
+              <span className="text-success flex items-center gap-1">
+                🔒 Tela sempre ligada
+              </span>
+            ) : (
+              <span className="text-destructive flex items-center gap-1">
+                ⚠️ Tela pode desligar
+              </span>
+            )
+          ) : (
+            <span className="text-muted-foreground">Wake Lock não suportado</span>
+          )}
+        </div>
       </div>
 
       <div className="max-w-4xl mx-auto space-y-6">
