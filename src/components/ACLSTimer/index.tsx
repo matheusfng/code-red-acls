@@ -15,9 +15,10 @@ import { ArrestTypeSelector } from './ArrestTypeSelector';
 import { SessionSummary } from './SessionSummary';
 import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
-import { FeedbackButton } from './FeedbackButton';
 import { FeedbackDialog } from './FeedbackDialog';
 import { useFeedback } from '@/hooks/useFeedback';
+import { MessageCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
@@ -117,9 +118,20 @@ export const ACLSTimer: React.FC = () => {
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
         {/* Header - Compacto */}
-        <div className="text-center p-4 pt-6 pb-4">
-          <h1 className="text-2xl font-bold text-primary">ACLS Timer Pro</h1>
-          <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
+        <div className="flex items-center justify-between p-4 pt-6 pb-4">
+          <div className="text-center flex-1">
+            <h1 className="text-2xl font-bold text-primary">ACLS Timer Pro</h1>
+            <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
+          </div>
+          <Button
+            onClick={feedback.openDialog}
+            variant="ghost"
+            size="icon"
+            className="flex-shrink-0 ml-2"
+            aria-label="Enviar feedback"
+          >
+            <MessageCircle className="h-5 w-5" />
+          </Button>
         </div>
 
         {/* Arrest Type Selection */}
@@ -251,7 +263,6 @@ export const ACLSTimer: React.FC = () => {
         onShareEmail={aiReport.shareViaEmail}
       />
       
-      <FeedbackButton onClick={feedback.openDialog} />
       <FeedbackDialog 
         isOpen={feedback.isOpen}
         onClose={feedback.closeDialog}
