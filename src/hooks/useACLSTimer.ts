@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 
+export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
+
 export interface ACLSTimerState {
   isRunning: boolean;
   totalSeconds: number;
@@ -10,6 +12,8 @@ export interface ACLSTimerState {
   endTime: Date | null;
   showPulseCheck: boolean;
   pulseCheckSeconds: number;
+  outcome: PCROutcome;
+  outcomeTime: Date | null;
 }
 
 export const useACLSTimer = () => {
@@ -23,6 +27,8 @@ export const useACLSTimer = () => {
     endTime: null,
     showPulseCheck: false,
     pulseCheckSeconds: 5,
+    outcome: 'EM_ANDAMENTO',
+    outcomeTime: null,
   });
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -41,12 +47,14 @@ export const useACLSTimer = () => {
     setState(prev => ({ ...prev, isRunning: false }));
   }, []);
 
-  const stopTimer = useCallback(() => {
+  const stopTimer = useCallback((outcome?: PCROutcome) => {
     setState(prev => ({
       ...prev,
       isRunning: false,
       endTime: new Date(),
       showPulseCheck: false,
+      outcome: outcome || 'EM_ANDAMENTO',
+      outcomeTime: outcome ? new Date() : null,
     }));
   }, []);
 
@@ -61,6 +69,8 @@ export const useACLSTimer = () => {
       endTime: null,
       showPulseCheck: false,
       pulseCheckSeconds: 5,
+      outcome: 'EM_ANDAMENTO',
+      outcomeTime: null,
     });
   }, []);
 
@@ -155,7 +165,7 @@ export const useACLSTimer = () => {
     return 120 - state.cycleSeconds;
   }, [state.cycleSeconds]);
 
-  const isCycleEndingWarning = getRemainingCycleTime() <= 10 && getRemainingCycleTime() > 0;
+  const isCycleEndingWarning = getRemainingCycleTime() <= 15 && getRemainingCycleTime() > 0;
 
   return {
     ...state,

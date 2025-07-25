@@ -79,6 +79,8 @@ export const ACLSTimer: React.FC = () => {
       endTime: timer.endTime,
       totalSeconds: timer.totalSeconds,
       completedCycles: timer.completedCycles,
+      outcome: timer.outcome,
+      outcomeTime: timer.outcomeTime,
       medications: medications.medications,
       shockLog: medications.shockLog,
       checkedItems,

@@ -1,12 +1,16 @@
 import { useState, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
 
+export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
+
 export interface ReportData {
   arrestType: string;
   startTime: Date | null;
   endTime: Date | null;
   totalSeconds: number;
   completedCycles: number;
+  outcome: PCROutcome;
+  outcomeTime: Date | null;
   medications: Array<{
     name: string;
     time: Date;
@@ -51,40 +55,93 @@ export const useAIReport = () => {
         .map(([item]) => item.replace(/^(5 Hs|5 Ts)-/, ''))
         .join(', ');
 
-      // Gerar evolução médica simulada com terminologia adequada
+      // Formatação das datas e horas
+      const formatDateTime = (date: Date) => {
+        return `${date.toLocaleDateString('pt-BR')} às ${date.toLocaleTimeString('pt-BR')}`;
+      };
+
+      // Gerar conteúdo específico baseado no desfecho
+      const getOutcomeSection = () => {
+        const duration = formatTime(data.totalSeconds);
+        const cyclesText = data.completedCycles > 0 ? ` (${data.completedCycles} ciclos completos de 2 minutos)` : '';
+        
+        switch (data.outcome) {
+          case 'RCE':
+            return `DESFECHO: RETORNO DA CIRCULAÇÃO ESPONTÂNEA (RCE)
+Data/Hora do RCE: ${data.outcomeTime ? formatDateTime(data.outcomeTime) : 'Não registrado'}
+Tempo total de PCR: ${duration}${cyclesText}
+
+O paciente apresentou retorno da circulação espontânea após as manobras realizadas. Verificado pulso central palpável e melhora dos parâmetros vitais. Manobras de RCP suspensas e iniciados cuidados pós-ressuscitação conforme protocolo ACLS.
+
+Medidas que contribuíram para o RCE:
+${epinephrineCount > 0 ? `- Epinefrina 1mg EV (${epinephrineCount} doses)` : ''}
+${defibrillationCount > 0 ? `- Desfibrilação (${defibrillationCount} choques)` : ''}
+${cardioversionCount > 0 ? `- Cardioversão (${cardioversionCount} procedimentos)` : ''}
+${checkedItemsList ? `- Correção de causas reversíveis: ${checkedItemsList}` : ''}
+
+Paciente estável no momento, mantido em monitorização contínua e cuidados intensivos.`;
+
+          case 'OBITO':
+            return `DESFECHO: ÓBITO
+Data/Hora do Óbito: ${data.outcomeTime ? formatDateTime(data.outcomeTime) : 'Não registrado'}
+Tempo total de RCP: ${duration}${cyclesText}
+
+Apesar de todas as manobras de reanimação cardiopulmonar realizadas conforme protocolo ACLS, o paciente não apresentou resposta às intervenções. Após ${duration} de manobras efetivas, foi declarado óbito conforme critérios médicos estabelecidos.
+
+Medidas realizadas durante a RCP:
+${epinephrineCount > 0 ? `- Epinefrina 1mg EV (${epinephrineCount} doses administradas a cada 3-5 minutos)` : '- Nenhuma medicação vasoativa administrada'}
+${totalShocks > 0 ? `- Terapia elétrica: ${defibrillationCount} desfibrilações e ${cardioversionCount} cardioversões` : '- Nenhuma terapia elétrica aplicada'}
+${checkedItemsList ? `- Causas reversíveis investigadas e tratadas: ${checkedItemsList}` : '- Protocolo 5Hs/5Ts não completado'}
+
+Família comunicada sobre o desfecho e prestadas informações sobre os procedimentos realizados.`;
+
+          default:
+            return `SITUAÇÃO ATUAL: REANIMAÇÃO EM ANDAMENTO
+Tempo decorrido: ${duration}${cyclesText}
+
+Manobras de RCP mantidas conforme protocolo ACLS. Paciente permanece em parada cardiorrespiratória no momento desta evolução.
+
+Medidas em curso:
+${epinephrineCount > 0 ? `- Epinefrina 1mg EV (${epinephrineCount} doses administradas)` : '- Aguardando administração de epinefrina'}
+${totalShocks > 0 ? `- Terapia elétrica: ${defibrillationCount} desfibrilações realizadas` : '- Nenhuma terapia elétrica aplicada até o momento'}
+${checkedItemsList ? `- Causas reversíveis sendo investigadas: ${checkedItemsList}` : '- Protocolo 5Hs/5Ts em avaliação'}
+
+Equipe mantendo manobras efetivas de ressuscitação.`;
+        }
+      };
+
+      // Gerar evolução médica completa
       const currentDate = new Date().toLocaleDateString('pt-BR');
       const currentTime = new Date().toLocaleTimeString('pt-BR');
       
       const aiReport = `EVOLUÇÃO MÉDICA - PARADA CARDIORRESPIRATÓRIA
 
-${currentDate} - ${currentTime}
+Data da Evolução: ${currentDate} - ${currentTime}
 
-Paciente apresentou quadro de parada cardiorrespiratória do tipo ${data.arrestType || 'não especificado'} às ${data.startTime?.toLocaleTimeString('pt-BR') || 'horário não registrado'}.
+INÍCIO DA PARADA CARDIORRESPIRATÓRIA:
+Data/Hora: ${data.startTime ? formatDateTime(data.startTime) : 'Não registrado'}
+Tipo: ${data.arrestType || 'Não especificado'}
 
-Iniciadas manobras de reanimação cardiopulmonar seguindo protocolo ACLS. Realizada ventilação com bolsa-válvula-máscara e compressões torácicas eficazes com frequência de 100-120/min. Acesso venoso periférico obtido.
+MANOBRAS DE RESSUSCITAÇÃO REALIZADAS:
+Iniciadas imediatamente manobras de reanimação cardiopulmonar seguindo protocolo ACLS. Realizada ventilação com bolsa-válvula-máscara e compressões torácicas eficazes com frequência de 100-120/min. Acesso venoso periférico obtido para administração de medicações.
 
 FARMACOTERAPIA INSTITUÍDA:
-- Epinefrina 1mg EV: ${epinephrineCount} doses administradas a cada 3-5 minutos
-${medicationTimeline ? `- Medicações complementares: ${medicationTimeline}` : '- Nenhuma medicação complementar administrada'}
+${epinephrineCount > 0 ? `- Epinefrina 1mg EV: ${epinephrineCount} doses administradas a cada 3-5 minutos` : '- Nenhuma medicação vasoativa administrada'}
+${medicationTimeline ? `- Timeline de medicações: ${medicationTimeline}` : ''}
 
 TERAPIA ELÉTRICA:
 ${totalShocks > 0 ? `- Desfibrilações: ${defibrillationCount} choques aplicados
 - Cardioversões: ${cardioversionCount} procedimentos realizados
-- Timeline: ${shockTimeline}` : '- Nenhum procedimento elétrico realizado'}
+- Cronologia: ${shockTimeline}` : '- Nenhum procedimento elétrico realizado (ritmo não chocável)'}
 
-PROTOCOLO 5H's/5T's:
-${checkedItemsList ? `Investigadas e tratadas as seguintes causas reversíveis: ${checkedItemsList}.` : 'Avaliação sistemática das causas reversíveis em andamento.'}
+PROTOCOLO DE CAUSAS REVERSÍVEIS (5H's/5T's):
+${checkedItemsList ? `Investigadas e tratadas as seguintes causas: ${checkedItemsList}` : 'Avaliação sistemática das causas reversíveis em andamento conforme protocolo'}
 
-DURAÇÃO E DESFECHO:
-Manobras de RCP mantidas por ${formatTime(data.totalSeconds)} (${data.completedCycles} ciclos completos de 2 minutos).
-${data.endTime ? `Procedimento finalizado às ${data.endTime.toLocaleTimeString('pt-BR')}.` : 'Reanimação em andamento no momento desta evolução.'}
-
-Paciente ${data.endTime ? 'evoluiu conforme protocolo estabelecido' : 'permanece em manobras de reanimação cardiopulmonar'}.
-
-Família orientada sobre a gravidade do quadro e procedimentos realizados.
+${getOutcomeSection()}
 
 Dr. Matheus Fachini Nascimento
-CRM: _______`;
+CRM: _______
+Especialista em Emergências Médicas`;
 
       setReport(aiReport);
       toast({

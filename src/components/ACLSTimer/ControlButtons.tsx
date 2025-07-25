@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Play, Pause, Square, Heart, Zap, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { StopConfirmDialog, PCROutcome } from './StopConfirmDialog';
+import { ResetConfirmDialog } from './ResetConfirmDialog';
 
 interface ControlButtonsProps {
   isRunning: boolean;
@@ -12,7 +14,7 @@ interface ControlButtonsProps {
   isEpinephrineUrgent: boolean;
   onStart: () => void;
   onPause: () => void;
-  onStop: () => void;
+  onStop: (outcome?: PCROutcome) => void;
   onReset: () => void;
   onPulseCheck: () => void;
   onEpinephrine: () => void;
@@ -39,6 +41,26 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   onCardioversion,
   onToggleMetronome,
 }) => {
+  const [showStopDialog, setShowStopDialog] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
+
+  const handleStopClick = () => {
+    setShowStopDialog(true);
+  };
+
+  const handleStopConfirm = (outcome: PCROutcome) => {
+    onStop(outcome);
+    setShowStopDialog(false);
+  };
+
+  const handleResetClick = () => {
+    setShowResetDialog(true);
+  };
+
+  const handleResetConfirm = () => {
+    onReset();
+    setShowResetDialog(false);
+  };
   return (
     <div className="space-y-4">
       {/* Timer Controls */}
@@ -54,19 +76,19 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
         </Button>
         
         <Button
-          onClick={onStop}
+          onClick={handleStopClick}
           variant="destructive"
           size="lg"
-          className="h-14"
+          className="h-14 hover:scale-105 transition-transform"
         >
           <Square className="w-6 h-6" />
         </Button>
         
         <Button
-          onClick={onReset}
+          onClick={handleResetClick}
           variant="outline"
           size="lg"
-          className="h-14 text-xs font-bold"
+          className="h-14 text-xs font-bold hover:scale-105 transition-transform"
         >
           RESET
         </Button>
@@ -136,6 +158,19 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           CARDIOVERSÃO ({cardioversionCount})
         </Button>
       </div>
+
+      {/* Dialogs */}
+      <StopConfirmDialog
+        open={showStopDialog}
+        onOutcome={handleStopConfirm}
+        onCancel={() => setShowStopDialog(false)}
+      />
+      
+      <ResetConfirmDialog
+        open={showResetDialog}
+        onConfirm={handleResetConfirm}
+        onCancel={() => setShowResetDialog(false)}
+      />
     </div>
   );
 };

@@ -37,9 +37,9 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div className="text-center">
             <div className="flex items-center justify-center gap-3">
-              <div className="text-4xl md:text-5xl font-mono font-bold text-primary">
-                {formatTime(totalSeconds)}
-              </div>
+            <div className="text-6xl md:text-8xl font-mono font-bold text-primary">
+              {formatTime(totalSeconds)}
+            </div>
               <div className={`transition-all duration-150 ${
                 metronomeActive && heartBeat 
                   ? 'scale-125 text-emergency animate-heartbeat' 
@@ -54,7 +54,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
           </div>
           
           <div className="text-center">
-            <div className="text-2xl md:text-3xl font-mono text-info">
+            <div className="text-4xl md:text-5xl font-mono text-info">
               Ciclo {currentCycle}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
@@ -65,7 +65,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="text-center">
-            <div className={`text-xl md:text-2xl font-mono transition-all duration-300 ${
+            <div className={`text-3xl md:text-4xl font-mono transition-all duration-300 ${
               isCycleEndingWarning 
                 ? 'text-warning font-bold scale-110' 
                 : 'text-warning/70'
@@ -80,7 +80,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
               ? 'bg-emergency/20 rounded-lg p-3 border border-emergency/30' 
               : ''
           }`}>
-            <div className={`text-xl md:text-2xl font-mono transition-all duration-300 ${
+            <div className={`text-3xl md:text-4xl font-mono transition-all duration-300 ${
               isEpinephrineUrgent 
                 ? 'text-emergency font-bold scale-110 animate-pulse-emergency' 
                 : 'text-accent'
