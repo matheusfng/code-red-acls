@@ -64,6 +64,11 @@ export const ACLSTimer: React.FC = () => {
     medications.addShock(type, timer.totalSeconds, timer.currentCycle);
   };
 
+  const handleSelectArrestType = (type: string) => {
+    setArrestType(type);
+    timer.startTimer();
+  };
+
   const handleReset = () => {
     timer.resetTimer();
     medications.clearAll();
@@ -129,8 +134,8 @@ export const ACLSTimer: React.FC = () => {
         </div>
 
         {/* Arrest Type Selection */}
-        {!arrestType && !timer.isRunning && (
-          <ArrestTypeSelector onSelectArrestType={setArrestType} />
+        {!arrestType && (
+          <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
         )}
 
         {/* Arrest Type Display */}
