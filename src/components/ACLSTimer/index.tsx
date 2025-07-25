@@ -15,6 +15,9 @@ import { ArrestTypeSelector } from './ArrestTypeSelector';
 import { SessionSummary } from './SessionSummary';
 import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
+import { FeedbackButton } from './FeedbackButton';
+import { FeedbackDialog } from './FeedbackDialog';
+import { useFeedback } from '@/hooks/useFeedback';
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
@@ -22,6 +25,7 @@ export const ACLSTimer: React.FC = () => {
   const { playAlert, playMetronome } = useAudio();
   const { toggleWakeLock, isActive: wakeLockActive, isSupported } = useWakeLock();
   const aiReport = useAIReport();
+  const feedback = useFeedback();
   
   const [arrestType, setArrestType] = useState('');
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -235,6 +239,13 @@ export const ACLSTimer: React.FC = () => {
         onCopy={aiReport.copyToClipboard}
         onShareWhatsApp={aiReport.shareViaWhatsApp}
         onShareEmail={aiReport.shareViaEmail}
+      />
+      
+      <FeedbackButton onClick={feedback.openDialog} />
+      <FeedbackDialog 
+        isOpen={feedback.isOpen}
+        onClose={feedback.closeDialog}
+        onSend={feedback.sendFeedback}
       />
     </>
   );
