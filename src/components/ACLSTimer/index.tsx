@@ -116,21 +116,6 @@ export const ACLSTimer: React.FC = () => {
         <div className="text-center mb-6">
           <h1 className="text-3xl font-bold text-primary">ACLS Timer Pro</h1>
           <p className="text-sm text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
-          <div className="flex items-center justify-center gap-2 text-xs">
-            {isSupported ? (
-              wakeLockActive ? (
-                <span className="text-success flex items-center gap-1">
-                  🔒 Tela sempre ligada
-                </span>
-              ) : (
-                <span className="text-destructive flex items-center gap-1">
-                  ⚠️ Tela pode desligar
-                </span>
-              )
-            ) : (
-              <span className="text-muted-foreground">Wake Lock não suportado</span>
-            )}
-          </div>
         </div>
 
         {/* Arrest Type Selection */}
