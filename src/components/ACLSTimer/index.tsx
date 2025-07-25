@@ -114,7 +114,7 @@ export const ACLSTimer: React.FC = () => {
 
   return (
     <>
-      <div className={`min-h-screen bg-background text-foreground pb-20 transition-all duration-300 ${
+      <div className={`min-h-screen bg-background text-foreground transition-all duration-300 ${
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
         {/* Header - Compacto */}
@@ -214,7 +214,7 @@ export const ACLSTimer: React.FC = () => {
         </div>
 
         {/* Report Actions */}
-        <div className="px-4 mb-4">
+        <div className="px-4 mb-6">
           <ReportActions
             hasData={hasReportData}
             hasReport={!!aiReport.report}
@@ -228,26 +228,28 @@ export const ACLSTimer: React.FC = () => {
           />
         </div>
 
-        {/* Fixed Bottom Control Panel - Zona de alcance do polegar */}
-        <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 safe-area-pb">
-          <ControlButtons
-            isRunning={timer.isRunning}
-            showPulseCheck={timer.showPulseCheck}
-            metronomeActive={metronomeActive}
-            epinephrineCount={medications.getEpinephrineCount()}
-            defibrillationCount={defibrillations}
-            cardioversionCount={cardioversions}
-            isEpinephrineUrgent={isEpinephrineUrgent}
-            onStart={timer.startTimer}
-            onPause={timer.pauseTimer}
-            onStop={timer.stopTimer}
-            onReset={handleReset}
-            onPulseCheck={timer.startPulseCheck}
-            onEpinephrine={() => handleAddMedication('Epinefrina')}
-            onDefibrillation={() => handleAddShock('Desfibrilação')}
-            onCardioversion={() => handleAddShock('Cardioversão')}
-            onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
-          />
+        {/* Control Panel - Não fixo para não tampar relatórios */}
+        <div className="px-4 pb-6">
+          <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4">
+            <ControlButtons
+              isRunning={timer.isRunning}
+              showPulseCheck={timer.showPulseCheck}
+              metronomeActive={metronomeActive}
+              epinephrineCount={medications.getEpinephrineCount()}
+              defibrillationCount={defibrillations}
+              cardioversionCount={cardioversions}
+              isEpinephrineUrgent={isEpinephrineUrgent}
+              onStart={timer.startTimer}
+              onPause={timer.pauseTimer}
+              onStop={timer.stopTimer}
+              onReset={handleReset}
+              onPulseCheck={timer.startPulseCheck}
+              onEpinephrine={() => handleAddMedication('Epinefrina')}
+              onDefibrillation={() => handleAddShock('Desfibrilação')}
+              onCardioversion={() => handleAddShock('Cardioversão')}
+              onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
+            />
+          </div>
         </div>
       </div>
 
