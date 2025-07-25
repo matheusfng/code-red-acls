@@ -22,7 +22,7 @@
     --secondary-foreground: 0 0% 98%;
 
     --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 65%;
+    --muted-foreground: 240 5% 75%;
 
     --accent: 25 100% 60%;
     --accent-foreground: 0 0% 98%;
@@ -34,7 +34,7 @@
     --input: 240 6% 20%;
     --ring: 0 84% 60%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
     /* Medical Emergency Colors */
     --emergency: 0 84% 60%;

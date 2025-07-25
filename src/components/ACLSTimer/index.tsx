@@ -113,9 +113,9 @@ export const ACLSTimer: React.FC = () => {
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
         {/* Header */}
-        <div className="text-center mb-6">
-          <h1 className="text-3xl font-bold text-primary">ACLS Timer Pro</h1>
-          <p className="text-sm text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
+        <div className="text-center mb-8">
+          <h1 className="text-4xl font-bold text-primary">ACLS Timer Pro</h1>
+          <p className="text-base font-medium text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
         </div>
 
         {/* Arrest Type Selection */}
@@ -125,17 +125,20 @@ export const ACLSTimer: React.FC = () => {
 
         {/* Arrest Type Display */}
         {arrestType && (
-          <div className="text-center p-3 bg-warning/20 border border-warning/30 rounded-lg">
-            <span className="text-warning font-bold">Parada: {arrestType}</span>
+          <div className="text-center p-4 bg-warning/20 border border-warning/30 rounded-lg mb-8">
+            <span className="text-warning font-bold text-lg">Parada: {arrestType}</span>
           </div>
         )}
 
         {/* Pulse Check Alert */}
         {timer.showPulseCheck && (
-          <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
+          <div className="mb-8">
+            <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
+          </div>
         )}
 
         {/* Timer Display */}
+        <div className="mb-8">
         <TimerDisplay
           totalSeconds={timer.totalSeconds}
           currentCycle={timer.currentCycle}
@@ -148,8 +151,10 @@ export const ACLSTimer: React.FC = () => {
           metronomeActive={metronomeActive}
           heartBeat={heartBeat}
         />
+        </div>
 
         {/* Control Buttons */}
+        <div className="mb-8">
         <ControlButtons
           isRunning={timer.isRunning}
           showPulseCheck={timer.showPulseCheck}
@@ -168,13 +173,16 @@ export const ACLSTimer: React.FC = () => {
           onCardioversion={() => handleAddShock('Cardioversão')}
           onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
         />
+        </div>
 
         {/* Medication Panel */}
+        <div className="mb-8">
         <MedicationPanel
           isRunning={timer.isRunning}
           medicationCounts={medicationCounts}
           onAddMedication={handleAddMedication}
         />
+        </div>
 
         {/* Action Log */}
         {(medications.medications.length > 0 || medications.shockLog.length > 0) && (

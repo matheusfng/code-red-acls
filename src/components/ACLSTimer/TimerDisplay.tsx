@@ -33,8 +33,8 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         ? 'border-warning bg-warning/10 animate-pulse-emergency' 
         : 'border-border'
     }`}>
-      <CardContent className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <CardContent className="p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
           <div className="text-center">
             <div className="flex items-center justify-center gap-3">
             <div className="text-6xl md:text-8xl font-mono font-bold text-primary">
@@ -50,20 +50,20 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
                 <Heart className="w-8 h-8 md:w-12 md:h-12" fill="currentColor" />
               </div>
             </div>
-            <p className="text-sm text-muted-foreground mt-2">Tempo Total</p>
+            <p className="text-base font-medium text-muted-foreground mt-3">Tempo Total</p>
           </div>
           
           <div className="text-center">
             <div className="text-4xl md:text-5xl font-mono text-info">
               Ciclo {currentCycle}
             </div>
-            <p className="text-sm text-muted-foreground mt-2">
+            <p className="text-base font-medium text-muted-foreground mt-3">
               {completedCycles} completos
             </p>
           </div>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="text-center">
             <div className={`text-3xl md:text-4xl font-mono transition-all duration-300 ${
               isCycleEndingWarning 
@@ -72,7 +72,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             }`}>
               {formatTime(remainingCycleTime)}
             </div>
-            <p className="text-sm text-muted-foreground">Restante do Ciclo</p>
+            <p className="text-base font-medium text-muted-foreground">Restante do Ciclo</p>
           </div>
           
           <div className={`text-center transition-all duration-300 ${
@@ -87,7 +87,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             }`}>
               {formatTime(epinephrineCountdown)}
             </div>
-            <p className="text-sm text-muted-foreground">Próxima Adrenalina</p>
+            <p className="text-base font-medium text-muted-foreground">Próxima Adrenalina</p>
           </div>
         </div>
       </CardContent>
