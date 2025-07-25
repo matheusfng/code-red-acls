@@ -113,120 +113,130 @@ export const ACLSTimer: React.FC = () => {
 
   return (
     <>
-      <div className={`min-h-screen bg-background text-foreground p-4 transition-all duration-300 ${
+      <div className={`min-h-screen bg-background text-foreground pb-20 transition-all duration-300 ${
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-primary">ACLS Timer Pro</h1>
-          <p className="text-base font-medium text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
+        {/* Header - Compacto */}
+        <div className="text-center p-4 pt-6 pb-4">
+          <h1 className="text-2xl font-bold text-primary">ACLS Timer Pro</h1>
+          <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
         </div>
 
         {/* Arrest Type Selection */}
         {!arrestType && (
-          <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
+          <div className="px-4">
+            <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
+          </div>
         )}
 
-        {/* Arrest Type Display */}
+        {/* Arrest Type Display - Compacto */}
         {arrestType && (
-          <div className="text-center p-4 bg-warning/20 border border-warning/30 rounded-lg mb-8">
-            <span className="text-warning font-bold text-lg">Parada: {arrestType}</span>
+          <div className="mx-4 mb-4 text-center p-3 bg-warning/20 border border-warning/30 rounded-lg">
+            <span className="text-warning font-bold text-base">Parada: {arrestType}</span>
           </div>
         )}
 
         {/* Pulse Check Alert */}
         {timer.showPulseCheck && (
-          <div className="mb-8">
+          <div className="px-4 mb-4">
             <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
           </div>
         )}
 
         {/* Timer Display */}
-        <div className="mb-8">
-        <TimerDisplay
-          totalSeconds={timer.totalSeconds}
-          currentCycle={timer.currentCycle}
-          completedCycles={timer.completedCycles}
-          remainingCycleTime={timer.getRemainingCycleTime()}
-          epinephrineCountdown={epinephrineCountdown}
-          formatTime={timer.formatTime}
-          isCycleEndingWarning={timer.isCycleEndingWarning}
-          isEpinephrineUrgent={isEpinephrineUrgent}
-          metronomeActive={metronomeActive}
-          heartBeat={heartBeat}
-        />
-        </div>
-
-        {/* Control Buttons */}
-        <div className="mb-8">
-        <ControlButtons
-          isRunning={timer.isRunning}
-          showPulseCheck={timer.showPulseCheck}
-          metronomeActive={metronomeActive}
-          epinephrineCount={medications.getEpinephrineCount()}
-          defibrillationCount={defibrillations}
-          cardioversionCount={cardioversions}
-          isEpinephrineUrgent={isEpinephrineUrgent}
-          onStart={timer.startTimer}
-          onPause={timer.pauseTimer}
-          onStop={timer.stopTimer}
-          onReset={handleReset}
-          onPulseCheck={timer.startPulseCheck}
-          onEpinephrine={() => handleAddMedication('Epinefrina')}
-          onDefibrillation={() => handleAddShock('Desfibrilação')}
-          onCardioversion={() => handleAddShock('Cardioversão')}
-          onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
-        />
+        <div className="px-4 mb-4">
+          <TimerDisplay
+            totalSeconds={timer.totalSeconds}
+            currentCycle={timer.currentCycle}
+            completedCycles={timer.completedCycles}
+            remainingCycleTime={timer.getRemainingCycleTime()}
+            epinephrineCountdown={epinephrineCountdown}
+            formatTime={timer.formatTime}
+            isCycleEndingWarning={timer.isCycleEndingWarning}
+            isEpinephrineUrgent={isEpinephrineUrgent}
+            metronomeActive={metronomeActive}
+            heartBeat={heartBeat}
+          />
         </div>
 
         {/* Medication Panel */}
-        <div className="mb-8">
-        <MedicationPanel
-          isRunning={timer.isRunning}
-          medicationCounts={medicationCounts}
-          onAddMedication={handleAddMedication}
-        />
+        <div className="px-4 mb-4">
+          <MedicationPanel
+            isRunning={timer.isRunning}
+            medicationCounts={medicationCounts}
+            onAddMedication={handleAddMedication}
+          />
         </div>
 
         {/* Action Log */}
         {(medications.medications.length > 0 || medications.shockLog.length > 0) && (
-          <ActionLog
-            medications={medications.medications}
-            shockLog={medications.shockLog}
-            formatTime={timer.formatTime}
-          />
+          <div className="px-4 mb-4">
+            <ActionLog
+              medications={medications.medications}
+              shockLog={medications.shockLog}
+              formatTime={timer.formatTime}
+            />
+          </div>
         )}
 
         {/* Checklist */}
-        <ChecklistPanel
-          checkedItems={checkedItems}
-          onToggleCheck={toggleCheck}
-        />
+        <div className="px-4 mb-4">
+          <ChecklistPanel
+            checkedItems={checkedItems}
+            onToggleCheck={toggleCheck}
+          />
+        </div>
 
         {/* Session Summary */}
-        <SessionSummary
-          arrestType={arrestType}
-          startTime={timer.startTime}
-          endTime={timer.endTime}
-          totalSeconds={timer.totalSeconds}
-          completedCycles={timer.completedCycles}
-          epinephrineCount={medications.getEpinephrineCount()}
-          totalShocks={defibrillations + cardioversions}
-          formatTime={timer.formatTime}
-        />
+        <div className="px-4 mb-4">
+          <SessionSummary
+            arrestType={arrestType}
+            startTime={timer.startTime}
+            endTime={timer.endTime}
+            totalSeconds={timer.totalSeconds}
+            completedCycles={timer.completedCycles}
+            epinephrineCount={medications.getEpinephrineCount()}
+            totalShocks={defibrillations + cardioversions}
+            formatTime={timer.formatTime}
+          />
+        </div>
 
         {/* Report Actions */}
-        <ReportActions
-          hasData={hasReportData}
-          hasReport={!!aiReport.report}
-          isGenerating={aiReport.isGenerating}
-          onGenerateReport={handleGenerateReport}
-          onShowReport={() => aiReport.setShowReportPanel(true)}
-          onCopy={aiReport.copyToClipboard}
-          onDownload={aiReport.downloadReport}
-          onShareWhatsApp={aiReport.shareViaWhatsApp}
-          reportPreview={aiReport.report}
-        />
+        <div className="px-4 mb-4">
+          <ReportActions
+            hasData={hasReportData}
+            hasReport={!!aiReport.report}
+            isGenerating={aiReport.isGenerating}
+            onGenerateReport={handleGenerateReport}
+            onShowReport={() => aiReport.setShowReportPanel(true)}
+            onCopy={aiReport.copyToClipboard}
+            onDownload={aiReport.downloadReport}
+            onShareWhatsApp={aiReport.shareViaWhatsApp}
+            reportPreview={aiReport.report}
+          />
+        </div>
+
+        {/* Fixed Bottom Control Panel - Zona de alcance do polegar */}
+        <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border p-4 safe-area-pb">
+          <ControlButtons
+            isRunning={timer.isRunning}
+            showPulseCheck={timer.showPulseCheck}
+            metronomeActive={metronomeActive}
+            epinephrineCount={medications.getEpinephrineCount()}
+            defibrillationCount={defibrillations}
+            cardioversionCount={cardioversions}
+            isEpinephrineUrgent={isEpinephrineUrgent}
+            onStart={timer.startTimer}
+            onPause={timer.pauseTimer}
+            onStop={timer.stopTimer}
+            onReset={handleReset}
+            onPulseCheck={timer.startPulseCheck}
+            onEpinephrine={() => handleAddMedication('Epinefrina')}
+            onDefibrillation={() => handleAddShock('Desfibrilação')}
+            onCardioversion={() => handleAddShock('Cardioversão')}
+            onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
+          />
+        </div>
       </div>
 
       {/* Report Modal */}
