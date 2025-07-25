@@ -5,7 +5,6 @@ import { useMedications } from '@/hooks/useMedications';
 import { useAudio } from '@/hooks/useAudio';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { useAIReport } from '@/hooks/useAIReport';
-import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { TimerDisplay } from './TimerDisplay';
 import { ControlButtons } from './ControlButtons';
 import { PulseCheckAlert } from './PulseCheckAlert';
@@ -110,19 +109,13 @@ export const ACLSTimer: React.FC = () => {
 
   return (
     <>
-      <div className={`min-h-screen bg-background text-foreground p-6 transition-all duration-300 ${
+      <div className={`min-h-screen bg-background text-foreground p-4 transition-all duration-300 ${
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
         {/* Header */}
-        <div className="flex justify-between items-start mb-8">
-          <div className="flex-1"></div>
-          <div className="text-center flex-1">
-            <h1 className="text-3xl font-bold text-primary">ACLS Timer Pro</h1>
-            <p className="text-sm text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
-          </div>
-          <div className="flex-1 flex justify-end">
-            <ThemeToggle />
-          </div>
+        <div className="text-center mb-6">
+          <h1 className="text-3xl font-bold text-primary">ACLS Timer Pro</h1>
+          <p className="text-sm text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
         </div>
 
         {/* Arrest Type Selection */}
@@ -132,7 +125,7 @@ export const ACLSTimer: React.FC = () => {
 
         {/* Arrest Type Display */}
         {arrestType && (
-          <div className="text-center p-4 bg-warning/20 border border-warning/30 rounded-3xl shadow-lg mb-6">
+          <div className="text-center p-3 bg-warning/20 border border-warning/30 rounded-lg">
             <span className="text-warning font-bold">Parada: {arrestType}</span>
           </div>
         )}

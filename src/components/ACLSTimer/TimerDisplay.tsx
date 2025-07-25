@@ -28,12 +28,12 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
   heartBeat,
 }) => {
   return (
-    <Card className={`transition-all duration-300 rounded-3xl shadow-lg ${
+    <Card className={`transition-all duration-300 ${
       isCycleEndingWarning 
         ? 'border-warning bg-warning/10 animate-pulse-emergency' 
         : 'border-border'
     }`}>
-      <CardContent className="p-8">
+      <CardContent className="p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div className="text-center">
             <div className="flex items-center justify-center gap-3">
@@ -77,7 +77,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
           
           <div className={`text-center transition-all duration-300 ${
             isEpinephrineUrgent 
-              ? 'bg-emergency/20 rounded-2xl p-4 border border-emergency/30 shadow-lg' 
+              ? 'bg-emergency/20 rounded-lg p-3 border border-emergency/30' 
               : ''
           }`}>
             <div className={`text-3xl md:text-4xl font-mono transition-all duration-300 ${
