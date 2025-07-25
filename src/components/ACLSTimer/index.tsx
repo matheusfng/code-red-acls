@@ -19,7 +19,7 @@ export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
   const medications = useMedications();
   const { playAlert, playMetronome } = useAudio();
-  const { toggleWakeLock, isActive: wakeLockActive, isSupported: wakeLockSupported } = useWakeLock();
+  const { toggleWakeLock, isActive: wakeLockActive, isSupported } = useWakeLock();
   const aiReport = useAIReport();
   
   const [arrestType, setArrestType] = useState('');
@@ -110,7 +110,7 @@ export const ACLSTimer: React.FC = () => {
         <h1 className="text-3xl font-bold text-primary">ACLS Timer Pro</h1>
         <p className="text-sm text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
         <div className="flex items-center justify-center gap-2 text-xs">
-          {wakeLockSupported ? (
+          {isSupported ? (
             wakeLockActive ? (
               <span className="text-success flex items-center gap-1">
                 🔒 Tela sempre ligada
@@ -126,117 +126,116 @@ export const ACLSTimer: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Arrest Type Selection */}
-        {!arrestType && !timer.isRunning && (
-          <ArrestTypeSelector onSelectArrestType={setArrestType} />
-        )}
+      {/* Arrest Type Selection */}
+      {!arrestType && !timer.isRunning && (
+        <ArrestTypeSelector onSelectArrestType={setArrestType} />
+      )}
 
-        {/* Arrest Type Display */}
-        {arrestType && (
-          <div className="text-center p-3 bg-warning/20 border border-warning/30 rounded-lg">
-            <span className="text-warning font-bold">Parada: {arrestType}</span>
-          </div>
-        )}
+      {/* Arrest Type Display */}
+      {arrestType && (
+        <div className="text-center p-3 bg-warning/20 border border-warning/30 rounded-lg">
+          <span className="text-warning font-bold">Parada: {arrestType}</span>
+        </div>
+      )}
 
-        {/* Pulse Check Alert */}
-        {timer.showPulseCheck && (
-          <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
-        )}
+      {/* Pulse Check Alert */}
+      {timer.showPulseCheck && (
+        <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
+      )}
 
-        {/* Timer Display */}
-        <TimerDisplay
-          totalSeconds={timer.totalSeconds}
-          currentCycle={timer.currentCycle}
-          completedCycles={timer.completedCycles}
-          remainingCycleTime={timer.getRemainingCycleTime()}
-          epinephrineCountdown={epinephrineCountdown}
-          formatTime={timer.formatTime}
-          isCycleEndingWarning={timer.isCycleEndingWarning}
-          isEpinephrineUrgent={isEpinephrineUrgent}
-          metronomeActive={metronomeActive}
-          heartBeat={heartBeat}
-        />
+      {/* Timer Display */}
+      <TimerDisplay
+        totalSeconds={timer.totalSeconds}
+        currentCycle={timer.currentCycle}
+        completedCycles={timer.completedCycles}
+        remainingCycleTime={timer.getRemainingCycleTime()}
+        epinephrineCountdown={epinephrineCountdown}
+        formatTime={timer.formatTime}
+        isCycleEndingWarning={timer.isCycleEndingWarning}
+        isEpinephrineUrgent={isEpinephrineUrgent}
+        metronomeActive={metronomeActive}
+        heartBeat={heartBeat}
+      />
 
-        {/* Control Buttons */}
-        <ControlButtons
-          isRunning={timer.isRunning}
-          showPulseCheck={timer.showPulseCheck}
-          metronomeActive={metronomeActive}
-          epinephrineCount={medications.getEpinephrineCount()}
-          defibrillationCount={defibrillations}
-          cardioversionCount={cardioversions}
-          isEpinephrineUrgent={isEpinephrineUrgent}
-          onStart={timer.startTimer}
-          onPause={timer.pauseTimer}
-          onStop={timer.stopTimer}
-          onReset={handleReset}
-          onPulseCheck={timer.startPulseCheck}
-          onEpinephrine={() => handleAddMedication('Epinefrina')}
-          onDefibrillation={() => handleAddShock('Desfibrilação')}
-          onCardioversion={() => handleAddShock('Cardioversão')}
-          onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
-        />
+      {/* Control Buttons */}
+      <ControlButtons
+        isRunning={timer.isRunning}
+        showPulseCheck={timer.showPulseCheck}
+        metronomeActive={metronomeActive}
+        epinephrineCount={medications.getEpinephrineCount()}
+        defibrillationCount={defibrillations}
+        cardioversionCount={cardioversions}
+        isEpinephrineUrgent={isEpinephrineUrgent}
+        onStart={timer.startTimer}
+        onPause={timer.pauseTimer}
+        onStop={timer.stopTimer}
+        onReset={handleReset}
+        onPulseCheck={timer.startPulseCheck}
+        onEpinephrine={() => handleAddMedication('Epinefrina')}
+        onDefibrillation={() => handleAddShock('Desfibrilação')}
+        onCardioversion={() => handleAddShock('Cardioversão')}
+        onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
+      />
 
-        {/* Medication Panel */}
-        <MedicationPanel
-          isRunning={timer.isRunning}
-          medicationCounts={medicationCounts}
-          onAddMedication={handleAddMedication}
-        />
+      {/* Medication Panel */}
+      <MedicationPanel
+        isRunning={timer.isRunning}
+        medicationCounts={medicationCounts}
+        onAddMedication={handleAddMedication}
+      />
 
-        {/* Action Log */}
-        {(medications.medications.length > 0 || medications.shockLog.length > 0) && (
-          <ActionLog
-            medications={medications.medications}
-            shockLog={medications.shockLog}
-            formatTime={timer.formatTime}
-          />
-        )}
-
-        {/* Checklist */}
-        <ChecklistPanel
-          checkedItems={checkedItems}
-          onToggleCheck={toggleCheck}
-        />
-
-        {/* Session Summary */}
-        <SessionSummary
-          arrestType={arrestType}
-          startTime={timer.startTime}
-          endTime={timer.endTime}
-          totalSeconds={timer.totalSeconds}
-          completedCycles={timer.completedCycles}
-          epinephrineCount={medications.getEpinephrineCount()}
-          totalShocks={defibrillations + cardioversions}
+      {/* Action Log */}
+      {(medications.medications.length > 0 || medications.shockLog.length > 0) && (
+        <ActionLog
+          medications={medications.medications}
+          shockLog={medications.shockLog}
           formatTime={timer.formatTime}
         />
+      )}
 
-        {/* Report Actions */}
-        <ReportActions
-          hasData={hasReportData}
-          hasReport={!!aiReport.report}
-          isGenerating={aiReport.isGenerating}
-          onGenerateReport={handleGenerateReport}
-          onShowReport={() => aiReport.setShowReportPanel(true)}
-          onCopy={aiReport.copyToClipboard}
-          onDownload={aiReport.downloadReport}
-          onShareWhatsApp={aiReport.shareViaWhatsApp}
-          reportPreview={aiReport.report}
-        />
-      </div>
+      {/* Checklist */}
+      <ChecklistPanel
+        checkedItems={checkedItems}
+        onToggleCheck={toggleCheck}
+      />
 
-      {/* Report Modal */}
-      <ReportPanel
-        isOpen={aiReport.showReportPanel}
-        onClose={() => aiReport.setShowReportPanel(false)}
-        report={aiReport.report}
+      {/* Session Summary */}
+      <SessionSummary
+        arrestType={arrestType}
+        startTime={timer.startTime}
+        endTime={timer.endTime}
+        totalSeconds={timer.totalSeconds}
+        completedCycles={timer.completedCycles}
+        epinephrineCount={medications.getEpinephrineCount()}
+        totalShocks={defibrillations + cardioversions}
+        formatTime={timer.formatTime}
+      />
+
+      {/* Report Actions */}
+      <ReportActions
+        hasData={hasReportData}
+        hasReport={!!aiReport.report}
         isGenerating={aiReport.isGenerating}
-        onDownload={aiReport.downloadReport}
+        onGenerateReport={handleGenerateReport}
+        onShowReport={() => aiReport.setShowReportPanel(true)}
         onCopy={aiReport.copyToClipboard}
+        onDownload={aiReport.downloadReport}
         onShareWhatsApp={aiReport.shareViaWhatsApp}
-        onShareEmail={aiReport.shareViaEmail}
+        reportPreview={aiReport.report}
       />
     </div>
+
+    {/* Report Modal */}
+    <ReportPanel
+      isOpen={aiReport.showReportPanel}
+      onClose={() => aiReport.setShowReportPanel(false)}
+      report={aiReport.report}
+      isGenerating={aiReport.isGenerating}
+      onDownload={aiReport.downloadReport}
+      onCopy={aiReport.copyToClipboard}
+      onShareWhatsApp={aiReport.shareViaWhatsApp}
+      onShareEmail={aiReport.shareViaEmail}
+    />
+  </div>
   );
 };
