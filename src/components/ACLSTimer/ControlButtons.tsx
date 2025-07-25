@@ -98,7 +98,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
         >
           <div className="text-lg mb-1">💉</div>
           <div>
-            ADR {epinephrineCount > 0 && `(${epinephrineCount})`}
+            ADRENALINA {epinephrineCount > 0 && `(${epinephrineCount})`}
           </div>
         </Button>
       </div>
