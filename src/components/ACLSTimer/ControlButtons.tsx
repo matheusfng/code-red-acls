@@ -63,24 +63,24 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   };
   return (
     <>
-      {/* Controles principais - Otimizados para uma mão */}
-      <div className="grid grid-cols-3 gap-3 mb-3">
+      {/* Controles principais - Profissional e mobile-first */}
+      <div className="grid grid-cols-3 gap-2 md:gap-3 mb-2 md:mb-3">
         {/* Botão principal grande - Play/Pause */}
         <Button
           onClick={isRunning ? onPause : onStart}
           variant={isRunning ? "secondary" : "default"}
           size="lg"
           disabled={showPulseCheck}
-          className="h-16 text-base font-bold col-span-2 touch-manipulation"
+          className="h-14 md:h-16 text-sm md:text-base font-bold col-span-2 touch-manipulation shadow-lg hover:shadow-xl transition-all active:scale-95"
         >
           {isRunning ? (
             <>
-              <Pause className="w-6 h-6 mr-2" />
+              <Pause className="w-5 h-5 md:w-6 md:h-6 mr-2" />
               PAUSAR
             </>
           ) : (
             <>
-              <Play className="w-6 h-6 mr-2" />
+              <Play className="w-5 h-5 md:w-6 md:h-6 mr-2" />
               INICIAR
             </>
           )}
@@ -92,26 +92,26 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="default"
           size="lg"
           disabled={!isRunning}
-          className={`h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation text-xs font-bold ${
-            isEpinephrineUrgent ? 'animate-pulse-emergency' : ''
+          className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-lg hover:shadow-xl text-[10px] md:text-xs font-bold active:scale-95 ${
+            isEpinephrineUrgent ? 'animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
           }`}
         >
-          <div className="text-lg mb-1">💉</div>
-          <div>
-            ADRENALINA {epinephrineCount > 0 && `(${epinephrineCount})`}
+          <div className="text-base md:text-lg mb-0.5 md:mb-1">💉</div>
+          <div className="leading-tight">
+            ADRENA {epinephrineCount > 0 && `(${epinephrineCount})`}
           </div>
         </Button>
       </div>
 
       {/* Segunda linha - Controles secundários */}
-      <div className="grid grid-cols-4 gap-2 mb-3">
+      <div className="grid grid-cols-4 gap-2 mb-2 md:mb-3">
         <Button
           onClick={handleStopClick}
           variant="destructive"
           size="lg"
-          className="h-14 text-xs font-bold touch-manipulation"
+          className="h-12 md:h-14 text-[10px] md:text-xs font-bold touch-manipulation shadow-md hover:shadow-lg active:scale-95"
         >
-          <Square className="w-4 h-4 mb-1" />
+          <Square className="w-3 h-3 md:w-4 md:h-4 mb-0.5 md:mb-1" />
           PARAR
         </Button>
         
@@ -119,7 +119,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={handleResetClick}
           variant="outline"
           size="lg"
-          className="h-14 text-xs font-bold touch-manipulation"
+          className="h-12 md:h-14 text-[10px] md:text-xs font-bold touch-manipulation shadow-md hover:shadow-lg active:scale-95"
         >
           RESET
         </Button>
@@ -129,7 +129,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning || showPulseCheck}
-          className="h-14 text-xs font-bold bg-purple-600/20 border-purple-600 text-purple-300 hover:bg-purple-600/30 touch-manipulation"
+          className="h-12 md:h-14 text-[10px] md:text-xs font-bold bg-purple-600/20 border-purple-600 text-purple-300 hover:bg-purple-600/30 touch-manipulation shadow-md hover:shadow-lg active:scale-95"
         >
           PULSO
         </Button>
@@ -138,9 +138,9 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={onToggleMetronome}
           variant={metronomeActive ? "default" : "outline"}
           disabled={!isRunning}
-          className="h-14 text-xs font-bold touch-manipulation"
+          className="h-12 md:h-14 text-[10px] md:text-xs font-bold touch-manipulation shadow-md hover:shadow-lg active:scale-95"
         >
-          <Heart className={`w-4 h-4 mb-1 ${
+          <Heart className={`w-3 h-3 md:w-4 md:h-4 mb-0.5 md:mb-1 ${
             metronomeActive ? 'animate-heartbeat' : ''
           }`} />
           BPM
@@ -148,15 +148,15 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       </div>
 
       {/* Terceira linha - Choques */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2 md:gap-3">
         <Button
           onClick={onDefibrillation}
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className="h-14 bg-warning text-warning-foreground hover:bg-warning/90 font-bold touch-manipulation text-sm"
+          className="h-12 md:h-14 bg-warning text-warning-foreground hover:bg-warning/90 font-bold touch-manipulation text-xs md:text-sm shadow-lg hover:shadow-xl active:scale-95"
         >
-          <Zap className="w-4 h-4 mr-1" />
+          <Zap className="w-4 h-4 md:w-5 md:h-5 mr-1" />
           DESFIB ({defibrillationCount})
         </Button>
         
@@ -165,9 +165,9 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className="h-14 bg-accent text-accent-foreground hover:bg-accent/90 font-bold touch-manipulation text-sm"
+          className="h-12 md:h-14 bg-accent text-accent-foreground hover:bg-accent/90 font-bold touch-manipulation text-xs md:text-sm shadow-lg hover:shadow-xl active:scale-95"
         >
-          <Activity className="w-4 h-4 mr-1" />
+          <Activity className="w-4 h-4 md:w-5 md:h-5 mr-1" />
           CARDIO ({cardioversionCount})
         </Button>
       </div>

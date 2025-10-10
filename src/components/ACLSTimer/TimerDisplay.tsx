@@ -28,66 +28,70 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
   heartBeat,
 }) => {
   return (
-    <Card className={`transition-all duration-300 ${
+    <Card className={`transition-all duration-300 shadow-2xl backdrop-blur-sm ${
       isCycleEndingWarning 
-        ? 'border-warning bg-warning/10 animate-pulse-emergency' 
-        : 'border-border'
+        ? 'border-warning bg-gradient-to-br from-warning/20 to-warning/10 animate-pulse-emergency' 
+        : 'border-border/50 bg-card/60'
     }`}>
-      <CardContent className="p-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-3">
-            <div className="text-6xl md:text-8xl font-mono font-bold text-primary">
+      <CardContent className="p-6 md:p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-6 md:mb-8">
+          <div className="text-center p-4 rounded-xl bg-primary/5 border border-primary/20">
+            <div className="flex items-center justify-center gap-2 md:gap-3">
+            <div className="text-5xl md:text-7xl lg:text-8xl font-mono font-bold text-primary tracking-tight">
               {formatTime(totalSeconds)}
             </div>
               <div className={`transition-all duration-150 ${
                 metronomeActive && heartBeat 
-                  ? 'scale-125 text-emergency animate-heartbeat' 
+                  ? 'scale-125 text-emergency animate-heartbeat drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]' 
                   : metronomeActive 
                     ? 'scale-100 text-emergency/70' 
                     : 'scale-100 text-muted-foreground/30'
               }`}>
-                <Heart className="w-8 h-8 md:w-12 md:h-12" fill="currentColor" />
+                <Heart className="w-7 h-7 md:w-10 md:h-10 lg:w-12 lg:h-12" fill="currentColor" />
               </div>
             </div>
-            <p className="text-base font-medium text-muted-foreground mt-3">Tempo Total</p>
+            <p className="text-xs md:text-sm font-semibold text-muted-foreground mt-2 uppercase tracking-wide">Tempo Total</p>
           </div>
           
-          <div className="text-center">
-            <div className="text-4xl md:text-5xl font-mono text-info">
+          <div className="text-center p-4 rounded-xl bg-info/5 border border-info/20">
+            <div className="text-3xl md:text-4xl lg:text-5xl font-mono font-bold text-info">
               Ciclo {currentCycle}
             </div>
-            <p className="text-base font-medium text-muted-foreground mt-3">
+            <p className="text-xs md:text-sm font-semibold text-muted-foreground mt-2 uppercase tracking-wide">
               {completedCycles} completos
             </p>
           </div>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="text-center">
-            <div className={`text-3xl md:text-4xl font-mono transition-all duration-300 ${
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+          <div className={`text-center p-4 rounded-xl transition-all duration-300 ${
+            isCycleEndingWarning 
+              ? 'bg-warning/20 border-2 border-warning shadow-[0_0_20px_rgba(251,191,36,0.3)]' 
+              : 'bg-warning/5 border border-warning/20'
+          }`}>
+            <div className={`text-2xl md:text-3xl lg:text-4xl font-mono font-bold transition-all duration-300 ${
               isCycleEndingWarning 
-                ? 'text-warning font-bold scale-110' 
-                : 'text-warning/70'
+                ? 'text-warning scale-110' 
+                : 'text-warning/80'
             }`}>
               {formatTime(remainingCycleTime)}
             </div>
-            <p className="text-base font-medium text-muted-foreground">Restante do Ciclo</p>
+            <p className="text-xs md:text-sm font-semibold text-muted-foreground mt-1 uppercase tracking-wide">Restante do Ciclo</p>
           </div>
           
-          <div className={`text-center transition-all duration-300 ${
+          <div className={`text-center p-4 rounded-xl transition-all duration-300 ${
             isEpinephrineUrgent 
-              ? 'bg-emergency/20 rounded-lg p-3 border border-emergency/30' 
-              : ''
+              ? 'bg-emergency/20 border-2 border-emergency shadow-[0_0_20px_rgba(239,68,68,0.4)]' 
+              : 'bg-accent/5 border border-accent/20'
           }`}>
-            <div className={`text-3xl md:text-4xl font-mono transition-all duration-300 ${
+            <div className={`text-2xl md:text-3xl lg:text-4xl font-mono font-bold transition-all duration-300 ${
               isEpinephrineUrgent 
-                ? 'text-emergency font-bold scale-110 animate-pulse-emergency' 
-                : 'text-accent'
+                ? 'text-emergency scale-110 animate-pulse-emergency' 
+                : 'text-accent/80'
             }`}>
               {formatTime(epinephrineCountdown)}
             </div>
-            <p className="text-base font-medium text-muted-foreground">Próxima Adrenalina</p>
+            <p className="text-xs md:text-sm font-semibold text-muted-foreground mt-1 uppercase tracking-wide">Próxima Adrenalina</p>
           </div>
         </div>
       </CardContent>

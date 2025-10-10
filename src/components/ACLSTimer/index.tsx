@@ -114,24 +114,26 @@ export const ACLSTimer: React.FC = () => {
 
   return (
     <>
-      <div className={`min-h-screen bg-background text-foreground transition-all duration-300 ${
+      <div className={`min-h-screen bg-gradient-to-b from-background via-background to-card text-foreground transition-all duration-300 safe-area-pb ${
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
-        {/* Header - Compacto */}
-        <div className="flex items-center justify-between p-4 pt-6 pb-4">
-          <div className="text-center flex-1">
-            <h1 className="text-2xl font-bold text-primary">ACLS Timer Pro</h1>
-            <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
+        {/* Header - Professional */}
+        <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-lg">
+          <div className="flex items-center justify-between px-4 py-3">
+            <div className="flex-1">
+              <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">ACLS Timer Pro</h1>
+              <p className="text-[10px] md:text-xs text-muted-foreground/80">Dr. Matheus Fachini Nascimento</p>
+            </div>
+            <Button
+              onClick={feedback.openDialog}
+              variant="ghost"
+              size="icon"
+              className="flex-shrink-0 ml-2 hover:bg-primary/10 transition-colors"
+              aria-label="Enviar feedback"
+            >
+              <MessageCircle className="h-5 w-5 text-primary" />
+            </Button>
           </div>
-          <Button
-            onClick={feedback.openDialog}
-            variant="ghost"
-            size="icon"
-            className="flex-shrink-0 ml-2"
-            aria-label="Enviar feedback"
-          >
-            <MessageCircle className="h-5 w-5" />
-          </Button>
         </div>
 
         {/* Arrest Type Selection */}
@@ -141,10 +143,10 @@ export const ACLSTimer: React.FC = () => {
           </div>
         )}
 
-        {/* Arrest Type Display - Compacto */}
+        {/* Arrest Type Display - Professional */}
         {arrestType && (
-          <div className="mx-4 mb-4 text-center p-3 bg-warning/20 border border-warning/30 rounded-lg">
-            <span className="text-warning font-bold text-base">Parada: {arrestType}</span>
+          <div className="mx-4 mb-4 text-center p-4 bg-gradient-to-r from-warning/20 to-warning/10 border border-warning/40 rounded-xl shadow-lg backdrop-blur-sm">
+            <span className="text-warning font-bold text-sm md:text-base tracking-wide">TIPO DE PARADA: {arrestType}</span>
           </div>
         )}
 
@@ -171,9 +173,9 @@ export const ACLSTimer: React.FC = () => {
           />
         </div>
 
-        {/* Control Panel - Entre o timer e medicações */}
+        {/* Control Panel - Professional */}
         <div className="px-4 mb-4">
-          <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg p-4">
+          <div className="bg-card/60 backdrop-blur-md border border-border/50 rounded-xl p-4 shadow-xl">
             <ControlButtons
               isRunning={timer.isRunning}
               showPulseCheck={timer.showPulseCheck}

@@ -9,32 +9,32 @@
     --background: 240 10% 4%;
     --foreground: 0 0% 98%;
 
-    --card: 240 4% 8%;
-    --card-foreground: 0 0% 95%;
+    --card: 240 5% 10%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 240 4% 8%;
-    --popover-foreground: 0 0% 95%;
+    --popover: 240 5% 10%;
+    --popover-foreground: 0 0% 96%;
 
     --primary: 0 84% 60%;
     --primary-foreground: 0 0% 98%;
 
-    --secondary: 240 6% 15%;
+    --secondary: 240 6% 18%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 75%;
+    --muted: 240 5% 16%;
+    --muted-foreground: 240 5% 70%;
 
-    --accent: 25 100% 60%;
+    --accent: 25 100% 58%;
     --accent-foreground: 0 0% 98%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 6% 20%;
-    --input: 240 6% 20%;
+    --border: 240 6% 18%;
+    --input: 240 6% 18%;
     --ring: 0 84% 60%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
     /* Medical Emergency Colors */
     --emergency: 0 84% 60%;
@@ -137,7 +137,28 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+  }
+
+  /* Professional scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted;
   }
 }
 
