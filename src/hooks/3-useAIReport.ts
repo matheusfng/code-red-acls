@@ -1,0 +1,126 @@
+import { useState, useCallback } from 'react';
+import { toast } from '@/hooks/use-toast';
+
+import { buildPCRReport, ReportData } from '@/utils/pcrReport';
+
+export type { PCROutcome, ReportData } from '@/utils/pcrReport';
+
+export const useAIReport = () => {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [report, setReport] = useState('');
+  const [showReportPanel, setShowReportPanel] = useState(false);
+
+  const generateReport = useCallback(async (data: ReportData, formatTime: (seconds: number) => string) => {
+    setIsGenerating(true);
+    
+    try {
+      const aiReport = buildPCRReport(data, formatTime);
+
+      setReport(aiReport);
+      toast({
+        title: "Rascunho de evolução gerado",
+        description: "Revise e complete antes de usar em prontuário",
+      });
+      
+    } catch (error) {
+      console.error('Erro ao gerar relatório:', error);
+      setReport('Erro ao gerar evolução médica. Tente novamente.');
+      toast({
+        title: "Erro",
+        description: "Falha ao gerar relatório médico",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  }, []);
+
+  const downloadReport = useCallback(() => {
+    if (!report) return;
+    
+    try {
+      const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const timestamp = new Date().toISOString().slice(0, 10);
+      a.download = `Evolucao_Medica_PCR_${timestamp}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Download concluído",
+        description: "Relatório salvo com sucesso",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro no download",
+        description: "Falha ao salvar o arquivo",
+        variant: "destructive",
+      });
+    }
+  }, [report]);
+
+  const copyToClipboard = useCallback(async () => {
+    if (!report) return;
+    
+    try {
+      await navigator.clipboard.writeText(report);
+      toast({
+        title: "Copiado!",
+        description: "Evolução médica copiada para área de transferência",
+      });
+    } catch (error) {
+      // Fallback para navegadores mais antigos
+      const textArea = document.createElement('textarea');
+      textArea.value = report;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      
+      toast({
+        title: "Copiado!",
+        description: "Evolução médica copiada para área de transferência",
+      });
+    }
+  }, [report]);
+
+  const shareViaWhatsApp = useCallback(() => {
+    if (!report) return;
+    
+    const message = `${report}\n\n_Gerado pelo ACLS Timer Pro_`;
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedMessage}`;
+    window.open(whatsappUrl, '_blank');
+  }, [report]);
+
+  const shareViaEmail = useCallback(() => {
+    if (!report) return;
+    
+    const subject = encodeURIComponent(`Evolução Médica PCR - ${new Date().toLocaleDateString('pt-BR')}`);
+    const body = encodeURIComponent(report);
+    const emailUrl = `mailto:?subject=${subject}&body=${body}`;
+    window.location.href = emailUrl;
+  }, [report]);
+
+  const clearReport = useCallback(() => {
+    setReport('');
+    setShowReportPanel(false);
+  }, []);
+
+  return {
+    isGenerating,
+    report,
+    showReportPanel,
+    generateReport,
+    downloadReport,
+    copyToClipboard,
+    shareViaWhatsApp,
+    shareViaEmail,
+    clearReport,
+    setShowReportPanel,
+  };
+};
