@@ -55,7 +55,7 @@ export const MEDICATIONS = {
   },
   CALCIUM: {
     name: 'Gluconato de Cálcio',
-    dose: '1-2g',
+    dose: 'Indicação específica: ver Parte 10 (AHA 2025)',
     route: 'IV',
     interval: null,
     maxDoses: null,
@@ -63,7 +63,7 @@ export const MEDICATIONS = {
   },
   BICARBONATE: {
     name: 'Bicarbonato de Sódio',
-    dose: '1mEq/kg',
+    dose: 'Indicação específica: ver Parte 10 (AHA 2025)',
     route: 'IV',
     interval: null,
     maxDoses: null,
