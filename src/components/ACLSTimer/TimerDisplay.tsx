@@ -92,6 +92,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
               {formatTime(epinephrineCountdown)}
             </div>
             <p className="text-xs md:text-sm font-semibold text-muted-foreground mt-1 uppercase tracking-wide">Próxima Adrenalina</p>
+            <p className="text-[10px] md:text-xs text-muted-foreground/80 mt-0.5">repetir a cada 3 a 5 min</p>
           </div>
         </div>
       </CardContent>
