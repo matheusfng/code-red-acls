@@ -1,4 +1,6 @@
 // Medical Constants and Protocols
+// Referência: AHA 2025, Parte 9 (Suporte Avançado de Vida no Adulto), Circulation 2025;152(suppl 2):S538.
+// ATENÇÃO: as doses precisam ser conferidas por um médico antes do uso clínico.
 
 // ACLS Medications
 export const MEDICATIONS = {
@@ -6,13 +8,14 @@ export const MEDICATIONS = {
     name: 'Epinefrina',
     dose: '1mg',
     route: 'IV/IO',
-    interval: 180, // 3 minutes
+    interval: 180, // 3 minutes (AHA 2025: a cada 3 a 5 min)
+    intervalMax: 300, // 5 minutes
     maxDoses: null,
-    description: 'Vasoconstritor, aumenta pressão de perfusão coronariana'
+    description: 'Vasoconstritor. Repetir a cada 3 a 5 min. Não chocável: assim que possível. Chocável: após falha das primeiras tentativas de choque'
   },
   AMIODARONE: {
     name: 'Amiodarona',
-    dose: '300mg',
+    dose: '300mg (1ª dose); 150mg (2ª dose)',
     route: 'IV/IO',
     interval: null,
     maxDoses: 2,
@@ -20,7 +23,7 @@ export const MEDICATIONS = {
   },
   LIDOCAINE: {
     name: 'Lidocaína',
-    dose: '1-1.5mg/kg',
+    dose: '1-1,5mg/kg (1ª dose); 0,5-0,75mg/kg (2ª dose)',
     route: 'IV/IO',
     interval: null,
     maxDoses: 2,
@@ -32,15 +35,15 @@ export const MEDICATIONS = {
     route: 'IV/IO',
     interval: 300, // 5 minutes
     maxDoses: 3,
-    description: 'Para bradiarritmias sintomáticas'
+    description: 'Fora da PCR: bradicardia sintomática'
   },
   ADENOSINE: {
     name: 'Adenosina',
-    dose: '6mg',
+    dose: '6mg (1ª dose); 12mg (2ª dose)',
     route: 'IV',
     interval: 120, // 2 minutes
     maxDoses: 3,
-    description: 'Para taquicardia supraventricular'
+    description: 'Fora da PCR: taquicardia supraventricular estável'
   },
   MAGNESIUM: {
     name: 'Sulfato de Magnésio',
@@ -56,7 +59,7 @@ export const MEDICATIONS = {
     route: 'IV',
     interval: null,
     maxDoses: null,
-    description: 'Para hipercalemia, overdose de bloqueadores de canal de cálcio'
+    description: 'Não é de rotina na PCR. Considerar em hipercalemia ou overdose de bloqueador de canal de cálcio'
   },
   BICARBONATE: {
     name: 'Bicarbonato de Sódio',
@@ -64,7 +67,7 @@ export const MEDICATIONS = {
     route: 'IV',
     interval: null,
     maxDoses: null,
-    description: 'Para acidose metabólica severa, hipercalemia'
+    description: 'Não é de rotina na PCR. Considerar em hipercalemia ou acidose grave, conforme o caso'
   }
 } as const;
 
@@ -75,8 +78,8 @@ export const ARREST_TYPES = {
     fullName: 'Fibrilação Ventricular / Taquicardia Ventricular',
     shockable: true,
     protocol: 'defibrillation',
-    energy: [200, 300, 360], // Joules for biphasic
-    description: 'Ritmo chocável - iniciar RCP e desfibrilação imediata'
+    energy: null, // Energia conforme o fabricante do desfibrilador (não sugerida pelo app)
+    description: 'Ritmo chocável - iniciar RCP e desfibrilação imediata. Energia conforme o fabricante do desfibrilador'
   },
   ASYSTOLE: {
     name: 'Assistolia',
@@ -148,6 +151,7 @@ export const TIMING = {
 } as const;
 
 // Energy Levels for Defibrillation
+// Valores de referência apenas. O app não os sugere na tela: usar a energia do fabricante do aparelho.
 export const ENERGY_LEVELS = {
   BIPHASIC: [200, 300, 360],
   MONOPHASIC: [360, 360, 360],
