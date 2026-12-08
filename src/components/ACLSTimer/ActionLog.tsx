@@ -39,7 +39,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
       type: 'shock' as const,
       shockType: shock.type
     }))
-  ].sort((a, b) => a.totalTime - b.totalTime);
+  ].sort((a, b) => a.time.getTime() - b.time.getTime());
 
   if (allActions.length === 0) {
     return null;

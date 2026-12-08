@@ -22,9 +22,9 @@ import { Button } from '@/components/ui/button';
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
-  const medications = useMedications();
+  const medications = useMedications(timer.totalSeconds, timer.isRunning);
   const { playAlert, playMetronome } = useAudio();
-  const { toggleWakeLock, isActive: wakeLockActive, isSupported } = useWakeLock();
+  useWakeLock(true);
   const aiReport = useAIReport();
   const feedback = useFeedback();
   
@@ -32,11 +32,6 @@ export const ACLSTimer: React.FC = () => {
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
-
-  // Wake lock management - activate immediately when app opens
-  useEffect(() => {
-    toggleWakeLock(true);
-  }, [toggleWakeLock]);
 
   // Metronome effect
   useEffect(() => {
@@ -51,15 +46,16 @@ export const ACLSTimer: React.FC = () => {
     }
   }, [metronomeActive, timer.isRunning, timer.showPulseCheck, playMetronome]);
 
+  const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
+
   // Audio alerts
   useEffect(() => {
     if (timer.isRunning && timer.totalSeconds > 0) {
-      const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
       if (epinephrineCountdown <= 30 && epinephrineCountdown > 0) {
         playAlert('epinephrine');
       }
     }
-  }, [timer.totalSeconds, timer.isRunning, medications, playAlert]);
+  }, [timer.totalSeconds, timer.isRunning, epinephrineCountdown, playAlert]);
 
   const handleAddMedication = (name: string) => {
     medications.addMedication(name, timer.totalSeconds);
@@ -69,11 +65,6 @@ export const ACLSTimer: React.FC = () => {
     medications.addShock(type, timer.totalSeconds, timer.currentCycle);
   };
 
-  const handleSelectArrestType = (type: string) => {
-    setArrestType(type);
-    timer.startTimer();
-  };
-
   const handleReset = () => {
     timer.resetTimer();
     medications.clearAll();
@@ -81,6 +72,16 @@ export const ACLSTimer: React.FC = () => {
     setArrestType('');
     setCheckedItems({});
     setMetronomeActive(false);
+  };
+
+  const handleStart = () => {
+    if (timer.endTime) handleReset();
+    timer.startTimer();
+  };
+
+  const handleSelectArrestType = (type: string) => {
+    if (!timer.isRunning) handleStart();
+    setArrestType(type);
   };
 
   const handleGenerateReport = () => {
@@ -104,7 +105,6 @@ export const ACLSTimer: React.FC = () => {
     setCheckedItems(prev => ({ ...prev, [item]: !prev[item] }));
   };
 
-  const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
   const isEpinephrineUrgent = medications.isEpinephrineUrgent(timer.totalSeconds);
   const medicationCounts = medications.getMedicationCounts();
   const { defibrillations, cardioversions } = medications.getShockCounts();
@@ -184,7 +184,7 @@ export const ACLSTimer: React.FC = () => {
               defibrillationCount={defibrillations}
               cardioversionCount={cardioversions}
               isEpinephrineUrgent={isEpinephrineUrgent}
-              onStart={timer.startTimer}
+              onStart={handleStart}
               onPause={timer.pauseTimer}
               onStop={timer.stopTimer}
               onReset={handleReset}
@@ -261,6 +261,7 @@ export const ACLSTimer: React.FC = () => {
         isOpen={aiReport.showReportPanel}
         onClose={() => aiReport.setShowReportPanel(false)}
         report={aiReport.report}
+        generatedAt={aiReport.generatedAt}
         isGenerating={aiReport.isGenerating}
         onDownload={aiReport.downloadReport}
         onCopy={aiReport.copyToClipboard}

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useAudio } from './useAudio';
 
 export interface Medication {
@@ -16,10 +16,11 @@ export interface Shock {
   cycle: number;
 }
 
-export const useMedications = () => {
+export const useMedications = (currentTime: number, isRunning: boolean) => {
   const [medications, setMedications] = useState<Medication[]>([]);
   const [shockLog, setShockLog] = useState<Shock[]>([]);
-  const [lastEpinephrine, setLastEpinephrine] = useState(0);
+  const [lastEpinephrine, setLastEpinephrine] = useState<number | null>(null);
+  const lastOverdueAlert = useRef<number | null>(null);
   const { playAlert } = useAudio();
 
   const addMedication = useCallback((name: string, totalTime: number) => {
@@ -34,6 +35,7 @@ export const useMedications = () => {
 
     if (name === 'Epinefrina') {
       setLastEpinephrine(totalTime);
+      lastOverdueAlert.current = null;
       playAlert('epi-exact');
     }
   }, [playAlert]);
@@ -51,7 +53,7 @@ export const useMedications = () => {
   }, []);
 
   const getEpinephrineCountdown = useCallback((currentTime: number) => {
-    const timeSinceLastEpi = currentTime - lastEpinephrine;
+    const timeSinceLastEpi = currentTime - (lastEpinephrine ?? 0);
     const remaining = 180 - timeSinceLastEpi;
     return remaining > 0 ? remaining : 0;
   }, [lastEpinephrine]);
@@ -76,7 +78,8 @@ export const useMedications = () => {
   const clearAll = useCallback(() => {
     setMedications([]);
     setShockLog([]);
-    setLastEpinephrine(0);
+    setLastEpinephrine(null);
+    lastOverdueAlert.current = null;
   }, []);
 
   const isEpinephrineUrgent = useCallback((currentTime: number) => {
@@ -86,17 +89,14 @@ export const useMedications = () => {
 
   // Alertas de epinefrina atrasada
   useEffect(() => {
-    const checkOverdueEpinephrine = setInterval(() => {
-      if (lastEpinephrine > 0) {
-        const timeSinceLastEpi = Date.now() / 1000 - lastEpinephrine;
-        if (timeSinceLastEpi > 180 && timeSinceLastEpi < 300) { // Entre 3-5 min
-          playAlert('epi-overdue');
-        }
-      }
-    }, 30000); // Verificar a cada 30s
-
-    return () => clearInterval(checkOverdueEpinephrine);
-  }, [lastEpinephrine, playAlert]);
+    if (!isRunning || lastEpinephrine === null) return;
+    const elapsed = currentTime - lastEpinephrine;
+    if (elapsed > 180 && elapsed < 300 &&
+        (lastOverdueAlert.current === null || currentTime - lastOverdueAlert.current >= 30)) {
+      lastOverdueAlert.current = currentTime;
+      playAlert('epi-overdue');
+    }
+  }, [currentTime, isRunning, lastEpinephrine, playAlert]);
 
   return {
     medications,

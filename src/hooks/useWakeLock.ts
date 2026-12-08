@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 
-export const useWakeLock = () => {
+export const useWakeLock = (initiallyEnabled = false) => {
   const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
   const [isSupported, setIsSupported] = useState(false);
-  const [isEnabled, setIsEnabled] = useState(false);
+  const [isEnabled, setIsEnabled] = useState(initiallyEnabled);
 
   useEffect(() => {
     setIsSupported('wakeLock' in navigator);
