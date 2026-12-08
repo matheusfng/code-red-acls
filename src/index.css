@@ -6,51 +6,51 @@
 
 @layer base {
   :root {
-    --background: 240 10% 4%;
+    --background: 222 38% 7%;
     --foreground: 0 0% 98%;
 
-    --card: 240 5% 10%;
+    --card: 219 30% 12%;
     --card-foreground: 0 0% 96%;
 
-    --popover: 240 5% 10%;
+    --popover: 219 30% 12%;
     --popover-foreground: 0 0% 96%;
 
-    --primary: 0 84% 60%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 355 91% 70%;
+    --primary-foreground: 222 38% 8%;
 
-    --secondary: 240 6% 18%;
+    --secondary: 216 21% 26%;
     --secondary-foreground: 0 0% 98%;
 
-    --muted: 240 5% 16%;
-    --muted-foreground: 240 5% 70%;
+    --muted: 218 23% 18%;
+    --muted-foreground: 215 21% 76%;
 
     --accent: 25 100% 58%;
-    --accent-foreground: 0 0% 98%;
+    --accent-foreground: 222 38% 8%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 355 91% 70%;
+    --destructive-foreground: 222 38% 8%;
 
-    --border: 240 6% 18%;
-    --input: 240 6% 18%;
-    --ring: 0 84% 60%;
+    --border: 216 21% 26%;
+    --input: 216 21% 26%;
+    --ring: 196 94% 76%;
 
     --radius: 0.75rem;
 
     /* Medical Emergency Colors */
-    --emergency: 0 84% 60%;
-    --emergency-foreground: 0 0% 98%;
+    --emergency: 355 91% 70%;
+    --emergency-foreground: 222 38% 8%;
     
-    --warning: 45 93% 47%;
-    --warning-foreground: 0 0% 98%;
+    --warning: 42 94% 65%;
+    --warning-foreground: 222 38% 8%;
     
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 98%;
+    --success: 155 55% 63%;
+    --success-foreground: 222 38% 8%;
     
-    --info: 217 91% 60%;
-    --info-foreground: 0 0% 98%;
+    --info: 207 93% 73%;
+    --info-foreground: 222 38% 8%;
     
     --cycle-warning: 25 100% 60%;
-    --epinephrine-urgent: 0 84% 60%;
+    --epinephrine-urgent: 355 91% 70%;
     --pulse-check: 271 81% 56%;
     
     /* Gradients */
@@ -141,6 +141,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
 
   /* Professional scrollbar */

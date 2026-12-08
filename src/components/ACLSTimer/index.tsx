@@ -118,11 +118,11 @@ export const ACLSTimer: React.FC = () => {
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
         {/* Header - Professional */}
-        <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-lg">
+        <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border shadow-sm">
           <div className="flex items-center justify-between px-4 py-3">
             <div className="flex-1">
               <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">ACLS Timer Pro</h1>
-              <p className="text-[10px] md:text-xs text-muted-foreground/80">Dr. Matheus Fachini Nascimento</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
             </div>
             <Button
               onClick={feedback.openDialog}
@@ -175,7 +175,7 @@ export const ACLSTimer: React.FC = () => {
 
         {/* Control Panel - Professional */}
         <div className="px-4 mb-4">
-          <div className="bg-card/60 backdrop-blur-md border border-border/50 rounded-xl p-4 shadow-xl">
+          <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
             <ControlButtons
               isRunning={timer.isRunning}
               showPulseCheck={timer.showPulseCheck}

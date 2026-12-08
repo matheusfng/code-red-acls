@@ -41,7 +41,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
           { title: 'Fora da parada (bradicardia/taquicardia com pulso)', list: OUTSIDE_ARREST_MEDICATIONS },
         ].map(group => (
           <div key={group.title} className="mb-4 last:mb-0">
-            <div className="text-xs font-semibold uppercase tracking-wide opacity-70 mb-2">{group.title}</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">{group.title}</div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {group.list.map(({ label, key }) => (
                 <Button
@@ -49,13 +49,13 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                   onClick={() => onAddMedication(label)}
                   variant="outline"
                   disabled={!isRunning}
-                  className="p-3 h-auto bg-info/20 border-info/30 text-info hover:bg-info/30 font-medium transition-all duration-200 hover:scale-105"
+                  className="p-3 h-auto bg-info/20 border-info/30 text-info hover:bg-info/30 font-medium transition-colors"
                 >
                   <div className="text-center">
-                    <div className="font-bold text-sm">{label}</div>
-                    <div className="text-[11px] opacity-80 whitespace-normal">{MEDICATIONS[key].dose}</div>
+                    <div className="font-semibold text-sm whitespace-normal">{label}</div>
+                    <div className="mt-1 text-xs leading-snug text-foreground whitespace-normal">{MEDICATIONS[key].dose}</div>
                     {medicationCounts[label] && (
-                      <div className="text-xs opacity-70">({medicationCounts[label]})</div>
+                      <div className="text-xs text-muted-foreground">({medicationCounts[label]})</div>
                     )}
                   </div>
                 </Button>
@@ -63,7 +63,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
             </div>
           </div>
         ))}
-        <p className="text-[11px] opacity-70 mt-3">
+        <p className="text-xs leading-relaxed text-muted-foreground mt-3">
           Referência: AHA 2025 (Parte 9, ALS adulto). Confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico.
         </p>
       </CardContent>
