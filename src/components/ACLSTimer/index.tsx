@@ -22,9 +22,9 @@ import { Button } from '@/components/ui/button';
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
-  const medications = useMedications();
+  const medications = useMedications(timer.totalSeconds, timer.isRunning);
   const { playAlert, playMetronome } = useAudio();
-  const { toggleWakeLock, isActive: wakeLockActive, isSupported } = useWakeLock();
+  useWakeLock(true);
   const aiReport = useAIReport();
   const feedback = useFeedback();
   
@@ -32,11 +32,6 @@ export const ACLSTimer: React.FC = () => {
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
-
-  // Wake lock management - activate immediately when app opens
-  useEffect(() => {
-    toggleWakeLock(true);
-  }, [toggleWakeLock]);
 
   // Metronome effect
   useEffect(() => {
@@ -51,15 +46,16 @@ export const ACLSTimer: React.FC = () => {
     }
   }, [metronomeActive, timer.isRunning, timer.showPulseCheck, playMetronome]);
 
+  const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
+
   // Audio alerts
   useEffect(() => {
     if (timer.isRunning && timer.totalSeconds > 0) {
-      const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
       if (epinephrineCountdown <= 30 && epinephrineCountdown > 0) {
         playAlert('epinephrine');
       }
     }
-  }, [timer.totalSeconds, timer.isRunning, medications, playAlert]);
+  }, [timer.totalSeconds, timer.isRunning, epinephrineCountdown, playAlert]);
 
   const handleAddMedication = (name: string) => {
     medications.addMedication(name, timer.totalSeconds);
@@ -69,11 +65,6 @@ export const ACLSTimer: React.FC = () => {
     medications.addShock(type, timer.totalSeconds, timer.currentCycle);
   };
 
-  const handleSelectArrestType = (type: string) => {
-    setArrestType(type);
-    timer.startTimer();
-  };
-
   const handleReset = () => {
     timer.resetTimer();
     medications.clearAll();
@@ -81,6 +72,16 @@ export const ACLSTimer: React.FC = () => {
     setArrestType('');
     setCheckedItems({});
     setMetronomeActive(false);
+  };
+
+  const handleStart = () => {
+    if (timer.endTime) handleReset();
+    timer.startTimer();
+  };
+
+  const handleSelectArrestType = (type: string) => {
+    if (!timer.isRunning) handleStart();
+    setArrestType(type);
   };
 
   const handleGenerateReport = () => {
@@ -104,7 +105,6 @@ export const ACLSTimer: React.FC = () => {
     setCheckedItems(prev => ({ ...prev, [item]: !prev[item] }));
   };
 
-  const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
   const isEpinephrineUrgent = medications.isEpinephrineUrgent(timer.totalSeconds);
   const medicationCounts = medications.getMedicationCounts();
   const { defibrillations, cardioversions } = medications.getShockCounts();
@@ -118,11 +118,11 @@ export const ACLSTimer: React.FC = () => {
         timer.isCycleEndingWarning ? 'animate-pulse' : ''
       }`}>
         {/* Header - Professional */}
-        <div className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-lg">
+        <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border shadow-sm">
           <div className="flex items-center justify-between px-4 py-3">
             <div className="flex-1">
               <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">ACLS Timer Pro</h1>
-              <p className="text-[10px] md:text-xs text-muted-foreground/80">Dr. Matheus Fachini Nascimento</p>
+              <p className="text-xs leading-relaxed text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
             </div>
             <Button
               onClick={feedback.openDialog}
@@ -175,7 +175,7 @@ export const ACLSTimer: React.FC = () => {
 
         {/* Control Panel - Professional */}
         <div className="px-4 mb-4">
-          <div className="bg-card/60 backdrop-blur-md border border-border/50 rounded-xl p-4 shadow-xl">
+          <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
             <ControlButtons
               isRunning={timer.isRunning}
               showPulseCheck={timer.showPulseCheck}
@@ -184,7 +184,7 @@ export const ACLSTimer: React.FC = () => {
               defibrillationCount={defibrillations}
               cardioversionCount={cardioversions}
               isEpinephrineUrgent={isEpinephrineUrgent}
-              onStart={timer.startTimer}
+              onStart={handleStart}
               onPause={timer.pauseTimer}
               onStop={timer.stopTimer}
               onReset={handleReset}
@@ -261,6 +261,7 @@ export const ACLSTimer: React.FC = () => {
         isOpen={aiReport.showReportPanel}
         onClose={() => aiReport.setShowReportPanel(false)}
         report={aiReport.report}
+        generatedAt={aiReport.generatedAt}
         isGenerating={aiReport.isGenerating}
         onDownload={aiReport.downloadReport}
         onCopy={aiReport.copyToClipboard}

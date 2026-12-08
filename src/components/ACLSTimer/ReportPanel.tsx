@@ -8,6 +8,7 @@ interface ReportPanelProps {
   isOpen: boolean;
   onClose: () => void;
   report: string;
+  generatedAt: Date | null;
   isGenerating: boolean;
   onDownload: () => void;
   onCopy: () => void;
@@ -19,6 +20,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
   isOpen,
   onClose,
   report,
+  generatedAt,
   isGenerating,
   onDownload,
   onCopy,
@@ -120,9 +122,9 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
             Voltar
           </Button>
           
-          {report && (
+          {generatedAt && (
             <p className="text-xs text-muted-foreground">
-              Gerado em: {new Date().toLocaleString('pt-BR')}
+              Gerado em: {generatedAt.toLocaleString('pt-BR')}
             </p>
           )}
         </div>

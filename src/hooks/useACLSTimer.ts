@@ -34,10 +34,15 @@ export const useACLSTimer = () => {
     outcomeTime: null,
   });
 
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const pulseCheckRef = useRef<NodeJS.Timeout | null>(null);
+  const lastPhaseTick = useRef(0);
+  const elapsedMs = useRef(0);
+  const runningSince = useRef<number | null>(null);
+
+  const elapsedNow = () => elapsedMs.current + (runningSince.current === null
+    ? 0 : performance.now() - runningSince.current);
 
   const startTimer = useCallback(() => {
+    runningSince.current ??= performance.now();
     setState(prev => ({
       ...prev,
       isRunning: true,
@@ -48,19 +53,21 @@ export const useACLSTimer = () => {
   }, [playAlert]);
 
   const pauseTimer = useCallback(() => {
-    setState(prev => {
-      if (prev.isRunning) {
-        playAlert('session-pause');
-      } else {
-        playAlert('session-resume');
-      }
-      return { ...prev, isRunning: !prev.isRunning };
-    });
+    const running = runningSince.current !== null;
+    elapsedMs.current = elapsedNow();
+    runningSince.current = running ? null : performance.now();
+    const totalSeconds = Math.floor(elapsedMs.current / 1000);
+    setState(prev => ({ ...prev, isRunning: !running, totalSeconds }));
+    playAlert(running ? 'session-pause' : 'session-resume');
   }, [playAlert]);
 
   const stopTimer = useCallback((outcome?: PCROutcome) => {
+    elapsedMs.current = elapsedNow();
+    runningSince.current = null;
+    const totalSeconds = Math.floor(elapsedMs.current / 1000);
     setState(prev => ({
       ...prev,
+      totalSeconds,
       isRunning: false,
       endTime: new Date(),
       showPulseCheck: false,
@@ -71,6 +78,9 @@ export const useACLSTimer = () => {
   }, [playAlert]);
 
   const resetTimer = useCallback(() => {
+    lastPhaseTick.current = 0;
+    elapsedMs.current = 0;
+    runningSince.current = null;
     setState({
       isRunning: false,
       totalSeconds: 0,
@@ -87,6 +97,7 @@ export const useACLSTimer = () => {
   }, []);
 
   const startPulseCheck = useCallback(() => {
+    lastPhaseTick.current = elapsedNow();
     setState(prev => ({
       ...prev,
       showPulseCheck: true,
@@ -94,97 +105,61 @@ export const useACLSTimer = () => {
     }));
   }, []);
 
-  // Main timer effect
   useEffect(() => {
-    if (state.isRunning && !state.showPulseCheck) {
-      intervalRef.current = setInterval(() => {
-        setState(prev => {
-          const newTotalSeconds = prev.totalSeconds + 1;
-          const newCycleSeconds = prev.cycleSeconds + 1;
-
-          // Alertas de fim de ciclo
-          if (newCycleSeconds === 110) {
-            playAlert('cycle-warning'); // 10s antes do fim do ciclo
+    if (!state.isRunning) return;
+    const interval = setInterval(() => {
+      const now = elapsedNow();
+      const elapsed = Math.floor((now - lastPhaseTick.current) / 1000);
+      lastPhaseTick.current += elapsed * 1000;
+      const totalSeconds = Math.floor(now / 1000);
+      setState(prev => {
+        if (!prev.isRunning) return prev;
+        let cycleElapsed = elapsed;
+        if (prev.showPulseCheck) {
+          const remaining = prev.pulseCheckSeconds - elapsed;
+          if (remaining > 0) {
+            return { ...prev, totalSeconds, pulseCheckSeconds: remaining };
           }
+          cycleElapsed = -remaining;
+        }
 
-          if (newCycleSeconds >= 120) {
-            playAlert('cycle-end'); // Fim do ciclo
-            return {
-              ...prev,
-              totalSeconds: newTotalSeconds,
-              cycleSeconds: 0,
-              completedCycles: prev.completedCycles + 1,
-              currentCycle: prev.currentCycle + 1,
-              showPulseCheck: true,
-              pulseCheckSeconds: 5,
-            };
-          }
+        // Each full cycle includes 120 seconds followed by the 5-second check.
+        const position = prev.cycleSeconds + cycleElapsed;
+        const cyclesEnded = Math.floor((position + 5) / 125);
+        const phase = position % 125;
+        const showPulseCheck = phase >= 120;
+        return {
+          ...prev,
+          totalSeconds,
+          currentCycle: prev.currentCycle + cyclesEnded,
+          completedCycles: prev.completedCycles + cyclesEnded,
+          cycleSeconds: showPulseCheck ? 0 : phase,
+          showPulseCheck,
+          pulseCheckSeconds: showPulseCheck ? 125 - phase : 5,
+        };
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [state.isRunning, state.showPulseCheck]);
 
-          return {
-            ...prev,
-            totalSeconds: newTotalSeconds,
-            cycleSeconds: newCycleSeconds,
-          };
-        });
-      }, 1000);
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+  const previousPhase = useRef(state);
+  useEffect(() => {
+    const prev = previousPhase.current;
+    previousPhase.current = state;
+    if (!state.isRunning) return;
+    if (state.completedCycles > prev.completedCycles) playAlert('cycle-end');
+    if (state.cycleSeconds >= 110 && (prev.cycleSeconds < 110 || prev.currentCycle !== state.currentCycle)) {
+      playAlert('cycle-warning');
     }
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [state.isRunning, state.showPulseCheck, playAlert]);
-
-  // Pulse check timer effect
-  useEffect(() => {
     if (state.showPulseCheck) {
-      // Alerta início do pulse check
-      if (state.pulseCheckSeconds === 5) {
-        playAlert('pulse-start');
+      if (!prev.showPulseCheck) playAlert('pulse-start');
+      else if (state.pulseCheckSeconds <= 3 && state.pulseCheckSeconds !== prev.pulseCheckSeconds) {
+        playAlert('pulse-countdown');
       }
-      
-      pulseCheckRef.current = setInterval(() => {
-        setState(prev => {
-          const newPulseCheckSeconds = prev.pulseCheckSeconds - 1;
-          
-          // Alertas de contagem regressiva
-          if (newPulseCheckSeconds <= 3 && newPulseCheckSeconds > 0) {
-            playAlert('pulse-countdown');
-          }
-          
-          if (newPulseCheckSeconds <= 1) {
-            playAlert('pulse-end');
-            return {
-              ...prev,
-              showPulseCheck: false,
-              pulseCheckSeconds: 5,
-            };
-          }
-          return {
-            ...prev,
-            pulseCheckSeconds: newPulseCheckSeconds,
-          };
-        });
-      }, 1000);
-    } else {
-      if (pulseCheckRef.current) {
-        clearInterval(pulseCheckRef.current);
-        pulseCheckRef.current = null;
-      }
+    } else if (prev.showPulseCheck) {
+      playAlert('pulse-end');
     }
-
-    return () => {
-      if (pulseCheckRef.current) {
-        clearInterval(pulseCheckRef.current);
-      }
-    };
-  }, [state.showPulseCheck, playAlert]);
+  }, [state, playAlert]);
 
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);

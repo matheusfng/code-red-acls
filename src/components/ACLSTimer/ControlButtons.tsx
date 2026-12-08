@@ -71,7 +71,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant={isRunning ? "secondary" : "default"}
           size="lg"
           disabled={showPulseCheck}
-          className="h-14 md:h-16 text-sm md:text-base font-bold col-span-2 touch-manipulation shadow-lg hover:shadow-xl transition-all active:scale-95"
+          className="h-14 md:h-16 text-sm md:text-base font-bold col-span-2 touch-manipulation shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
         >
           {isRunning ? (
             <>
@@ -92,7 +92,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="default"
           size="lg"
           disabled={!isRunning}
-          className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-lg hover:shadow-xl text-[10px] md:text-xs font-bold active:scale-95 ${
+          className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-sm hover:shadow-md text-[10px] md:text-xs font-bold active:scale-[0.98] ${
             isEpinephrineUrgent ? 'animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
           }`}
         >
@@ -109,7 +109,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={handleStopClick}
           variant="destructive"
           size="lg"
-          className="h-12 md:h-14 text-[10px] md:text-xs font-bold touch-manipulation shadow-md hover:shadow-lg active:scale-95"
+          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold touch-manipulation shadow-sm active:scale-[0.98]"
         >
           <Square className="w-3 h-3 md:w-4 md:h-4 mb-0.5 md:mb-1" />
           PARAR
@@ -119,7 +119,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={handleResetClick}
           variant="outline"
           size="lg"
-          className="h-12 md:h-14 text-[10px] md:text-xs font-bold touch-manipulation shadow-md hover:shadow-lg active:scale-95"
+          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold touch-manipulation shadow-sm active:scale-[0.98]"
         >
           RESET
         </Button>
@@ -129,7 +129,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning || showPulseCheck}
-          className="h-12 md:h-14 text-[10px] md:text-xs font-bold bg-purple-600/20 border-purple-600 text-purple-300 hover:bg-purple-600/30 touch-manipulation shadow-md hover:shadow-lg active:scale-95"
+          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold bg-purple-600/20 border-purple-600 text-purple-300 hover:bg-purple-600/30 touch-manipulation shadow-sm active:scale-[0.98]"
         >
           PULSO
         </Button>
@@ -138,7 +138,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={onToggleMetronome}
           variant={metronomeActive ? "default" : "outline"}
           disabled={!isRunning}
-          className="h-12 md:h-14 text-[10px] md:text-xs font-bold touch-manipulation shadow-md hover:shadow-lg active:scale-95"
+          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold touch-manipulation shadow-sm active:scale-[0.98]"
         >
           <Heart className={`w-3 h-3 md:w-4 md:h-4 mb-0.5 md:mb-1 ${
             metronomeActive ? 'animate-heartbeat' : ''
@@ -154,7 +154,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className="h-12 md:h-14 bg-warning text-warning-foreground hover:bg-warning/90 font-bold touch-manipulation text-xs md:text-sm shadow-lg hover:shadow-xl active:scale-95"
+          className="h-12 md:h-14 bg-warning text-warning-foreground hover:bg-warning/90 hover:text-warning-foreground font-bold touch-manipulation text-xs md:text-sm shadow-sm hover:shadow-md active:scale-[0.98]"
         >
           <Zap className="w-4 h-4 md:w-5 md:h-5 mr-1" />
           DESFIB ({defibrillationCount})
@@ -165,7 +165,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className="h-12 md:h-14 bg-accent text-accent-foreground hover:bg-accent/90 font-bold touch-manipulation text-xs md:text-sm shadow-lg hover:shadow-xl active:scale-95"
+          className="h-12 md:h-14 bg-accent text-accent-foreground hover:bg-accent/90 hover:text-accent-foreground font-bold touch-manipulation text-xs md:text-sm shadow-sm hover:shadow-md active:scale-[0.98]"
         >
           <Activity className="w-4 h-4 md:w-5 md:h-5 mr-1" />
           CARDIO ({cardioversionCount})
