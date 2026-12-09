@@ -44,7 +44,7 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
         >
           {isGenerating ? (
             <>
-              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              <Loader2 className="w-5 h-5 mr-2 motion-safe:animate-spin" />
               Gerando Evolução Médica...
             </>
           ) : (
@@ -69,12 +69,12 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
             </div>
 
             {/* Quick Action Buttons */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 pt-1">
               <Button
                 onClick={onShowReport}
                 variant="outline"
                 size="sm"
-                className="text-xs"
+                className="min-h-12 gap-1 rounded-md px-3 text-xs font-medium motion-reduce:transition-none border-slate-600 bg-slate-900 text-slate-100 hover:bg-slate-800 hover:text-white"
               >
                 Ver Completa
               </Button>
@@ -84,9 +84,9 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
                   onClick={onCopy}
                   variant="outline"
                   size="sm"
-                  className="text-xs"
+                  className="min-h-12 gap-1 rounded-md px-3 text-xs font-medium motion-reduce:transition-none border-transparent bg-success text-success-foreground hover:bg-success/90 hover:text-success-foreground"
                 >
-                  <Copy className="w-3 h-3 mr-1" />
+                  <Copy className="!h-[18px] !w-[18px]" />
                   Copiar
                 </Button>
               )}
@@ -96,9 +96,9 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
                   onClick={onDownload}
                   variant="outline"
                   size="sm"
-                  className="text-xs"
+                  className="min-h-12 gap-1 rounded-md px-3 text-xs font-medium motion-reduce:transition-none border-primary bg-slate-900 text-primary hover:bg-slate-800 hover:text-primary"
                 >
-                  <Download className="w-3 h-3 mr-1" />
+                  <Download className="!h-[18px] !w-[18px]" />
                   Baixar
                 </Button>
               )}
@@ -108,9 +108,9 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
                   onClick={onShareWhatsApp}
                   variant="outline"
                   size="sm"
-                  className="text-xs bg-success/10 hover:bg-success/20 border-success/30"
+                  className="min-h-12 gap-1 rounded-md px-3 text-xs font-medium motion-reduce:transition-none border-success bg-slate-900 text-success hover:bg-slate-800 hover:text-success"
                 >
-                  <MessageCircle className="w-3 h-3 mr-1" />
+                  <MessageCircle className="!h-[18px] !w-[18px]" />
                   WhatsApp
                 </Button>
               )}
