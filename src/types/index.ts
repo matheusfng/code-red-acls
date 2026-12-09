@@ -38,7 +38,7 @@ export interface ACLSTimerState {
 
 // Settings Types
 export type SoundProfile = 'normal' | 'vibration' | 'silent';
-export type Protocol = 'AHA_2020' | 'ERC_2021' | 'CUSTOM';
+export type Protocol = 'AHA_2025' | 'ERC_2021' | 'CUSTOM';
 export type UserRole = 'medico' | 'enfermeiro' | 'tecnico' | 'estudante';
 
 export interface AppSettings {

@@ -1,6 +1,7 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useACLSTimer } from '@/hooks/useACLSTimer';
+import type { PCROutcome } from '@/hooks/useACLSTimer';
 import { useMedications } from '@/hooks/useMedications';
 import { useAudio } from '@/hooks/useAudio';
 import { useWakeLock } from '@/hooks/useWakeLock';
@@ -17,6 +18,7 @@ import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
 import { useFeedback } from '@/hooks/useFeedback';
+import { useTimeline } from '@/hooks/useTimeline';
 import { HeartPulse, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -32,6 +34,8 @@ export const ACLSTimer: React.FC = () => {
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
+  const timeline = useTimeline();
+  const [compressionsHeld, setCompressionsHeld] = useState(false);
 
   // Metronome effect
   useEffect(() => {
@@ -45,6 +49,20 @@ export const ACLSTimer: React.FC = () => {
       return () => clearInterval(interval);
     }
   }, [metronomeActive, timer.isRunning, timer.showPulseCheck, playMetronome]);
+
+  // Carimbos automaticos da linha do tempo: pausa/retomada nas checagens de pulso
+  const prevPulseCheck = useRef(false);
+  useEffect(() => {
+    const was = prevPulseCheck.current;
+    prevPulseCheck.current = timer.showPulseCheck;
+    if (!timer.isRunning) return;
+    if (timer.showPulseCheck && !was) {
+      timeline.addEvent('compress_hold', 'Compressões pausadas', timer.totalSeconds, timer.currentCycle, 'checagem de pulso');
+    } else if (!timer.showPulseCheck && was) {
+      timeline.addEvent('compress_resume', 'Compressões retomadas', timer.totalSeconds, timer.currentCycle);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer.showPulseCheck, timer.isRunning]);
 
   const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
 
@@ -72,6 +90,8 @@ export const ACLSTimer: React.FC = () => {
     setArrestType('');
     setCheckedItems({});
     setMetronomeActive(false);
+    setCompressionsHeld(false);
+    timeline.clearEvents();
   };
 
   const handleStart = () => {
@@ -80,8 +100,27 @@ export const ACLSTimer: React.FC = () => {
   };
 
   const handleSelectArrestType = (type: string) => {
+    const wasRunning = timer.isRunning;
     if (!timer.isRunning) handleStart();
     setArrestType(type);
+    if (wasRunning) {
+      timeline.addEvent('rhythm', `Ritmo: ${type}`, timer.totalSeconds, timer.currentCycle, timer.showPulseCheck ? 'na checagem de pulso' : undefined);
+    }
+  };
+
+  const handleToggleCompressions = () => {
+    if (!timer.isRunning) return;
+    const next = !compressionsHeld;
+    setCompressionsHeld(next);
+    timeline.addEvent(next ? 'compress_hold' : 'compress_resume', next ? 'Compressões pausadas' : 'Compressões retomadas', timer.totalSeconds, timer.currentCycle, 'registro manual');
+  };
+
+  const handleStop = (outcome?: PCROutcome) => {
+    if (outcome === 'RCE') timeline.addEvent('outcome', 'Desfecho: retorno da circulação espontânea (RCE)', timer.totalSeconds, timer.currentCycle);
+    if (outcome === 'OBITO') timeline.addEvent('outcome', 'Desfecho: óbito', timer.totalSeconds, timer.currentCycle);
+    timeline.addEvent('outcome', 'Atendimento encerrado', timer.totalSeconds, timer.currentCycle);
+    setCompressionsHeld(false);
+    timer.stopTimer(outcome);
   };
 
   const handleGenerateReport = () => {
@@ -123,7 +162,7 @@ export const ACLSTimer: React.FC = () => {
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">ACLS Timer <span className="text-[#ff5b6e]">Pro</span></h1>
-            <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
+            <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento · CRM-SP 195960</p>
           </div>
           <Button
             onClick={feedback.openDialog}
@@ -187,13 +226,15 @@ export const ACLSTimer: React.FC = () => {
                   isCycleEndingCritical={timer.isCycleEndingCritical}
                   onStart={handleStart}
                   onPause={timer.pauseTimer}
-                  onStop={timer.stopTimer}
+                  onStop={handleStop}
                   onReset={handleReset}
                   onPulseCheck={timer.startPulseCheck}
                   onEpinephrine={() => handleAddMedication('Epinefrina')}
                   onDefibrillation={() => handleAddShock('Desfibrilação')}
                   onCardioversion={() => handleAddShock('Cardioversão')}
                   onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
+                  compressionsHeld={compressionsHeld}
+                  onToggleCompressions={handleToggleCompressions}
                 />
               </div>
             </div>
@@ -209,11 +250,12 @@ export const ACLSTimer: React.FC = () => {
           </div>
           <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4 lg:col-span-5">
             {/* Action Log */}
-            {(medications.medications.length > 0 || medications.shockLog.length > 0) && (
+            {(medications.medications.length > 0 || medications.shockLog.length > 0 || timeline.events.length > 0) && (
               <div className="px-4 mb-4 md:m-0 md:px-0">
                 <ActionLog
                   medications={medications.medications}
                   shockLog={medications.shockLog}
+                  events={timeline.events}
                   formatTime={timer.formatTime}
                 />
               </div>

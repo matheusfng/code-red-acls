@@ -71,7 +71,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
           </div>
         ))}
         <p className="text-xs leading-relaxed text-slate-400 mt-3">
-          Referência: AHA 2025 (Parte 9, ALS adulto). Confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico.
+          Referência: AHA 2025 (Parte 9, ALS adulto); cálcio e bicarbonato: RCUK 2025 (circunstâncias especiais). Confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico.
         </p>
       </CardContent>
     </Card>

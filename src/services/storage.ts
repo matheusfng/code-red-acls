@@ -9,7 +9,7 @@ class StorageService {
   // Default settings
   private defaultSettings: AppSettings = {
     soundProfile: 'normal',
-    protocol: 'AHA_2020',
+    protocol: 'AHA_2025',
     userRole: 'medico',
     cycleLength: 120, // 2 minutes
     epinephrineInterval: 180, // 3 minutes
