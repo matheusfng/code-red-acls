@@ -12,6 +12,7 @@ interface ControlButtonsProps {
   defibrillationCount: number;
   cardioversionCount: number;
   isEpinephrineUrgent: boolean;
+  isCycleEndingCritical: boolean;
   onStart: () => void;
   onPause: () => void;
   onStop: (outcome?: PCROutcome) => void;
@@ -34,6 +35,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   defibrillationCount,
   cardioversionCount,
   isEpinephrineUrgent,
+  isCycleEndingCritical,
   onStart,
   onPause,
   onStop,
@@ -96,7 +98,8 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           size="lg"
           disabled={!isRunning}
           className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-sm hover:shadow-md px-1 text-sm font-semibold motion-safe:active:scale-[0.98] motion-reduce:transition-none ${
-            isEpinephrineUrgent ? 'motion-safe:animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
+            isCycleEndingCritical ? 'motion-safe:animate-alert-blink shadow-[0_0_24px_rgba(239,68,68,0.8)]'
+              : isEpinephrineUrgent ? 'motion-safe:animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
           }`}
         >
           <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />

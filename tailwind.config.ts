@@ -232,6 +232,14 @@ export default {
 						opacity: '1',
 						transform: 'translateY(0)'
 					}
+				},
+				'alert-blink': {
+					'0%, 100%': {
+						opacity: '1'
+					},
+					'50%': {
+						opacity: '0.45'
+					}
 				}
 			},
 			animation: {
@@ -239,7 +247,8 @@ export default {
 				'accordion-up': 'accordion-up 0.2s ease-out',
 				'pulse-emergency': 'pulse-emergency 1s ease-in-out infinite',
 				'heartbeat': 'heartbeat 0.545s ease-in-out',
-				'fade-in': 'fade-in 0.3s ease-out'
+				'fade-in': 'fade-in 0.3s ease-out',
+				'alert-blink': 'alert-blink 0.8s ease-in-out infinite'
 			}
 		}
 	},

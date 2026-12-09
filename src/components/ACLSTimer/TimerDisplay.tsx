@@ -9,6 +9,7 @@ interface TimerDisplayProps {
   epinephrineCountdown: number;
   formatTime: (seconds: number) => string;
   isCycleEndingWarning: boolean;
+  isCycleEndingCritical: boolean;
   isEpinephrineUrgent: boolean;
   metronomeActive: boolean;
   heartBeat: boolean;
@@ -22,6 +23,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
   epinephrineCountdown,
   formatTime,
   isCycleEndingWarning,
+  isCycleEndingCritical,
   isEpinephrineUrgent,
   metronomeActive,
   heartBeat,
@@ -41,12 +43,14 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         </div>
       </div>
 
-      <div className={`relative my-1 flex h-[200px] w-[200px] items-center justify-center self-center rounded-full border bg-[#141a22] ${
-        isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
+      <div className={`relative my-1 flex h-[200px] w-[200px] items-center justify-center self-center rounded-full border bg-[#141a22] transition-colors duration-300 ${
+        isCycleEndingCritical ? 'border-[#ff5b6e] text-[#ff5b6e] motion-safe:animate-alert-blink'
+          : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
       }`}>
         <svg className="h-48 w-48 -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
           <circle cx="96" cy="96" r="84" stroke="#303945" />
           <circle cx="96" cy="96" r="84" stroke="currentColor" strokeLinecap="round"
+            className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
             pathLength="120" strokeDasharray="120" strokeDashoffset={120 - Math.min(120, Math.max(0, remainingCycleTime))} />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
@@ -54,23 +58,23 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             metronomeActive && heartBeat ? 'text-[#ff5b6e] motion-safe:scale-125'
               : metronomeActive ? 'text-[#ff5b6e]/70' : 'text-[#677382]'
           }`} />
-          <span className={`text-5xl font-semibold leading-tight tracking-tight tabular-nums ${
-            isCycleEndingWarning ? 'text-warning' : 'text-[#f5f7fb]'
+          <span className={`text-5xl font-semibold leading-tight tracking-tight tabular-nums transition-colors duration-300 ${
+            isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'text-[#f5f7fb]'
           }`}>{formatTime(remainingCycleTime)}</span>
           <p className="text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Restante do Ciclo</p>
         </div>
       </div>
 
-      <div className={`flex min-h-16 items-center justify-between gap-3 rounded-md border p-4 ${
-        isEpinephrineUrgent ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
+      <div className={`flex min-h-16 items-center justify-between gap-3 rounded-md border p-4 transition-colors duration-300 ${
+        isEpinephrineUrgent || isCycleEndingCritical ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
       }`}>
         <div>
           <p className="text-base font-semibold">Próxima Adrenalina</p>
           <p className="text-xs text-[#b9c2cf]">repetir a cada 3 a 5 min</p>
         </div>
-        <span className={`rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
-          isEpinephrineUrgent ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
-        }`}>{formatTime(epinephrineCountdown)}</span>
+        <span className={`rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums transition-colors duration-300 ${
+          isEpinephrineUrgent || isCycleEndingCritical ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
+        } ${isCycleEndingCritical ? 'motion-safe:animate-alert-blink' : ''}`}>{formatTime(epinephrineCountdown)}</span>
       </div>
     </div>
   );

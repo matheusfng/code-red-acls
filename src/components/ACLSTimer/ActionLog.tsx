@@ -55,7 +55,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
             {allActions.map((action) => (
               <li
                 key={action.id}
-                className="flex items-center gap-3 rounded-md border border-[#373e48] bg-[#191d23] p-3"
+                className="flex items-center gap-3 rounded-md border border-[#373e48] bg-[#191d23] p-3 motion-safe:animate-fade-in"
               >
                 <div className="flex shrink-0 flex-col font-mono tabular-nums">
                   <span className="text-sm">{formatTime(action.totalTime)}</span>

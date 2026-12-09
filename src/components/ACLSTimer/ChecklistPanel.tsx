@@ -86,7 +86,7 @@ export const ChecklistPanel: React.FC<ChecklistPanelProps> = ({
                     <span className="text-xs font-semibold uppercase tracking-wide">
                       {category.category}
                     </span>
-                    <div className={`rounded px-2 py-1 text-xs font-medium tabular-nums ${
+                    <div className={`rounded px-2 py-1 text-xs font-medium tabular-nums transition-colors duration-300 ${
                       checkedCount > 0 
                         ? 'bg-cyan-950 text-cyan-200' 
                         : 'bg-slate-700 text-slate-200'

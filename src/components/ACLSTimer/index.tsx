@@ -165,6 +165,7 @@ export const ACLSTimer: React.FC = () => {
                 epinephrineCountdown={epinephrineCountdown}
                 formatTime={timer.formatTime}
                 isCycleEndingWarning={timer.isCycleEndingWarning}
+                isCycleEndingCritical={timer.isCycleEndingCritical}
                 isEpinephrineUrgent={isEpinephrineUrgent}
                 metronomeActive={metronomeActive}
                 heartBeat={heartBeat}
@@ -182,6 +183,7 @@ export const ACLSTimer: React.FC = () => {
                   defibrillationCount={defibrillations}
                   cardioversionCount={cardioversions}
                   isEpinephrineUrgent={isEpinephrineUrgent}
+                  isCycleEndingCritical={timer.isCycleEndingCritical}
                   onStart={handleStart}
                   onPause={timer.pauseTimer}
                   onStop={timer.stopTimer}
