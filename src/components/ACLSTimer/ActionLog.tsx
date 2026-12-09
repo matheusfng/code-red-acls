@@ -1,7 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
 import type { Medication, Shock } from '@/hooks/useMedications';
 
 interface ActionLogProps {
@@ -46,44 +45,44 @@ export const ActionLog: React.FC<ActionLogProps> = ({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-success">Log de Ações</CardTitle>
+    <Card className="border-0 bg-[#101318] text-[#f5f7fb] shadow-none">
+      <CardHeader className="p-4 pb-2">
+        <CardTitle className="text-xl font-semibold leading-tight">Log de Ações</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 pt-0">
         <ScrollArea className="h-40">
-          <div className="space-y-2">
+          <ol className="space-y-2 pr-2">
             {allActions.map((action) => (
-              <div
+              <li
                 key={action.id}
-                className="flex items-center justify-between p-2 rounded border border-border/50 bg-card/50"
+                className="flex items-center gap-3 rounded-md border border-[#373e48] bg-[#191d23] p-3"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 flex-col font-mono tabular-nums">
+                  <span className="text-sm">{formatTime(action.totalTime)}</span>
+                  <span className="text-xs text-[#bac2ce]">{action.time.toLocaleTimeString()}</span>
+                </div>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={`h-[18px] w-[18px] shrink-0 ${action.type === 'medication' ? 'text-[#80d6ee]' : 'text-[#ff5b6e]'}`}
+                >
                   {action.type === 'medication' ? (
-                    <>
-                      <Badge variant="outline" className="bg-info/20 text-info border-info/30">
-                        💊
-                      </Badge>
-                      <span className="font-medium">{action.name}</span>
-                    </>
+                    <path d="m9 5-4 4a6 6 0 0 0 8.5 8.5l4-4A6 6 0 0 0 9 5Zm-2 2 8.5 8.5" />
                   ) : (
-                    <>
-                      <Badge variant="outline" className="bg-warning/20 text-warning border-warning/30">
-                        ⚡
-                      </Badge>
-                      <span className="font-medium">{action.shockType}</span>
-                    </>
+                    <path d="m14 2-11 12h8l-1 8 11-13h-8l1-7Z" />
                   )}
-                </div>
-                <div className="text-right text-sm text-muted-foreground">
-                  <div>{formatTime(action.totalTime)}</div>
-                  <div className="text-xs">
-                    {action.time.toLocaleTimeString()}
-                  </div>
-                </div>
-              </div>
+                </svg>
+                <span className="min-w-0 break-words text-sm font-medium leading-5">
+                  {action.type === 'medication' ? action.name : action.shockType}
+                </span>
+              </li>
             ))}
-          </div>
+          </ol>
         </ScrollArea>
       </CardContent>
     </Card>
