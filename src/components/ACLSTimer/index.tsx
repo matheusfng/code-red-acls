@@ -17,7 +17,7 @@ import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
 import { useFeedback } from '@/hooks/useFeedback';
-import { MessageCircle } from 'lucide-react';
+import { HeartPulse, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const ACLSTimer: React.FC = () => {
@@ -114,51 +114,47 @@ export const ACLSTimer: React.FC = () => {
 
   return (
     <>
-      <div className={`min-h-screen bg-gradient-to-b from-background via-background to-card text-foreground transition-all duration-300 safe-area-pb ${
-        timer.isCycleEndingWarning ? 'animate-pulse' : ''
+      <div className={`mx-auto min-h-screen w-full max-w-[440px] bg-background text-foreground md:max-w-3xl lg:max-w-5xl motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none safe-area-pb ${
+        timer.isCycleEndingWarning ? 'motion-safe:animate-pulse' : ''
       }`}>
-        {/* Header - Professional */}
-        <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border shadow-sm">
-          <div className="flex items-center justify-between px-4 py-3">
-            <div className="flex-1">
-              <h1 className="text-xl md:text-2xl font-bold text-primary tracking-tight">ACLS Timer Pro</h1>
-              <p className="text-xs leading-relaxed text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
-            </div>
-            <Button
-              onClick={feedback.openDialog}
-              variant="ghost"
-              size="icon"
-              className="flex-shrink-0 ml-2 hover:bg-primary/10 transition-colors"
-              aria-label="Enviar feedback"
-            >
-              <MessageCircle className="h-5 w-5 text-primary" />
-            </Button>
+        <header className="mx-4 flex items-center gap-3 border-b border-border py-3">
+          <div aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-card">
+            <HeartPulse className="h-6 w-6 text-[#ff5b6e]" />
           </div>
-        </div>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg font-bold leading-tight tracking-tight">ACLS Timer <span className="text-[#ff5b6e]">Pro</span></h1>
+            <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
+          </div>
+          <Button
+            onClick={feedback.openDialog}
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 shrink-0 rounded-full border border-border bg-card text-muted-foreground"
+            aria-label="Enviar feedback"
+          >
+            <MessageCircle className="h-4 w-4" />
+          </Button>
+        </header>
 
-        {/* Arrest Type Selection */}
-        {!arrestType && (
-          <div className="px-4">
+        <div className="flex flex-col gap-3 px-4 py-3">
+          {!arrestType && (
             <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
-          </div>
-        )}
-
-        {/* Arrest Type Display - Professional */}
-        {arrestType && (
-          <div className="mx-4 mb-4 text-center p-4 bg-gradient-to-r from-warning/20 to-warning/10 border border-warning/40 rounded-xl shadow-lg backdrop-blur-sm">
-            <span className="text-warning font-bold text-sm md:text-base tracking-wide">TIPO DE PARADA: {arrestType}</span>
-          </div>
-        )}
-
-        {/* Pulse Check Alert */}
-        {timer.showPulseCheck && (
-          <div className="px-4 mb-4">
+          )}
+          {arrestType && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2">
+              <span className="inline-flex items-center gap-2 text-sm font-medium">
+                <HeartPulse aria-hidden="true" className="h-4 w-4 text-[#ff5b6e]" />
+                TIPO DE PARADA:
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#ff5b6e] bg-[#381b23] px-3 py-1 text-xs font-semibold text-[#ffd9df]">
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5b6e]" />
+                {arrestType}
+              </span>
+            </div>
+          )}
+          {timer.showPulseCheck && (
             <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
-          </div>
-        )}
-
-        {/* Timer Display */}
-        <div className="px-4 mb-4">
+          )}
           <TimerDisplay
             totalSeconds={timer.totalSeconds}
             currentCycle={timer.currentCycle}
