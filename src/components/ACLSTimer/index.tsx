@@ -17,6 +17,7 @@ import { ArrestTypeSelector } from './ArrestTypeSelector';
 import { SessionSummary } from './SessionSummary';
 import { DebriefPanel } from './DebriefPanel';
 import { reviewSession } from '@/utils/debrief';
+import { buildSessionPdf } from '@/utils/pdfReport';
 import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
@@ -354,6 +355,37 @@ export const ACLSTimer: React.FC = () => {
 
       {/* Report Modal */}
       <ReportPanel
+        onExportPdf={(patient, physician, crm) => {
+          const doc = buildSessionPdf({
+            arrestType,
+            startTime: timer.startTime,
+            endTime: timer.endTime,
+            totalSeconds: timer.totalSeconds,
+            completedCycles: timer.completedCycles,
+            outcome: timer.outcome,
+            outcomeTime: timer.outcomeTime,
+            teamLeader,
+            medications: medications.medications,
+            shockLog: medications.shockLog,
+            timeline: [
+              ...medications.medications.map(m => ({ time: m.time, totalTime: m.totalTime, label: `Medicação: ${m.name}` })),
+              ...medications.shockLog.map(sh => ({ time: sh.time, totalTime: sh.totalTime, cycle: sh.cycle, label: sh.type })),
+              ...timeline.events.map(ev => ({ time: ev.time, totalTime: ev.totalTime, cycle: ev.cycle, label: ev.label, detail: ev.detail })),
+            ].sort((a, b) => a.time.getTime() - b.time.getTime()),
+            findings: reviewSession({
+              arrestType,
+              totalSeconds: timer.totalSeconds,
+              medications: medications.medications,
+              shockLog: medications.shockLog,
+              events: timeline.events,
+            }),
+            checkedItems,
+            patient,
+            physician,
+            crm,
+          });
+          doc.save(`ACLS_Timer_Pro_PCR_${new Date().toISOString().slice(0, 10)}.pdf`);
+        }}
         isOpen={aiReport.showReportPanel}
         onClose={() => aiReport.setShowReportPanel(false)}
         report={aiReport.report}
