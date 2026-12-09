@@ -10,6 +10,7 @@ import { TimerDisplay } from './TimerDisplay';
 import { ControlButtons } from './ControlButtons';
 import { PulseCheckAlert } from './PulseCheckAlert';
 import { MedicationPanel } from './MedicationPanel';
+import { AirwayProceduresPanel } from './AirwayProceduresPanel';
 import { ActionLog } from './ActionLog';
 import { ChecklistPanel } from './ChecklistPanel';
 import { ArrestTypeSelector } from './ArrestTypeSelector';
@@ -36,6 +37,7 @@ export const ACLSTimer: React.FC = () => {
   const [heartBeat, setHeartBeat] = useState(false);
   const timeline = useTimeline();
   const [compressionsHeld, setCompressionsHeld] = useState(false);
+  const [teamLeader, setTeamLeader] = useState('');
 
   // Metronome effect
   useEffect(() => {
@@ -91,6 +93,7 @@ export const ACLSTimer: React.FC = () => {
     setCheckedItems({});
     setMetronomeActive(false);
     setCompressionsHeld(false);
+    setTeamLeader('');
     timeline.clearEvents();
   };
 
@@ -258,6 +261,20 @@ export const ACLSTimer: React.FC = () => {
                   onToggleCompressions={handleToggleCompressions}
                 />
               </div>
+            </div>
+
+            {/* Via aerea e procedimentos */}
+            <div className="px-4 mb-4 md:col-span-full md:m-0 md:p-0">
+              <AirwayProceduresPanel
+                isRunning={timer.isRunning}
+                teamLeader={teamLeader}
+                onLogAirway={(label) => timeline.addEvent('airway', `Via aérea: ${label}`, timer.totalSeconds, timer.currentCycle)}
+                onLogProcedure={(label) => timeline.addEvent('procedure', `Procedimento: ${label}`, timer.totalSeconds, timer.currentCycle)}
+                onSetTeamLeader={(name) => {
+                  setTeamLeader(name);
+                  timeline.addEvent('team', `Líder da equipe: ${name}`, timer.totalSeconds, timer.currentCycle);
+                }}
+              />
             </div>
 
             {/* Medication Panel */}
