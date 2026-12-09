@@ -29,31 +29,45 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-primary">
-            <FileText className="w-5 h-5" />
+      <DialogContent className="flex h-[94dvh] w-[calc(100%-1rem)] max-w-[440px] flex-col gap-3 overflow-hidden rounded-lg border-slate-700 bg-[#10141b] p-4 text-slate-100 md:max-w-3xl md:p-6 lg:max-w-5xl motion-reduce:animate-none [&>button]:rounded-full [&>button]:border [&>button]:border-slate-700 [&>button]:p-2">
+        <DialogHeader className="shrink-0 border-b border-slate-700 pb-3 pr-10">
+          <DialogTitle className="flex items-center gap-3 text-left text-lg font-semibold tracking-tight">
+            <FileText className="h-9 w-9 shrink-0 rounded-md border border-slate-700 bg-slate-800 p-2 text-[#ff5b6e]" />
             Evolução Médica - PCR
           </DialogTitle>
         </DialogHeader>
         
-        <div className="flex-1 overflow-hidden flex flex-col">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
           {isGenerating ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center space-y-4">
-                <Loader2 className="w-8 h-8 animate-spin mx-auto text-primary" />
-                <p className="text-muted-foreground">Gerando evolução médica...</p>
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-[#2ccbff]" />
+                <p className="text-slate-400">Gerando evolução médica...</p>
               </div>
             </div>
           ) : report ? (
             <>
+              {/* Report Content */}
+              <div className="min-h-24 flex-1 overflow-y-auto rounded-lg">
+                <Card className="rounded-lg border-slate-700 bg-[#191f28] text-slate-100 shadow-none">
+                  <CardHeader className="border-b border-slate-700 px-4 py-3">
+                    <CardTitle className="text-base font-semibold tracking-tight">📋 Evolução Médica</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-3 md:p-4">
+                    <pre className="whitespace-pre-wrap break-words rounded-md border border-slate-700 bg-[#10141b] p-4 font-sans text-sm leading-relaxed text-slate-300">
+                      {report}
+                    </pre>
+                  </CardContent>
+                </Card>
+              </div>
+
               {/* Action Buttons */}
-              <div className="flex flex-wrap gap-2 mb-4 pb-4 border-b">
+              <div className="grid shrink-0 grid-cols-2 gap-2 md:grid-cols-4">
                 <Button
                   onClick={onCopy}
                   variant="outline"
                   size="sm"
-                  className="flex-1 sm:flex-none"
+                  className="min-h-12 border-transparent bg-[#2ccbff] font-semibold text-slate-950 hover:bg-sky-300 hover:text-slate-950"
                 >
                   <Copy className="w-4 h-4 mr-2" />
                   Copiar
@@ -62,7 +76,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   onClick={onDownload}
                   variant="outline"
                   size="sm"
-                  className="flex-1 sm:flex-none"
+                  className="min-h-12 border-[#ff5b6e] bg-[#191f28] text-[#ff8997] hover:bg-slate-800 hover:text-rose-200"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   Download
@@ -71,7 +85,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   onClick={onShareWhatsApp}
                   variant="outline"
                   size="sm"
-                  className="flex-1 sm:flex-none bg-success/10 hover:bg-success/20 border-success/30"
+                  className="min-h-12 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white"
                 >
                   <MessageCircle className="w-4 h-4 mr-2" />
                   WhatsApp
@@ -80,50 +94,36 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   onClick={onShareEmail}
                   variant="outline"
                   size="sm"
-                  className="flex-1 sm:flex-none bg-info/10 hover:bg-info/20 border-info/30"
+                  className="min-h-12 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white"
                 >
                   <Mail className="w-4 h-4 mr-2" />
                   E-mail
                 </Button>
               </div>
-
-              {/* Report Content */}
-              <div className="flex-1 overflow-y-auto">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg text-success">📋 Evolução Médica</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <pre className="whitespace-pre-wrap text-sm leading-relaxed font-mono bg-muted/50 p-4 rounded-lg">
-                      {report}
-                    </pre>
-                  </CardContent>
-                </Card>
-              </div>
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center space-y-4">
-                <FileText className="w-12 h-12 mx-auto text-muted-foreground" />
-                <p className="text-muted-foreground">Nenhum relatório gerado ainda</p>
+                <FileText className="w-12 h-12 mx-auto text-slate-400" />
+                <p className="text-slate-400">Nenhum relatório gerado ainda</p>
               </div>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex justify-between items-center pt-4 border-t">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-700 pt-3">
           <Button
             onClick={onClose}
             variant="outline"
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 border-slate-700 bg-[#191f28] hover:bg-slate-800 hover:text-white"
           >
             <ArrowLeft className="w-4 h-4" />
             Voltar
           </Button>
           
           {generatedAt && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-right font-mono text-xs tabular-nums text-slate-400">
               Gerado em: {generatedAt.toLocaleString('pt-BR')}
             </p>
           )}
