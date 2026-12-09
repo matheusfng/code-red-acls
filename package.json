@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types src/utils/pcrReport.test.mjs"
+    "test": "node --experimental-strip-types src/utils/pcrReport.test.mjs && node --experimental-strip-types src/utils/debrief.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.2",

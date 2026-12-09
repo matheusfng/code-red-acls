@@ -11,7 +11,7 @@ interface AirwayProceduresPanelProps {
 }
 
 const AIRWAY_ACTIONS = ['Bolsa-válvula-máscara', 'Máscara laríngea', 'Intubação orotraqueal'];
-const PROCEDURE_ACTIONS = ['Acesso venoso periférico', 'Acesso intraósseo', 'Gasometria arterial'];
+const PROCEDURE_ACTIONS = ['Acesso venoso periférico', 'Acesso venoso central', 'Acesso intraósseo', 'Gasometria arterial'];
 
 // Registro de 1 toque para via aerea e procedimentos. So anota o evento na
 // linha do tempo, com o horario; nao sugere conduta.

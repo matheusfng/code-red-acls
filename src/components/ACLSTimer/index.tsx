@@ -15,6 +15,8 @@ import { ActionLog } from './ActionLog';
 import { ChecklistPanel } from './ChecklistPanel';
 import { ArrestTypeSelector } from './ArrestTypeSelector';
 import { SessionSummary } from './SessionSummary';
+import { DebriefPanel } from './DebriefPanel';
+import { reviewSession } from '@/utils/debrief';
 import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
@@ -301,6 +303,21 @@ export const ACLSTimer: React.FC = () => {
                 onToggleCheck={toggleCheck}
               />
             </div>
+
+            {/* Revisao do atendimento (apos encerrar) */}
+            {timer.endTime && hasReportData && (
+              <div className="px-4 mb-4 md:m-0 md:px-0">
+                <DebriefPanel
+                  findings={reviewSession({
+                    arrestType,
+                    totalSeconds: timer.totalSeconds,
+                    medications: medications.medications,
+                    shockLog: medications.shockLog,
+                    events: timeline.events,
+                  })}
+                />
+              </div>
+            )}
 
             {/* Session Summary */}
             <div className="px-4 mb-4 md:m-0 md:px-0">
