@@ -1,5 +1,5 @@
 import { capacitorService } from './capacitor';
-import type { SessionData, AppSettings } from '@/types';
+import type { SessionData, AppSettings, Medication, Shock } from '@/types';
 
 class StorageService {
   private readonly SESSIONS_KEY = 'acls_sessions';
@@ -62,11 +62,11 @@ class StorageService {
           ...session,
           startTime: new Date(session.startTime),
           endTime: session.endTime ? new Date(session.endTime) : undefined,
-          medications: session.medications.map((med: any) => ({
+          medications: session.medications.map((med: Omit<Medication, 'time'> & { time: string }) => ({
             ...med,
             time: new Date(med.time),
           })),
-          shocks: session.shocks.map((shock: any) => ({
+          shocks: session.shocks.map((shock: Omit<Shock, 'time'> & { time: string }) => ({
             ...shock,
             time: new Date(shock.time),
           })),
@@ -102,15 +102,15 @@ class StorageService {
       const sessionsJson = await capacitorService.getItem(this.SESSIONS_KEY);
       if (sessionsJson) {
         const sessions = JSON.parse(sessionsJson);
-        return sessions.map((session: any) => ({
+        return sessions.map((session: Omit<SessionData, 'startTime' | 'endTime' | 'medications' | 'shocks'> & { startTime: string; endTime?: string; medications: Array<Omit<Medication, 'time'> & { time: string }>; shocks: Array<Omit<Shock, 'time'> & { time: string }> }) => ({
           ...session,
           startTime: new Date(session.startTime),
           endTime: session.endTime ? new Date(session.endTime) : undefined,
-          medications: session.medications.map((med: any) => ({
+          medications: session.medications.map((med: Omit<Medication, 'time'> & { time: string }) => ({
             ...med,
             time: new Date(med.time),
           })),
-          shocks: session.shocks.map((shock: any) => ({
+          shocks: session.shocks.map((shock: Omit<Shock, 'time'> & { time: string }) => ({
             ...shock,
             time: new Date(shock.time),
           })),
