@@ -114,15 +114,15 @@ export const ACLSTimer: React.FC = () => {
 
   return (
     <>
-      <div className={`mx-auto min-h-screen w-full max-w-[440px] bg-background text-foreground md:max-w-3xl lg:max-w-5xl motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none safe-area-pb ${
+      <div className={`mx-auto min-h-screen w-full max-w-[440px] bg-background text-foreground md:max-w-3xl md:px-6 lg:max-w-[1280px] lg:px-8 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none safe-area-pb ${
         timer.isCycleEndingWarning ? 'motion-safe:animate-pulse' : ''
       }`}>
-        <header className="mx-4 flex items-center gap-3 border-b border-border py-3">
+        <header className="mx-4 flex items-center gap-3 border-b border-border py-3 md:mx-0 md:py-4">
           <div aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-card">
             <HeartPulse className="h-6 w-6 text-[#ff5b6e]" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-bold leading-tight tracking-tight">ACLS Timer <span className="text-[#ff5b6e]">Pro</span></h1>
+            <h1 className="text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">ACLS Timer <span className="text-[#ff5b6e]">Pro</span></h1>
             <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento</p>
           </div>
           <Button
@@ -136,118 +136,123 @@ export const ACLSTimer: React.FC = () => {
           </Button>
         </header>
 
-        <div className="flex flex-col gap-3 px-4 py-3">
-          {!arrestType && (
-            <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
-          )}
-          {arrestType && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2">
-              <span className="inline-flex items-center gap-2 text-sm font-medium">
-                <HeartPulse aria-hidden="true" className="h-4 w-4 text-[#ff5b6e]" />
-                TIPO DE PARADA:
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ff5b6e] bg-[#381b23] px-3 py-1 text-xs font-semibold text-[#ffd9df]">
-                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5b6e]" />
-                {arrestType}
-              </span>
+        <div className="contents md:flex md:flex-col md:gap-4 md:py-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:py-6">
+          <div className="contents md:grid md:grid-cols-12 md:items-start md:gap-4 lg:col-span-7 lg:flex lg:flex-col lg:items-stretch lg:rounded-xl lg:border lg:border-border lg:p-5">
+            <div className="flex flex-col gap-3 px-4 py-3 md:col-span-5 md:min-w-0 md:p-0 lg:gap-4 md:[&_.rounded-full.relative]:size-[216px] lg:[&_.rounded-full.relative]:size-[240px] md:[&_.relative>svg]:size-[204px] lg:[&_.relative>svg]:size-[228px]">
+              {!arrestType && (
+                <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
+              )}
+              {arrestType && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2">
+                  <span className="inline-flex items-center gap-2 text-sm font-medium">
+                    <HeartPulse aria-hidden="true" className="h-4 w-4 text-[#ff5b6e]" />
+                    TIPO DE PARADA:
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[#ff5b6e] bg-[#381b23] px-3 py-1 text-xs font-semibold text-[#ffd9df]">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5b6e]" />
+                    {arrestType}
+                  </span>
+                </div>
+              )}
+              {timer.showPulseCheck && (
+                <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
+              )}
+              <TimerDisplay
+                totalSeconds={timer.totalSeconds}
+                currentCycle={timer.currentCycle}
+                completedCycles={timer.completedCycles}
+                remainingCycleTime={timer.getRemainingCycleTime()}
+                epinephrineCountdown={epinephrineCountdown}
+                formatTime={timer.formatTime}
+                isCycleEndingWarning={timer.isCycleEndingWarning}
+                isEpinephrineUrgent={isEpinephrineUrgent}
+                metronomeActive={metronomeActive}
+                heartBeat={heartBeat}
+              />
             </div>
-          )}
-          {timer.showPulseCheck && (
-            <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
-          )}
-          <TimerDisplay
-            totalSeconds={timer.totalSeconds}
-            currentCycle={timer.currentCycle}
-            completedCycles={timer.completedCycles}
-            remainingCycleTime={timer.getRemainingCycleTime()}
-            epinephrineCountdown={epinephrineCountdown}
-            formatTime={timer.formatTime}
-            isCycleEndingWarning={timer.isCycleEndingWarning}
-            isEpinephrineUrgent={isEpinephrineUrgent}
-            metronomeActive={metronomeActive}
-            heartBeat={heartBeat}
-          />
-        </div>
 
-        {/* Control Panel - Professional */}
-        <div className="px-4 mb-4">
-          <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
-            <ControlButtons
-              isRunning={timer.isRunning}
-              showPulseCheck={timer.showPulseCheck}
-              metronomeActive={metronomeActive}
-              epinephrineCount={medications.getEpinephrineCount()}
-              defibrillationCount={defibrillations}
-              cardioversionCount={cardioversions}
-              isEpinephrineUrgent={isEpinephrineUrgent}
-              onStart={handleStart}
-              onPause={timer.pauseTimer}
-              onStop={timer.stopTimer}
-              onReset={handleReset}
-              onPulseCheck={timer.startPulseCheck}
-              onEpinephrine={() => handleAddMedication('Epinefrina')}
-              onDefibrillation={() => handleAddShock('Desfibrilação')}
-              onCardioversion={() => handleAddShock('Cardioversão')}
-              onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
-            />
+            {/* Control Panel - Professional */}
+            <div className="px-4 mb-4 md:col-span-7 md:m-0 md:min-w-0 md:p-0">
+              <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
+                <ControlButtons
+                  isRunning={timer.isRunning}
+                  showPulseCheck={timer.showPulseCheck}
+                  metronomeActive={metronomeActive}
+                  epinephrineCount={medications.getEpinephrineCount()}
+                  defibrillationCount={defibrillations}
+                  cardioversionCount={cardioversions}
+                  isEpinephrineUrgent={isEpinephrineUrgent}
+                  onStart={handleStart}
+                  onPause={timer.pauseTimer}
+                  onStop={timer.stopTimer}
+                  onReset={handleReset}
+                  onPulseCheck={timer.startPulseCheck}
+                  onEpinephrine={() => handleAddMedication('Epinefrina')}
+                  onDefibrillation={() => handleAddShock('Desfibrilação')}
+                  onCardioversion={() => handleAddShock('Cardioversão')}
+                  onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
+                />
+              </div>
+            </div>
+
+            {/* Medication Panel */}
+            <div className="px-4 mb-4 md:col-span-full md:m-0 md:p-0">
+              <MedicationPanel
+                isRunning={timer.isRunning}
+                medicationCounts={medicationCounts}
+                onAddMedication={handleAddMedication}
+              />
+            </div>
           </div>
-        </div>
+          <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4 lg:col-span-5">
+            {/* Action Log */}
+            {(medications.medications.length > 0 || medications.shockLog.length > 0) && (
+              <div className="px-4 mb-4 md:m-0 md:px-0">
+                <ActionLog
+                  medications={medications.medications}
+                  shockLog={medications.shockLog}
+                  formatTime={timer.formatTime}
+                />
+              </div>
+            )}
 
-        {/* Medication Panel */}
-        <div className="px-4 mb-4">
-          <MedicationPanel
-            isRunning={timer.isRunning}
-            medicationCounts={medicationCounts}
-            onAddMedication={handleAddMedication}
-          />
-        </div>
+            {/* Checklist */}
+            <div className="px-4 mb-4 md:m-0 md:px-0">
+              <ChecklistPanel
+                checkedItems={checkedItems}
+                onToggleCheck={toggleCheck}
+              />
+            </div>
 
-        {/* Action Log */}
-        {(medications.medications.length > 0 || medications.shockLog.length > 0) && (
-          <div className="px-4 mb-4">
-            <ActionLog
-              medications={medications.medications}
-              shockLog={medications.shockLog}
-              formatTime={timer.formatTime}
-            />
+            {/* Session Summary */}
+            <div className="px-4 mb-4 md:m-0 md:px-0">
+              <SessionSummary
+                arrestType={arrestType}
+                startTime={timer.startTime}
+                endTime={timer.endTime}
+                totalSeconds={timer.totalSeconds}
+                completedCycles={timer.completedCycles}
+                epinephrineCount={medications.getEpinephrineCount()}
+                totalShocks={defibrillations + cardioversions}
+                formatTime={timer.formatTime}
+              />
+            </div>
+
+            {/* Report Actions */}
+            <div className="px-4 mb-6 md:m-0 md:px-0">
+              <ReportActions
+                hasData={hasReportData}
+                hasReport={!!aiReport.report}
+                isGenerating={aiReport.isGenerating}
+                onGenerateReport={handleGenerateReport}
+                onShowReport={() => aiReport.setShowReportPanel(true)}
+                onCopy={aiReport.copyToClipboard}
+                onDownload={aiReport.downloadReport}
+                onShareWhatsApp={aiReport.shareViaWhatsApp}
+                reportPreview={aiReport.report}
+              />
+            </div>
           </div>
-        )}
-
-        {/* Checklist */}
-        <div className="px-4 mb-4">
-          <ChecklistPanel
-            checkedItems={checkedItems}
-            onToggleCheck={toggleCheck}
-          />
-        </div>
-
-        {/* Session Summary */}
-        <div className="px-4 mb-4">
-          <SessionSummary
-            arrestType={arrestType}
-            startTime={timer.startTime}
-            endTime={timer.endTime}
-            totalSeconds={timer.totalSeconds}
-            completedCycles={timer.completedCycles}
-            epinephrineCount={medications.getEpinephrineCount()}
-            totalShocks={defibrillations + cardioversions}
-            formatTime={timer.formatTime}
-          />
-        </div>
-
-        {/* Report Actions */}
-        <div className="px-4 mb-6">
-          <ReportActions
-            hasData={hasReportData}
-            hasReport={!!aiReport.report}
-            isGenerating={aiReport.isGenerating}
-            onGenerateReport={handleGenerateReport}
-            onShowReport={() => aiReport.setShowReportPanel(true)}
-            onCopy={aiReport.copyToClipboard}
-            onDownload={aiReport.downloadReport}
-            onShareWhatsApp={aiReport.shareViaWhatsApp}
-            reportPreview={aiReport.report}
-          />
         </div>
 
       </div>
