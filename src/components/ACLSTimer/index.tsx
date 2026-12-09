@@ -205,22 +205,14 @@ export const ACLSTimer: React.FC = () => {
                 <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
               )}
               {timer.isRunning && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-2">
-                  <span className="min-w-0 text-xs font-medium leading-snug text-[#f2d9a4]">
+                <div className="rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-2" role="status">
+                  <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">
                     {lastDoseTimes['Epinefrina'] !== undefined
-                      ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min`
+                      ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min (registre no botão ADRENA)`
                       : 'Adrenalina: nenhuma dose registrada · padrão 1 mg a cada 3 a 5 min'}
                   </span>
-                  <Button
-                    onClick={() => handleAddMedication('Epinefrina')}
-                    variant="outline"
-                    className="h-8 shrink-0 rounded-full border-[#f2b23e] bg-transparent px-3 text-xs font-semibold text-[#f2b23e] hover:bg-[#3a2c14] hover:text-[#f2b23e] motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
-                  >
-                    Registrar dose
-                  </Button>
                 </div>
-              )}
-              <TimerDisplay
+              )}              <TimerDisplay
                 totalSeconds={timer.totalSeconds}
                 currentCycle={timer.currentCycle}
                 completedCycles={timer.completedCycles}
