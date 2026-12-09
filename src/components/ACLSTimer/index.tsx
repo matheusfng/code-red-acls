@@ -144,6 +144,11 @@ export const ACLSTimer: React.FC = () => {
     setCheckedItems(prev => ({ ...prev, [item]: !prev[item] }));
   };
 
+  const lastDoseTimes: Record<string, number> = {};
+  for (const med of medications.medications) {
+    lastDoseTimes[med.name] = Math.max(lastDoseTimes[med.name] ?? 0, med.totalTime);
+  }
+
   const isEpinephrineUrgent = medications.isEpinephrineUrgent(timer.totalSeconds);
   const medicationCounts = medications.getMedicationCounts();
   const { defibrillations, cardioversions } = medications.getShockCounts();
@@ -196,6 +201,22 @@ export const ACLSTimer: React.FC = () => {
               {timer.showPulseCheck && (
                 <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
               )}
+              {timer.isRunning && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-2">
+                  <span className="min-w-0 text-xs font-medium leading-snug text-[#f2d9a4]">
+                    {lastDoseTimes['Epinefrina'] !== undefined
+                      ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min`
+                      : 'Adrenalina: nenhuma dose registrada · padrão 1 mg a cada 3 a 5 min'}
+                  </span>
+                  <Button
+                    onClick={() => handleAddMedication('Epinefrina')}
+                    variant="outline"
+                    className="h-8 shrink-0 rounded-full border-[#f2b23e] bg-transparent px-3 text-xs font-semibold text-[#f2b23e] hover:bg-[#3a2c14] hover:text-[#f2b23e] motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
+                  >
+                    Registrar dose
+                  </Button>
+                </div>
+              )}
               <TimerDisplay
                 totalSeconds={timer.totalSeconds}
                 currentCycle={timer.currentCycle}
@@ -244,6 +265,9 @@ export const ACLSTimer: React.FC = () => {
               <MedicationPanel
                 isRunning={timer.isRunning}
                 medicationCounts={medicationCounts}
+                lastDoseTimes={lastDoseTimes}
+                totalSeconds={timer.totalSeconds}
+                formatTime={timer.formatTime}
                 onAddMedication={handleAddMedication}
               />
             </div>

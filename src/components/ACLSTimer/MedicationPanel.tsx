@@ -6,6 +6,9 @@ import { MEDICATIONS } from '@/utils/constants';
 interface MedicationPanelProps {
   isRunning: boolean;
   medicationCounts: Record<string, number>;
+  lastDoseTimes: Record<string, number>;
+  totalSeconds: number;
+  formatTime: (seconds: number) => string;
   onAddMedication: (medication: string) => void;
 }
 
@@ -28,6 +31,9 @@ const OUTSIDE_ARREST_MEDICATIONS: QuickMed[] = [
 export const MedicationPanel: React.FC<MedicationPanelProps> = ({
   isRunning,
   medicationCounts,
+  lastDoseTimes,
+  totalSeconds,
+  formatTime,
   onAddMedication,
 }) => {
   return (
@@ -58,6 +64,17 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <div className="font-semibold text-sm whitespace-normal">{label}</div>
                     <div className="mt-0.5 text-xs leading-snug text-slate-300 whitespace-normal">{MEDICATIONS[key].dose}</div>
+                    {lastDoseTimes[label] !== undefined && (() => {
+                      const since = Math.max(0, totalSeconds - lastDoseTimes[label]);
+                      const interval = MEDICATIONS[key].interval;
+                      const wait = interval !== null && interval !== undefined ? interval - since : 0;
+                      return (
+                        <div className="mt-1 text-[11px] leading-snug text-slate-400">
+                          Última há {formatTime(since)}
+                          {wait > 0 && <span className="text-[#f2b23e]"> · aguarde {formatTime(wait)}</span>}
+                        </div>
+                      );
+                    })()}
                     {medicationCounts[label] && (
                       <div className="mt-1 inline-block rounded-sm bg-slate-700 px-1 font-mono text-xs tabular-nums text-slate-200">({medicationCounts[label]})</div>
                     )}
