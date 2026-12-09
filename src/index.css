@@ -110,6 +110,11 @@
     outline-offset: 3px;
   }
 
+  :where(a[href], button, input, select, textarea, summary, [role="button"]) {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 150ms;
+  }
+
   /* Professional scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
@@ -195,9 +200,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 
