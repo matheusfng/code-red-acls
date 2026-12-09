@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Pause, Square, Heart, Zap, Activity } from 'lucide-react';
+import { Play, Pause, Square, Heart, Zap, Activity, RotateCcw, Syringe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StopConfirmDialog, PCROutcome } from './StopConfirmDialog';
 import { ResetConfirmDialog } from './ResetConfirmDialog';
@@ -95,11 +95,11 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="default"
           size="lg"
           disabled={!isRunning}
-          className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-sm hover:shadow-md text-[10px] md:text-xs font-bold motion-safe:active:scale-[0.98] motion-reduce:transition-none ${
+          className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-sm hover:shadow-md px-1 text-sm font-semibold motion-safe:active:scale-[0.98] motion-reduce:transition-none ${
             isEpinephrineUrgent ? 'motion-safe:animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
           }`}
         >
-          <div className="text-base md:text-lg mb-0.5 md:mb-1">💉</div>
+          <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
           <div className="leading-tight">
             ADRENA {epinephrineCount > 0 && `(${epinephrineCount})`}
           </div>
@@ -124,6 +124,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           size="lg"
           className={`${actionStyle} ${secondaryStyle} border-[#394451] bg-[#171D25] text-[#C2CAD4] hover:bg-[#222B35] hover:text-white`}
         >
+          <RotateCcw aria-hidden="true" className="w-4 h-4" />
           RESET
         </Button>
         
@@ -134,6 +135,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           disabled={!isRunning || showPulseCheck}
           className={`${actionStyle} ${secondaryStyle} border-[#394451] bg-[#171D25] text-[#F5F7FB] hover:bg-[#222B35] hover:text-white`}
         >
+          <Activity aria-hidden="true" className="w-4 h-4" />
           PULSO
         </Button>
         
