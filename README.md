@@ -12,7 +12,7 @@ Mobile-first web timer for cardiac arrest resuscitation, built for the bedside.
 - Visual 110 BPM heartbeat metronome for compression pace.
 - Responsive layout for phone and web.
 
-**Stack:** React, TypeScript, Tailwind CSS, Vite (generated with Lovable).
+**Stack:** React, TypeScript, Tailwind CSS, Vite.
 
 **Run:** `npm install && npm run dev`
 
