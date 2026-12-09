@@ -37,6 +37,10 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+        // ReportPanel renders the generated document in a wrapping pre element.
+        "lg:[&:has(pre.whitespace-pre-wrap)]:max-w-[820px] lg:[&:has(pre.whitespace-pre-wrap)]:p-8",
+        "lg:[&_pre.whitespace-pre-wrap]:bg-white lg:[&_pre.whitespace-pre-wrap]:px-8 lg:[&_pre.whitespace-pre-wrap]:py-6 lg:[&_pre.whitespace-pre-wrap]:text-[11pt] lg:[&_pre.whitespace-pre-wrap]:leading-6 lg:[&_pre.whitespace-pre-wrap]:text-slate-900",
+        "print:[&_pre.whitespace-pre-wrap]:font-sans print:[&_pre.whitespace-pre-wrap]:text-[11pt] print:[&_pre.whitespace-pre-wrap]:leading-normal print:[&_pre.whitespace-pre-wrap]:text-black print:[&_pre.whitespace-pre-wrap]:bg-white",
         className
       )}
       {...props}
