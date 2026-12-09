@@ -209,3 +209,26 @@
     transform: none;
   }
 }
+
+/* Guia visual de compressoes: 110 bpm = 60000/110 = 545,4545 ms por batimento.
+   Animacao CSS infinita (compositor), sem setInterval: nao deriva. */
+@keyframes cprBeat {
+  0%, 100% { transform: scale(1); }
+  22% { transform: scale(1.32); }
+  50% { transform: scale(1); }
+}
+@keyframes cprBeatSoft {
+  0%, 100% { opacity: 0.45; }
+  22% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.cpr-heart {
+  animation: cprBeat 545.4545ms ease-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Reduzir movimento: sem escala, so variacao de brilho (opacidade) no mesmo ritmo.
+     E informacao funcional (ritmo), por isso excecao a regra global; 1,8 Hz, abaixo do limite de 3 flashes/s. */
+  .cpr-heart.cpr-heart { animation: cprBeatSoft 545.4545ms ease-out infinite !important; will-change: opacity; }
+}

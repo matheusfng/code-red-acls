@@ -13,6 +13,7 @@ interface TimerDisplayProps {
   isEpinephrineUrgent: boolean;
   metronomeActive: boolean;
   heartBeat: boolean;
+  compressionGuide: boolean;
 }
 
 export const TimerDisplay: React.FC<TimerDisplayProps> = ({
@@ -27,6 +28,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
   isEpinephrineUrgent,
   metronomeActive,
   heartBeat,
+  compressionGuide,
 }) => {
   return (
     <div className="flex flex-col gap-3 text-[#f5f7fb]">
@@ -54,8 +56,8 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             pathLength="120" strokeDasharray="120" strokeDashoffset={120 - Math.min(120, Math.max(0, remainingCycleTime))} />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-          <Heart aria-hidden="true" fill="currentColor" className={`h-4 w-4 motion-safe:transition-transform ${
-            metronomeActive && heartBeat ? 'text-[#ff5b6e] motion-safe:scale-125'
+          <Heart aria-hidden="true" fill="currentColor" data-testid="cpr-heart" className={`h-6 w-6 ${
+            compressionGuide ? 'cpr-heart text-[#ff5b6e]'
               : metronomeActive ? 'text-[#ff5b6e]/70' : 'text-[#677382]'
           }`} />
           <span className={`text-5xl font-semibold leading-tight tracking-tight tabular-nums transition-colors duration-300 ${

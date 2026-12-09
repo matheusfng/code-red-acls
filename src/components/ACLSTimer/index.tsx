@@ -169,6 +169,7 @@ export const ACLSTimer: React.FC = () => {
                 isEpinephrineUrgent={isEpinephrineUrgent}
                 metronomeActive={metronomeActive}
                 heartBeat={heartBeat}
+                compressionGuide={timer.isRunning && !timer.showPulseCheck}
               />
             </div>
 
