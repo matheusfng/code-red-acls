@@ -81,7 +81,7 @@ export function TimerConfirmDialog({ open, confirmFocusRef, onCancel, className,
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent
-        className={className}
+        className={`max-h-[calc(100dvh-2rem)] overflow-y-auto ${className ?? ''}`}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           if (open) return;

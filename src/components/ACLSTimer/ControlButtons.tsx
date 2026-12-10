@@ -68,6 +68,14 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   const [showStopDialog, setShowStopDialog] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
   const startButtonRef = useRef<HTMLButtonElement>(null);
+  const lastCompressionsClick = useRef<number>();
+
+  const handleToggleCompressions = () => {
+    const now = performance.now();
+    if (lastCompressionsClick.current !== undefined && now - lastCompressionsClick.current < 800) return;
+    lastCompressionsClick.current = now;
+    onToggleCompressions?.();
+  };
 
   const handleStopClick = () => {
     setShowStopDialog(true);
@@ -182,7 +190,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
         </Button>
           {onToggleCompressions && (
             <Button
-              onClick={withHapticFeedback(onToggleCompressions)}
+              onClick={withHapticFeedback(handleToggleCompressions)}
               disabled={!isRunning}
               variant="outline"
               aria-pressed={!!compressionsHeld}

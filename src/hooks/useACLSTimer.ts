@@ -105,9 +105,12 @@ export const useACLSTimer = () => {
   }, [cancelPendingBeeps]);
 
   const startPulseCheck = useCallback(() => {
-    lastPhaseTick.current = elapsedNow();
+    const now = elapsedNow();
+    const elapsed = Math.floor((now - lastPhaseTick.current) / 1000);
+    lastPhaseTick.current = now;
     setState(prev => ({
       ...prev,
+      cycleSeconds: prev.isRunning && !prev.showPulseCheck ? prev.cycleSeconds + elapsed : prev.cycleSeconds,
       showPulseCheck: true,
       pulseCheckSeconds: 5,
     }));

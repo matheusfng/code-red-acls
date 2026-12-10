@@ -21,8 +21,12 @@ export const useAudio = (): AudioHookReturn => {
     // Initialize audio context on first user interaction
     const initAudioContext = () => {
       if (!audioContextRef.current) {
-        const AudioContextCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        audioContextRef.current = new AudioContextCtor();
+        try {
+          const AudioContextCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+          if (AudioContextCtor) audioContextRef.current = new AudioContextCtor();
+        } catch (error) {
+          console.warn('Audio not available:', error);
+        }
       }
     };
 
