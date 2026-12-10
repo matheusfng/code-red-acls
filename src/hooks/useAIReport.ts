@@ -92,13 +92,25 @@ export const useAIReport = () => {
     }
   }, [report]);
 
-  const shareViaWhatsApp = useCallback(() => {
+  const shareViaWhatsApp = useCallback(async () => {
     if (!report) return;
-    
-    const message = `${report}\n\n_Gerado pelo Code Red_`;
-    const encodedMessage = encodeURIComponent(message);
-    const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedMessage}`;
-    window.open(whatsappUrl, '_blank');
+
+    const text = `${report}\n\n_Gerado pelo Code Red_`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: 'Copiado!', description: 'Relatório copiado para a área de transferência.' });
+    } catch {
+      toast({ title: 'Erro ao compartilhar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+    }
   }, [report]);
 
   const shareViaEmail = useCallback(() => {

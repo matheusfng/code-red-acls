@@ -3,6 +3,26 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { FileText, Download, Copy, MessageCircle, Mail, ArrowLeft, Loader2, FileDown } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+
+export async function shareReport(report: string) {
+  const text = `${report}\n\n_Gerado pelo Code Red_`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return;
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(text);
+    toast({ title: 'Copiado!', description: 'Relatório copiado para a área de transferência.' });
+  } catch {
+    toast({ title: 'Erro ao compartilhar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+  }
+}
 
 interface ReportPanelProps {
   isOpen: boolean;
@@ -14,7 +34,7 @@ interface ReportPanelProps {
   onCopy: () => void;
   onShareWhatsApp: () => void;
   onShareEmail: () => void;
-  onExportPdf: (patient: string, physician: string, crm: string) => void;
+  onExportPdf: (patient: string, physician: string, crm: string) => void | Promise<void>;
 }
 
 export const ReportPanel: React.FC<ReportPanelProps> = ({
@@ -25,13 +45,31 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
   isGenerating,
   onDownload,
   onCopy,
-  onShareWhatsApp,
   onShareEmail,
   onExportPdf,
 }) => {
   const [patient, setPatient] = React.useState('');
   const [physician, setPhysician] = React.useState('');
   const [crm, setCrm] = React.useState('');
+  const [isExportingPdf, setIsExportingPdf] = React.useState(false);
+  const exportingPdf = React.useRef(false);
+
+  const exportPdf = async () => {
+    if (exportingPdf.current) return;
+    exportingPdf.current = true;
+    setIsExportingPdf(true);
+    try {
+      // Allow the browser to display the progress state before synchronous PDF generation.
+      await new Promise<void>(resolve => setTimeout(resolve, 0));
+      await onExportPdf(patient, physician, crm);
+      toast({ title: 'PDF gerado' });
+    } catch {
+      toast({ title: 'Erro ao gerar PDF', description: 'Tente novamente.', variant: 'destructive' });
+    } finally {
+      exportingPdf.current = false;
+      setIsExportingPdf(false);
+    }
+  };
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="flex h-[94dvh] w-[calc(100%-1rem)] max-w-[440px] flex-col gap-3 overflow-hidden rounded-lg border-slate-700 bg-[#10141b] p-4 text-slate-100 md:max-w-3xl md:p-6 lg:max-w-5xl motion-reduce:animate-none [&>button]:rounded-full [&>button]:border [&>button]:border-slate-700 [&>button]:p-2">
@@ -70,19 +108,20 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
               <div className="shrink-0 rounded-lg border border-slate-700 bg-[#191f28] p-3">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">PDF do atendimento (opcional)</p>
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                  <input value={patient} onChange={e => setPatient(e.target.value)} placeholder="Paciente (ex.: iniciais)" aria-label="Paciente (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
-                  <input value={physician} onChange={e => setPhysician(e.target.value)} placeholder="Médico responsável" aria-label="Médico responsável (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
-                  <input value={crm} onChange={e => setCrm(e.target.value)} placeholder="CRM" aria-label="CRM (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
+                  <input value={patient} onChange={e => setPatient(e.target.value)} placeholder="Paciente (ex.: iniciais)" aria-label="Paciente (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
+                  <input value={physician} onChange={e => setPhysician(e.target.value)} placeholder="Médico responsável" aria-label="Médico responsável (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
+                  <input value={crm} onChange={e => setCrm(e.target.value)} placeholder="CRM" aria-label="CRM (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
                 </div>
-                <p className="mt-1 text-[11px] leading-snug text-slate-500">Esses dados entram só no PDF gerado neste aparelho. O app não envia nada.</p>
+                <p className="mt-1 text-[11px] leading-snug text-slate-400">Esses dados entram só no PDF gerado neste aparelho. O app não envia nada.</p>
                 <Button
-                  onClick={() => onExportPdf(patient, physician, crm)}
+                  onClick={exportPdf}
+                  disabled={isExportingPdf}
                   variant="outline"
                   size="sm"
                   className="mt-2 min-h-12 w-full border-transparent bg-[#7fd08a] font-semibold text-slate-950 hover:bg-green-300 hover:text-slate-950"
                 >
-                  <FileDown className="w-4 h-4 mr-2" />
-                  Exportar PDF
+                  {isExportingPdf ? <Loader2 className="w-4 h-4 mr-2 motion-safe:animate-spin" /> : <FileDown className="w-4 h-4 mr-2" />}
+                  {isExportingPdf ? 'Gerando PDF...' : 'Exportar PDF'}
                 </Button>
               </div>
 
@@ -107,7 +146,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   Download
                 </Button>
                 <Button
-                  onClick={onShareWhatsApp}
+                  onClick={() => shareReport(report)}
                   variant="outline"
                   size="sm"
                   className="min-h-12 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white"

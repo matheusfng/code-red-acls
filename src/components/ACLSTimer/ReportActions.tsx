@@ -2,6 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { FileText, Loader2, Copy, Download, MessageCircle } from 'lucide-react';
+import { shareReport } from './ReportPanel';
 
 interface ReportActionsProps {
   hasData: boolean;
@@ -105,7 +106,7 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
               
               {onShareWhatsApp && (
                 <Button
-                  onClick={onShareWhatsApp}
+                  onClick={() => shareReport(reportPreview)}
                   variant="outline"
                   size="sm"
                   className="min-h-12 gap-1 rounded-md px-3 text-xs font-medium motion-reduce:transition-none border-success bg-slate-900 text-success hover:bg-slate-800 hover:text-success"
