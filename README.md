@@ -41,6 +41,20 @@ Padronizar o tempo reduz improviso: compressões no ritmo, adrenalina no interva
 
 > **Importante:** o ACLS Timer Pro não substitui o julgamento clínico, o protocolo da sua instituição nem o treinamento formal em suporte avançado de vida. Doses e energia do desfibrilador devem sempre ser conferidas antes do uso.
 
+## O que a literatura mostra
+
+Auxílios cognitivos digitais vêm sendo estudados em reanimação. O que os estudos encontraram até agora (todos em **simulação**, salvo indicação; **nenhum avaliou este app**):
+
+- **App como auxílio cognitivo em PCR simulada:** estudo randomizado com 53 residentes encontrou mais intervenções corretas com o app (6,2 vs 5,1 de 7; P<0,001). Hejjaji et al., JMIR mHealth uHealth, 2020. [PubMed](https://pubmed.ncbi.nlm.nih.gov/32427115/)
+- **Menos desvios das diretrizes:** ensaio randomizado com 100 equipes em simulação encontrou menos desvios do algoritmo com o auxílio digital (-2,6 a -3,0 pontos; P<0,001). Corazza et al., JAMA Network Open, 2023. [PubMed](https://pubmed.ncbi.nlm.nih.gov/37535352/)
+- **Metanálise de apps em RCP:** 16 estudos; em adultos, efeito padronizado de 1,16 (IC95% 0,64-1,69), com heterogeneidade alta entre os estudos. Corazza et al., Internal and Emergency Medicine, 2022. [PubMed](https://pubmed.ncbi.nlm.nih.gov/36031672/)
+- **Revisão da ILCOR:** 29 estudos, todos em simulação e nenhum com pacientes reais; a ILCOR sugere o uso de auxílios cognitivos no treinamento e na reanimação (recomendação fraca, certeza muito baixa). Nabecker et al., Resuscitation Plus, 2024. [PubMed](https://pubmed.ncbi.nlm.nih.gov/38873274/)
+- **Diretriz AHA 2025, Parte 12 (Educação em Ressuscitação):** o uso de auxílios cognitivos no atendimento "pode ser razoável" (COR 2a, LOE C-LD). [AHA/CPR Guidelines](https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/resuscitation-education-science/)
+- **Registro eletrônico vs papel:** em simulação, o registro em tablet teve discrepância mediana de tempo de 3 s, contra 77 s no registro em papel. Peace et al., Resuscitation, 2014. [PubMed](https://pubmed.ncbi.nlm.nih.gov/24157630/)
+- **Debriefing pós-PCR:** metanálise encontrou aumento de 6,8 pontos percentuais na fração de compressão (IC95% 4,19-9,40) quando há revisão estruturada do atendimento. Edelson et al., Intensive Care Medicine, 2013. [PubMed](https://pubmed.ncbi.nlm.nih.gov/23754132/)
+
+**Nota honesta:** não existe estudo mostrando que app de PCR reduz mortalidade, e **este app ainda não foi avaliado em estudo**. O que ele entrega hoje é organização do processo: feedback de treinamento para a equipe, relatório com tempos registrados no momento do evento e contagem objetiva de medicações e choques por atendimento.
+
 ## Telas
 
 <div align="center">
