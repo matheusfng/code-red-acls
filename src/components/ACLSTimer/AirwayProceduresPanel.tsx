@@ -97,6 +97,7 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
           <div className="flex gap-2">
             <input
               type="text"
+              maxLength={100}
               value={leader}
               onChange={e => setLeader(e.target.value)}
               placeholder="Líder da equipe"
@@ -112,7 +113,7 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
               Registrar
             </Button>
           </div>
-          {teamLeader && <p className="mt-1 text-xs text-slate-400">Líder registrado: {teamLeader}</p>}
+          {teamLeader && <p className="mt-1 break-all text-xs text-slate-400">Líder registrado: {teamLeader}</p>}
           {leaderConfirmation > 0 && <p key={leaderConfirmation} role="status" className="mt-1 text-xs text-[#7fd08a] motion-safe:animate-fade-in">Registrado{leaderConfirmation > 1 ? ` (${leaderConfirmation})` : ''}</p>}
         </div>
       </CardContent>
