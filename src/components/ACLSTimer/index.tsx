@@ -46,13 +46,18 @@ export const ACLSTimer: React.FC = () => {
   // Metronome effect
   useEffect(() => {
     if (metronomeActive && timer.isRunning && !timer.showPulseCheck) {
+      let heartbeatTimeout: ReturnType<typeof setTimeout>;
       const interval = setInterval(() => {
         setHeartBeat(true);
         playMetronome();
-        setTimeout(() => setHeartBeat(false), 545);
+        heartbeatTimeout = setTimeout(() => setHeartBeat(false), 545);
       }, Math.floor(60000 / 110));
       
-      return () => clearInterval(interval);
+      return () => {
+        clearInterval(interval);
+        clearTimeout(heartbeatTimeout);
+        setHeartBeat(false);
+      };
     }
   }, [metronomeActive, timer.isRunning, timer.showPulseCheck, playMetronome]);
 

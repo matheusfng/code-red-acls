@@ -190,13 +190,6 @@ class CapacitorService {
     }
   }
 
-  // Keep Screen Awake (legacy - using wake lock in web)
-  async keepAwake(keep: boolean) {
-    // This is handled by useWakeLock hook for web
-    // On native, we could use a plugin like @capacitor-community/keep-awake
-    console.log(`Keep awake: ${keep}`);
-  }
-
   // Device Info
   getDeviceInfo() {
     const platform = Capacitor?.getPlatform?.() || 'web';
