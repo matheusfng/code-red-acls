@@ -1,30 +1,42 @@
 import { useState, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
 
-import { buildPCRReport, ReportData } from '@/utils/pcrReport';
+import { buildPCRReport } from '@/utils/pcrReport';
+import type { ReportData } from '@/utils/pcrReport';
+import type { Medication, Shock } from './useMedications';
+import type { TimelineEvent } from './useTimeline';
 
 export type { PCROutcome, ReportData } from '@/utils/pcrReport';
 
+type ReportSnapshot = ReportData & {
+  medications: Medication[];
+  shockLog: Shock[];
+  teamLeader: string;
+  events: TimelineEvent[];
+};
+
 export const useAIReport = () => {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [report, setReport] = useState('');
-  const [generatedAt, setGeneratedAt] = useState<Date | null>(null);
+  const [generated, setGenerated] = useState<{ report: string; generatedAt: Date; snapshot: ReportSnapshot } | null>(null);
+  const [generationError, setGenerationError] = useState('');
+  const report = generated?.report ?? generationError;
+  const generatedAt = generated?.generatedAt ?? null;
   const [showReportPanel, setShowReportPanel] = useState(false);
 
-  const generateReport = useCallback(async (data: ReportData, formatTime: (seconds: number) => string) => {
+  const generateReport = useCallback((data: ReportSnapshot, formatTime: (seconds: number) => string) => {
     setIsGenerating(true);
+    setGenerationError('');
     
     try {
       const now = new Date();
-      const aiReport = buildPCRReport(data, formatTime, now);
-      setGeneratedAt(now);
-
-      setReport(aiReport);
+      const snapshot = structuredClone(data);
+      const report = buildPCRReport(snapshot, formatTime, now);
+      setGenerated({ report, generatedAt: now, snapshot });
       
     } catch (error) {
       console.error('Erro ao gerar relatório:', error);
-      setGeneratedAt(null);
-      setReport('Erro ao gerar evolução médica. Tente novamente.');
+      setGenerated(null);
+      setGenerationError('Erro ao gerar evolução médica. Tente novamente.');
       toast({
         title: "Erro",
         description: "Falha ao gerar relatório médico",
@@ -125,8 +137,8 @@ export const useAIReport = () => {
   }, [report]);
 
   const clearReport = useCallback(() => {
-    setGeneratedAt(null);
-    setReport('');
+    setGenerated(null);
+    setGenerationError('');
     setShowReportPanel(false);
   }, []);
 
@@ -134,6 +146,7 @@ export const useAIReport = () => {
     isGenerating,
     report,
     generatedAt,
+    snapshot: generated?.snapshot ?? null,
     showReportPanel,
     generateReport,
     downloadReport,

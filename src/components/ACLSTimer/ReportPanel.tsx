@@ -135,7 +135,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                 <p className="mt-1 text-[11px] leading-snug text-slate-400">Esses dados entram só no PDF gerado neste aparelho. O app não envia nada.</p>
                 <Button
                   onClick={exportPdf}
-                  disabled={isExportingPdf}
+                  disabled={isExportingPdf || !generatedAt}
                   variant="outline"
                   size="sm"
                   className="mt-2 min-h-12 w-full border-transparent bg-[#7fd08a] font-semibold text-slate-950 hover:bg-green-300 hover:text-slate-950"
