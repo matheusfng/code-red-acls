@@ -1,6 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import type { Medication, Shock } from '@/hooks/useMedications';
 import type { TimelineEvent, TimelineKind } from '@/hooks/useTimeline';
 
@@ -42,7 +41,11 @@ export const ActionLog: React.FC<ActionLogProps> = ({
   events,
   formatTime,
 }) => {
-  const items: Item[] = [
+  const [endId, setEndId] = useState<string | null>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const following = useRef(true);
+  const pageScroll = useRef<'top' | 'bottom' | null>(null);
+  const items: Item[] = useMemo(() => [
     ...medications.map(med => ({
       id: med.id,
       time: med.time,
@@ -67,7 +70,47 @@ export const ActionLog: React.FC<ActionLogProps> = ({
       label: ev.label,
       detail: ev.detail,
     })),
-  ].sort((a, b) => a.time.getTime() - b.time.getTime());
+  ].sort((a, b) => a.time.getTime() - b.time.getTime()), [medications, shockLog, events]);
+  const anchorIndex = endId === null ? -1 : items.findIndex(item => item.id === endId);
+  const end = anchorIndex < 0 ? items.length : anchorIndex + 1;
+  const start = Math.max(0, end - 50);
+  const visibleItems = items.slice(start, end);
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    if (pageScroll.current === 'top') viewport.scrollTop = 0;
+    else if (pageScroll.current === 'bottom' || (following.current && endId === null)) {
+      viewport.scrollTop = viewport.scrollHeight;
+    }
+    pageScroll.current = null;
+  }, [items, endId]);
+
+  const handleScroll = () => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const atBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 2;
+    if (atBottom && end === items.length) {
+      following.current = true;
+      setEndId(null);
+    } else {
+      following.current = false;
+      if (endId === null && items.length) setEndId(items[items.length - 1].id);
+    }
+  };
+
+  const showPrevious = () => {
+    following.current = false;
+    pageScroll.current = 'top';
+    setEndId(items[start - 1].id);
+  };
+
+  const showNext = () => {
+    const nextEnd = Math.min(items.length, end + 50);
+    following.current = nextEnd === items.length;
+    pageScroll.current = 'bottom';
+    setEndId(nextEnd === items.length ? null : items[nextEnd - 1].id);
+  };
 
   if (items.length === 0) {
     return null;
@@ -79,9 +122,10 @@ export const ActionLog: React.FC<ActionLogProps> = ({
         <CardTitle className="text-xl font-semibold leading-tight">Linha do Tempo</CardTitle>
       </CardHeader>
       <CardContent className="p-4 pt-0">
-        <ScrollArea className="h-52">
+        {start > 0 && <button type="button" onClick={showPrevious} className="mb-2 text-sm text-[#80d6ee] underline">Ver anteriores ({start})</button>}
+        <div ref={viewportRef} onScroll={handleScroll} className="h-52 overflow-y-auto">
           <ol className="relative space-y-2 pr-2">
-            {items.map((item) => (
+            {visibleItems.map((item) => (
               <li
                 key={item.id}
                 className="flex items-center gap-3 rounded-md border border-[#373e48] bg-[#191d23] p-3 motion-safe:animate-fade-in"
@@ -101,7 +145,8 @@ export const ActionLog: React.FC<ActionLogProps> = ({
               </li>
             ))}
           </ol>
-        </ScrollArea>
+        </div>
+        {end < items.length && <button type="button" onClick={showNext} className="mt-2 text-sm text-[#80d6ee] underline">Ver mais recentes ({items.length - end})</button>}
       </CardContent>
     </Card>
   );

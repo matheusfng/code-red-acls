@@ -17,7 +17,6 @@ import { ArrestTypeSelector } from './ArrestTypeSelector';
 import { SessionSummary } from './SessionSummary';
 import { DebriefPanel } from './DebriefPanel';
 import { reviewSession } from '@/utils/debrief';
-import { buildSessionPdf } from '@/utils/pdfReport';
 import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
@@ -36,6 +35,7 @@ export const ACLSTimer: React.FC = () => {
   
   const [arrestType, setArrestType] = useState('');
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const lastCheckAt = useRef(new Map<string, number>());
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
   const timeline = useTimeline();
@@ -95,6 +95,7 @@ export const ACLSTimer: React.FC = () => {
     aiReport.clearReport();
     setArrestType('');
     setCheckedItems({});
+    lastCheckAt.current.clear();
     setMetronomeActive(false);
     setCompressionsHeld(false);
     setTeamLeader('');
@@ -150,6 +151,10 @@ export const ACLSTimer: React.FC = () => {
   };
 
   const toggleCheck = (item: string) => {
+    const now = performance.now();
+    const last = lastCheckAt.current.get(item);
+    if (last !== undefined && now - last < 800) return;
+    lastCheckAt.current.set(item, now);
     setCheckedItems(prev => ({ ...prev, [item]: !prev[item] }));
   };
 
@@ -207,9 +212,7 @@ export const ACLSTimer: React.FC = () => {
                   </span>
                 </div>
               )}
-              {timer.showPulseCheck && (
-                <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
-              )}
+              <PulseCheckAlert open={timer.showPulseCheck} pulseCheckSeconds={timer.pulseCheckSeconds} />
               {timer.isRunning && (
                 <div className="rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-2" role="status">
                   <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">
@@ -344,6 +347,7 @@ export const ACLSTimer: React.FC = () => {
               <ReportActions
                 hasData={hasReportData}
                 hasReport={!!aiReport.report}
+                hasGeneratedReport={!!aiReport.generatedAt}
                 isGenerating={aiReport.isGenerating}
                 onGenerateReport={handleGenerateReport}
                 onShowReport={() => aiReport.setShowReportPanel(true)}
@@ -361,7 +365,8 @@ export const ACLSTimer: React.FC = () => {
       {/* Report Modal */}
       <ReportPanel
         key={sessionVersion}
-        onExportPdf={(patient, physician, crm) => {
+        onExportPdf={async (patient, physician, crm) => {
+          const { buildSessionPdf } = await import('@/utils/pdfReport');
           const doc = buildSessionPdf({
             arrestType,
             startTime: timer.startTime,

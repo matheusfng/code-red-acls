@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bug, Lightbulb, Rocket, Zap } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,7 +44,7 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold">Enviar Feedback</DialogTitle>
         </DialogHeader>
@@ -72,18 +73,18 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
           </div>
 
           <div className="space-y-2">
-            <Label className="text-base font-medium">Tipo de Feedback</Label>
+            <Label htmlFor="tipo-feedback" className="text-base font-medium">Tipo de Feedback</Label>
             <Select value={formData.tipo} onValueChange={(value: FeedbackData['tipo']) =>
               setFormData(prev => ({ ...prev, tipo: value }))
             }>
-              <SelectTrigger>
+              <SelectTrigger id="tipo-feedback">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Sugestão">🚀 Sugestão</SelectItem>
-                <SelectItem value="Bug">🐛 Bug</SelectItem>
-                <SelectItem value="Melhoria">⚡ Melhoria</SelectItem>
-                <SelectItem value="Outro">💡 Outro</SelectItem>
+                <SelectItem value="Sugestão"><Rocket aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Sugestão</SelectItem>
+                <SelectItem value="Bug"><Bug aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Bug</SelectItem>
+                <SelectItem value="Melhoria"><Zap aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Melhoria</SelectItem>
+                <SelectItem value="Outro"><Lightbulb aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Outro</SelectItem>
               </SelectContent>
             </Select>
           </div>

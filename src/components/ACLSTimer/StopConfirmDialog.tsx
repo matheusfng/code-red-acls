@@ -13,21 +13,23 @@ export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
 
 interface StopConfirmDialogProps {
   open: boolean;
+  confirmFocusRef: React.RefObject<HTMLButtonElement>;
   onOutcome: (outcome: PCROutcome) => void;
   onCancel: () => void;
 }
 
-const outcomeButtonClass = 'group flex w-full items-center gap-3 rounded-lg border p-4 text-left transition-all duration-200 motion-safe:hover:scale-[1.02] disabled:pointer-events-none disabled:opacity-50';
+const outcomeButtonClass = 'group flex w-full items-center gap-3 rounded-lg border p-4 text-left transition-all duration-200 disabled:pointer-events-none disabled:opacity-50';
 const outcomeIconClass = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform motion-safe:group-hover:scale-110';
 
 export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
   open,
+  confirmFocusRef,
   onOutcome,
   onCancel,
 }) => {
   return (
-    <TimerConfirmDialog open={open} onCancel={onCancel} className="max-w-md">
-      {({ disabled, finish }) => (
+    <TimerConfirmDialog open={open} confirmFocusRef={confirmFocusRef} onCancel={onCancel} className="max-w-md">
+      {({ disabled, confirm }) => (
         <>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-center text-emergency">
@@ -42,7 +44,7 @@ export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
             <button
               type="button"
               disabled={disabled}
-              onClick={() => finish(() => onOutcome('RCE'))}
+              onClick={() => confirm(() => onOutcome('RCE'))}
               className={`${outcomeButtonClass} border-success bg-success/20 hover:bg-success/30`}
             >
               <span className={`${outcomeIconClass} bg-success`}>
@@ -61,7 +63,7 @@ export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
             <button
               type="button"
               disabled={disabled}
-              onClick={() => finish(() => onOutcome('OBITO'))}
+              onClick={() => confirm(() => onOutcome('OBITO'))}
               className={`${outcomeButtonClass} border-destructive bg-destructive/20 hover:bg-destructive/25`}
             >
               <span className={`${outcomeIconClass} bg-destructive`}>
@@ -79,7 +81,7 @@ export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={disabled}>
+            <AlertDialogCancel disabled={disabled} className="w-full">
               Cancelar
             </AlertDialogCancel>
           </AlertDialogFooter>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -23,6 +24,38 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
   onSetTeamLeader,
 }) => {
   const [leader, setLeader] = useState(teamLeader);
+  const [registered, setRegistered] = useState<Record<string, boolean>>({});
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const lastActionAt = useRef(new Map<string, number>());
+  const lastLeaderAt = useRef<number>();
+
+  useEffect(() => {
+    const activeTimers = timers.current;
+    return () => activeTimers.forEach(clearTimeout);
+  }, []);
+
+  const logAction = (label: string, onLog: (label: string) => void) => {
+    const now = performance.now();
+    const last = lastActionAt.current.get(label);
+    if (last !== undefined && now - last < 800) return;
+    lastActionAt.current.set(label, now);
+    onLog(label);
+    setRegistered(prev => ({ ...prev, [label]: true }));
+    clearTimeout(timers.current.get(label));
+    timers.current.set(label, setTimeout(() => {
+      setRegistered(prev => ({ ...prev, [label]: false }));
+      timers.current.delete(label);
+    }, 1500));
+  };
+
+  const registerLeader = () => {
+    const name = leader.trim();
+    if (!name) return;
+    const now = performance.now();
+    if (lastLeaderAt.current !== undefined && now - lastLeaderAt.current < 800) return;
+    lastLeaderAt.current = now;
+    onSetTeamLeader(name);
+  };
 
   return (
     <Card className="rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
@@ -40,12 +73,13 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
               {group.list.map(label => (
                 <Button
                   key={label}
-                  onClick={() => group.onLog(label)}
+                  onClick={() => logAction(label, group.onLog)}
                   variant="outline"
                   disabled={!isRunning}
                   className="h-10 rounded-md border-slate-700 bg-[#181d24] px-3 text-sm font-medium text-slate-100 hover:bg-slate-800 hover:text-white motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
                 >
                   {label}
+                  {registered[label] && <span className="ml-2 inline-flex items-center gap-1 text-[#7fd08a]" role="status"><Check aria-hidden="true" className="h-4 w-4" /> Registrado</span>}
                 </Button>
               ))}
             </div>
@@ -60,10 +94,10 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
               onChange={e => setLeader(e.target.value)}
               placeholder="Líder da equipe"
               aria-label="Líder da equipe"
-              className="h-10 min-w-0 flex-1 rounded-md border border-slate-700 bg-[#181d24] px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]"
+              className="h-10 min-w-0 flex-1 rounded-md border border-slate-700 bg-[#181d24] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]"
             />
             <Button
-              onClick={() => leader.trim() && onSetTeamLeader(leader.trim())}
+              onClick={registerLeader}
               variant="outline"
               disabled={!isRunning || !leader.trim()}
               className="h-10 rounded-md border-slate-700 bg-[#181d24] px-3 text-sm font-medium text-slate-100 hover:bg-slate-800 hover:text-white"

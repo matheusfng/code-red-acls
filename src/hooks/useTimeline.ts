@@ -24,9 +24,17 @@ export interface TimelineEvent {
 export const useTimeline = () => {
   const [events, setEvents] = useState<TimelineEvent[]>([]);
   const seq = useRef(0);
+  const lastActionAt = useRef(new Map<string, number>());
 
   const addEvent = useCallback(
     (kind: TimelineKind, label: string, totalTime: number, cycle: number, detail?: string) => {
+      if (kind === 'airway' || kind === 'procedure') {
+        const key = `${kind}:${label}`;
+        const now = performance.now();
+        const lastRecorded = lastActionAt.current.get(key);
+        if (lastRecorded !== undefined && now - lastRecorded < 800) return;
+        lastActionAt.current.set(key, now);
+      }
       seq.current += 1;
       const event: TimelineEvent = {
         id: `tl-${Date.now()}-${seq.current}`,
@@ -43,7 +51,10 @@ export const useTimeline = () => {
     []
   );
 
-  const clearEvents = useCallback(() => setEvents([]), []);
+  const clearEvents = useCallback(() => {
+    lastActionAt.current.clear();
+    setEvents([]);
+  }, []);
 
   return { events, addEvent, clearEvents };
 };
