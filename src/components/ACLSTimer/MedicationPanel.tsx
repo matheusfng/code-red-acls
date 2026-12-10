@@ -87,9 +87,18 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
             </div>
           </div>
         ))}
-        <p className="text-xs leading-relaxed text-slate-400 mt-3">
-          Code Red é uma ferramenta educativa de apoio. Referência: AHA 2025 (Parte 9, ALS adulto); cálcio e bicarbonato: RCUK 2025 (circunstâncias especiais). Não substitui o julgamento clínico nem o protocolo da sua instituição; confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico. Autor: Dr. Matheus Fachini Nascimento · CRM-SP 195960.
-        </p>
+        <footer aria-label="Sobre o Code Red" className="mt-3 space-y-2 border-t border-slate-700 pt-3 text-xs leading-relaxed text-slate-400">
+          <p className="font-semibold text-slate-200">Code Red: apoio educativo. Não é dispositivo médico.</p>
+          <p>
+            Não substitui o julgamento clínico nem o protocolo institucional.
+            Confira doses e energia do desfibrilador antes de usar.
+          </p>
+          <p>
+            <span className="font-medium text-slate-200">Referências:</span>{' '}
+            AHA 2025 (Parte 9, ALS adulto); RCUK 2025 (circunstâncias especiais: cálcio e bicarbonato).
+          </p>
+          <p>Autor: Dr. Matheus Fachini Nascimento · CRM-SP 195960.</p>
+        </footer>
       </CardContent>
     </Card>
   );
