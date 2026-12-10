@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Play, Pause, Square, Heart, Zap, Activity, RotateCcw, Syringe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StopConfirmDialog, PCROutcome } from './StopConfirmDialog';
@@ -67,6 +67,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
 }) => {
   const [showStopDialog, setShowStopDialog] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
+  const startButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleStopClick = () => {
     setShowStopDialog(true);
@@ -92,6 +93,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       <div className="grid grid-cols-2 gap-2 md:gap-3 mb-2 md:mb-3">
         {/* Botão principal grande - Play/Pause */}
         <Button
+          ref={startButtonRef}
           onClick={withHapticFeedback(isRunning ? onPause : onStart)}
           variant={isRunning ? "secondary" : "default"}
           size="lg"
@@ -170,6 +172,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={withHapticFeedback(onToggleMetronome)}
           variant={metronomeActive ? "default" : "outline"}
           disabled={!isRunning}
+          aria-pressed={metronomeActive}
           className={`${actionStyle} ${buttonLayout} ${buttonMotion} border ${metronomeActive ? 'border-[#2CCBFF] bg-[#123441] text-[#2CCBFF] hover:bg-[#194554]' : 'border-[#394451] bg-[#202933] text-[#F5F7FB] hover:bg-[#2A3541] hover:text-white'}`}
         >
           <Heart className={`w-4 h-4 ${
@@ -219,12 +222,14 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       {/* Dialogs */}
       <StopConfirmDialog
         open={canStop && showStopDialog}
+        confirmFocusRef={startButtonRef}
         onOutcome={handleStopConfirm}
         onCancel={() => setShowStopDialog(false)}
       />
       
       <ResetConfirmDialog
         open={showResetDialog}
+        confirmFocusRef={startButtonRef}
         onConfirm={handleResetConfirm}
         onCancel={() => setShowResetDialog(false)}
       />

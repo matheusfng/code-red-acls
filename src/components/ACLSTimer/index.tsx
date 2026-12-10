@@ -207,9 +207,7 @@ export const ACLSTimer: React.FC = () => {
                   </span>
                 </div>
               )}
-              {timer.showPulseCheck && (
-                <PulseCheckAlert pulseCheckSeconds={timer.pulseCheckSeconds} />
-              )}
+              <PulseCheckAlert open={timer.showPulseCheck} pulseCheckSeconds={timer.pulseCheckSeconds} />
               {timer.isRunning && (
                 <div className="rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-2" role="status">
                   <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">

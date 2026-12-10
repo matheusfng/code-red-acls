@@ -13,29 +13,33 @@ import {
 
 interface ResetConfirmDialogProps {
   open: boolean;
+  confirmFocusRef: React.RefObject<HTMLButtonElement>;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 interface TimerConfirmDialogProps {
   open: boolean;
+  confirmFocusRef: React.RefObject<HTMLButtonElement>;
   onCancel: () => void;
   className?: string;
   children: (controls: {
     disabled: boolean;
-    finish: (action: () => void) => void;
+    confirm: (action: () => void) => void;
   }) => React.ReactNode;
 }
 
-export function TimerConfirmDialog({ open, onCancel, className, children }: TimerConfirmDialogProps) {
+export function TimerConfirmDialog({ open, confirmFocusRef, onCancel, className, children }: TimerConfirmDialogProps) {
   const openerRef = useRef<HTMLElement | null>(null);
   const clickedButtonRef = useRef<HTMLButtonElement | null>(null);
   const finishedRef = useRef(!open);
+  const confirmedRef = useRef(false);
   const [finished, setFinished] = useState(false);
 
   useLayoutEffect(() => {
     finishedRef.current = !open;
     if (open) {
+      confirmedRef.current = false;
       const focused = document.activeElement;
       openerRef.current = clickedButtonRef.current ?? (focused instanceof HTMLElement ? focused : null);
       clickedButtonRef.current = null;
@@ -65,6 +69,11 @@ export function TimerConfirmDialog({ open, onCancel, className, children }: Time
     action();
   };
 
+  const confirm = (action: () => void) => finish(() => {
+    confirmedRef.current = true;
+    action();
+  });
+
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) finish(onCancel);
   };
@@ -75,10 +84,12 @@ export function TimerConfirmDialog({ open, onCancel, className, children }: Time
         className={className}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          if (!open) openerRef.current?.focus({ preventScroll: true });
+          if (open) return;
+          if (confirmedRef.current) confirmFocusRef.current?.focus();
+          else openerRef.current?.focus({ preventScroll: true });
         }}
       >
-        {children({ disabled: !open || finished, finish })}
+        {children({ disabled: !open || finished, confirm })}
       </AlertDialogContent>
     </AlertDialog>
   );
@@ -86,19 +97,20 @@ export function TimerConfirmDialog({ open, onCancel, className, children }: Time
 
 export const ResetConfirmDialog: React.FC<ResetConfirmDialogProps> = ({
   open,
+  confirmFocusRef,
   onConfirm,
   onCancel,
 }) => {
   return (
-    <TimerConfirmDialog open={open} onCancel={onCancel}>
-      {({ disabled, finish }) => (
+    <TimerConfirmDialog open={open} confirmFocusRef={confirmFocusRef} onCancel={onCancel}>
+      {({ disabled, confirm }) => (
         <>
           <AlertDialogHeader className="text-left">
             <AlertDialogTitle className="flex items-center gap-2 text-warning">
               <AlertTriangle className="w-5 h-5" />
               Confirmar Reset
             </AlertDialogTitle>
-            <AlertDialogDescription className="pl-7 sm:pl-0">
+            <AlertDialogDescription className="pl-7">
               Tem certeza que deseja resetar o timer? Todos os dados da sessão atual serão perdidos, incluindo:
               <br />
               <br />
@@ -120,7 +132,7 @@ export const ResetConfirmDialog: React.FC<ResetConfirmDialogProps> = ({
             </AlertDialogCancel>
             <AlertDialogAction
               disabled={disabled}
-              onClick={() => finish(onConfirm)}
+              onClick={() => confirm(onConfirm)}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Confirmar Reset
