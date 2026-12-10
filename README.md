@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="public/icon-192.png" alt="ACLS Timer Pro" width="96" height="96" />
+<img src="docs/assets/code-red-logo.png" alt="Code Red" width="180" height="180" />
 
-# ACLS Timer Pro
+# Code Red
 
-**Timer de apoio ao atendimento de parada cardiorrespiratória, direto no celular.**
+**Timer de apoio ao atendimento de parada cardiorrespiratória (ACLS), direto no celular.**
 
 Ciclos de 2 minutos, adrenalina no ritmo certo, registro de tudo com um toque e relatório pronto para o prontuário.
 
@@ -13,13 +13,15 @@ Ciclos de 2 minutos, adrenalina no ritmo certo, registro de tudo com um toque e 
 [![Offline](https://img.shields.io/badge/funciona-offline-7fd08a)](#-funciona-offline)
 [![Referência](https://img.shields.io/badge/referência-AHA%202025-b48cff)](#-referências)
 
+<img src="docs/assets/code-red-banner.png" alt="Code Red" width="600" />
+
 </div>
 
 ---
 
 ## Para que serve
 
-Na parada cardíaca, cada segundo conta e ninguém deveria contar minuto de cabeça. O ACLS Timer Pro é o co-piloto da equipe: ele cronometra os ciclos de RCP, lembra a próxima adrenalina, registra medicações, choques, via aérea e procedimentos com **um toque**, e no fim monta a linha do tempo completa do atendimento, pronta para documentar.
+Na parada cardíaca, cada segundo conta e ninguém deveria contar minuto de cabeça. O Code Red é o co-piloto da equipe: ele cronometra os ciclos de RCP, lembra a próxima adrenalina, registra medicações, choques, via aérea e procedimentos com **um toque**, e no fim monta a linha do tempo completa do atendimento, pronta para documentar.
 
 Feito por quem vive plantão, para quem vive plantão.
 
@@ -35,11 +37,32 @@ Feito por quem vive plantão, para quem vive plantão.
 - 📋 **Checklist das causas reversíveis** (5 Hs e 5 Ts) integrado
 - 🔒 **Privacidade por desenho**: sem conta, sem servidor. Os registros ficam no seu aparelho e só saem dele se você compartilhar
 
+## Telas
+
+<div align="center">
+  <img src="docs/screenshots/01-inicio.png" alt="Tela inicial: escolha do tipo de parada" width="240" /><br/>
+  <em>Tela inicial: escolha do tipo de parada em um toque</em>
+</div>
+<br/>
+<div align="center">
+  <img src="docs/screenshots/02-timer.png" alt="Timer rodando: ciclo, coração e adrenalina à vista" width="240" />
+  <img src="docs/screenshots/03-timeline.png" alt="Linha do tempo com carimbos de hora e ciclo" width="240" />
+  <img src="docs/screenshots/04-medicacoes.png" alt="Medicações rápidas com dose usual" width="240" />
+</div>
+<div align="center">
+  <em>Timer com ciclo e adrenalina à vista · Linha do tempo automática · Medicações com dose usual</em>
+</div>
+<br/>
+<div align="center">
+  <img src="docs/screenshots/05-revisao.png" alt="Revisão do atendimento ao encerrar" width="240" /><br/>
+  <em>Revisão do atendimento ao encerrar, lida dos próprios registros</em>
+</div>
+
 ## Benefício para o paciente
 
-Padronizar o tempo reduz improviso: compressões no ritmo, adrenalina no intervalo, menos pausa esquecida. O app é uma **ferramenta de apoio educativo e de documentação**, feita para diminuir erro de processo em um cenário de altíssima pressão.
+Padronizar o tempo reduz improviso: compressões no ritmo, adrenalina no intervalo, menos pausa esquecida. O app é uma **ferramenta educativa de apoio e documentação**, feita para diminuir erro de processo em um cenário de altíssima pressão.
 
-> **Importante:** o ACLS Timer Pro não substitui o julgamento clínico, o protocolo da sua instituição nem o treinamento formal em suporte avançado de vida. Doses e energia do desfibrilador devem sempre ser conferidas antes do uso.
+> **Importante:** o Code Red não substitui o julgamento clínico, o protocolo da sua instituição nem o treinamento formal em suporte avançado de vida. Doses e energia do desfibrilador devem sempre ser conferidas antes do uso.
 
 ## O que a literatura mostra
 
@@ -54,17 +77,6 @@ Auxílios cognitivos digitais vêm sendo estudados em reanimação. O que os est
 - **Debriefing pós-PCR:** metanálise encontrou aumento de 6,8 pontos percentuais na fração de compressão (IC95% 4,19-9,40) quando há revisão estruturada do atendimento. Edelson et al., Intensive Care Medicine, 2013. [PubMed](https://pubmed.ncbi.nlm.nih.gov/23754132/)
 
 **Nota honesta:** não existe estudo mostrando que app de PCR reduz mortalidade, e **este app ainda não foi avaliado em estudo**. O que ele entrega hoje é organização do processo: feedback de treinamento para a equipe, relatório com tempos registrados no momento do evento e contagem objetiva de medicações e choques por atendimento.
-
-## Telas
-
-<div align="center">
-  <img src="docs/screenshots/02-timer.png" alt="Timer com ciclo, coração a 110 bpm e faixa da adrenalina" width="240" />
-  <img src="docs/screenshots/03-timeline.png" alt="Linha do tempo com ciclos e carimbos" width="240" />
-  <img src="docs/screenshots/04-medicacoes.png" alt="Medicações rápidas com dose usual" width="240" />
-</div>
-<div align="center">
-  <img src="docs/screenshots/05-revisao.png" alt="Revisão do atendimento" width="240" />
-</div>
 
 ## 📲 Instalar no celular (PWA)
 
@@ -83,6 +95,15 @@ Não precisa de loja de aplicativo. O app instala direto do navegador:
 ## 📶 Funciona offline
 
 Depois da primeira abertura, o app funciona **sem internet**, dentro do plantão, do elevador ou do porão do hospital. Todos os registros ficam no aparelho.
+
+## 💬 Feedback
+
+Achou um bug, tem uma sugestão ou quer uma função nova? Fale com a gente:
+
+- **Pelo app:** botão de feedback (ícone de balão no topo) abre uma issue no GitHub já com o texto preenchido
+- **Pelo GitHub:** [abra uma issue](https://github.com/matheusfng/code-red-acls/issues/new/choose)
+
+As issues são públicas: não inclua dados de paciente.
 
 ## Stack
 
