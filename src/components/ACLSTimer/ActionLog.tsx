@@ -18,12 +18,11 @@ type Item = {
   kind: 'medication' | 'shock' | TimelineKind;
   label: string;
   detail?: string;
-  source: number;
-  order: number;
+  sequence: number;
 };
 
 const compareItems = (a: Item, b: Item) =>
-  a.time.getTime() - b.time.getTime() || a.source - b.source || a.order - b.order;
+  a.sequence - b.sequence;
 
 const dotColor: Record<Item['kind'], string> = {
   medication: 'bg-[#80d6ee]',
@@ -72,17 +71,17 @@ export const ActionLog: React.FC<ActionLogProps> = ({
       current.items.splice(low, 0, item);
       current.byId.set(item.id, item);
     };
-    medications.slice(current.inputs[0].length).forEach((med, i) => insert({
+    medications.slice(current.inputs[0].length).forEach((med) => insert({
       id: med.id, time: med.time, totalTime: med.totalTime, kind: 'medication',
-      label: `Medicação: ${med.name}`, source: 0, order: current.inputs[0].length + i,
+      label: `Medicação: ${med.name}`, sequence: med.sequence,
     }));
-    shockLog.slice(current.inputs[1].length).forEach((shock, i) => insert({
+    shockLog.slice(current.inputs[1].length).forEach((shock) => insert({
       id: shock.id, time: shock.time, totalTime: shock.totalTime, cycle: shock.cycle,
-      kind: 'shock', label: shock.type, source: 1, order: current.inputs[1].length + i,
+      kind: 'shock', label: shock.type, sequence: shock.sequence,
     }));
-    events.slice(current.inputs[2].length).forEach((ev, i) => insert({
+    events.slice(current.inputs[2].length).forEach((ev) => insert({
       id: ev.id, time: ev.time, totalTime: ev.totalTime, cycle: ev.cycle,
-      kind: ev.kind, label: ev.label, detail: ev.detail, source: 2, order: current.inputs[2].length + i,
+      kind: ev.kind, label: ev.label, detail: ev.detail, sequence: ev.sequence,
     }));
     current.inputs = inputs;
     cache.current = current;

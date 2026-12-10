@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useACLSTimer } from '@/hooks/useACLSTimer';
 import type { PCROutcome } from '@/hooks/useACLSTimer';
 import { useMedications } from '@/hooks/useMedications';
@@ -27,7 +27,9 @@ import { Button } from '@/components/ui/button';
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
-  const medications = useMedications(timer.totalSeconds, timer.isRunning);
+  const sequence = useRef(0);
+  const nextSequence = useCallback(() => ++sequence.current, []);
+  const medications = useMedications(timer.totalSeconds, timer.isRunning, nextSequence);
   const { playAlert, playMetronome } = useAudio();
   useWakeLock(true);
   const aiReport = useAIReport();
@@ -38,7 +40,7 @@ export const ACLSTimer: React.FC = () => {
   const lastCheckAt = useRef(new Map<string, number>());
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
-  const timeline = useTimeline();
+  const timeline = useTimeline(nextSequence);
   const [compressionsHeld, setCompressionsHeld] = useState(false);
   const [teamLeader, setTeamLeader] = useState('');
   const [sessionVersion, setSessionVersion] = useState(0);

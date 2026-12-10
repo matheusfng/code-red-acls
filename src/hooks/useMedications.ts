@@ -3,6 +3,7 @@ import { useAudio } from './useAudio';
 
 export interface Medication {
   id: string;
+  sequence: number;
   name: string;
   time: Date;
   totalTime: number;
@@ -10,13 +11,14 @@ export interface Medication {
 
 export interface Shock {
   id: string;
+  sequence: number;
   type: 'Desfibrilação' | 'Cardioversão';
   time: Date;
   totalTime: number;
   cycle: number;
 }
 
-export const useMedications = (currentTime: number, isRunning: boolean) => {
+export const useMedications = (currentTime: number, isRunning: boolean, nextSequence: () => number) => {
   const [medications, setMedications] = useState<Medication[]>([]);
   const [shockLog, setShockLog] = useState<Shock[]>([]);
   const [lastEpinephrine, setLastEpinephrine] = useState<number | null>(null);
@@ -33,6 +35,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
 
     const medication: Medication = {
       id: Math.random().toString(36).substr(2, 9),
+      sequence: nextSequence(),
       name,
       time: new Date(),
       totalTime,
@@ -45,7 +48,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
       lastOverdueAlert.current = null;
       playAlert('epi-exact');
     }
-  }, [playAlert]);
+  }, [playAlert, nextSequence]);
 
   const addShock = useCallback((type: 'Desfibrilação' | 'Cardioversão', totalTime: number, cycle: number) => {
     const now = performance.now();
@@ -55,6 +58,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
 
     const shock: Shock = {
       id: Math.random().toString(36).substr(2, 9),
+      sequence: nextSequence(),
       type,
       time: new Date(),
       totalTime,
@@ -62,7 +66,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
     };
 
     setShockLog(prev => [...prev, shock]);
-  }, []);
+  }, [nextSequence]);
 
   const getEpinephrineCountdown = useCallback((currentTime: number) => {
     const timeSinceLastEpi = currentTime - (lastEpinephrine ?? 0);

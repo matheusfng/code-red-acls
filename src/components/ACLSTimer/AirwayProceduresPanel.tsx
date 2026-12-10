@@ -24,7 +24,7 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
   onSetTeamLeader,
 }) => {
   const [leader, setLeader] = useState(teamLeader);
-  const [registered, setRegistered] = useState<Record<string, boolean>>({});
+  const [registered, setRegistered] = useState<Record<string, number>>({});
   const [leaderConfirmation, setLeaderConfirmation] = useState(0);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const lastActionAt = useRef(new Map<string, number>());
@@ -41,10 +41,10 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
     if (last !== undefined && now - last < 800) return;
     lastActionAt.current.set(label, now);
     onLog(label);
-    setRegistered(prev => ({ ...prev, [label]: true }));
+    setRegistered(prev => ({ ...prev, [label]: (prev[label] || 0) + 1 }));
     clearTimeout(timers.current.get(label));
     timers.current.set(label, setTimeout(() => {
-      setRegistered(prev => ({ ...prev, [label]: false }));
+      setRegistered(prev => ({ ...prev, [label]: 0 }));
       timers.current.delete(label);
     }, 1500));
   };
@@ -86,7 +86,7 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
                   className="relative h-10 rounded-md border-slate-700 bg-[#181d24] px-3 text-sm font-medium text-slate-100 hover:bg-slate-800 hover:text-white motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
                 >
                   {label}
-                  {registered[label] && <span className="absolute inset-0 inline-flex items-center justify-center gap-1 rounded-md bg-[#181d24] text-[#7fd08a]" role="status"><Check aria-hidden="true" className="h-4 w-4" /> Registrado</span>}
+                  {registered[label] > 0 && <span className="absolute inset-0 inline-flex items-center justify-center gap-1 rounded-md bg-[#181d24] text-[#7fd08a]" role="status"><Check aria-hidden="true" className="h-4 w-4" /> Registrado{registered[label] > 1 ? ` (${registered[label]})` : ''}</span>}
                 </Button>
               ))}
             </div>
