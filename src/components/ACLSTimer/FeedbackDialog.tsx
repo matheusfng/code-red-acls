@@ -44,7 +44,7 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold">Enviar Feedback</DialogTitle>
         </DialogHeader>

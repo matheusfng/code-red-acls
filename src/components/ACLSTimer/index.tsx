@@ -17,7 +17,6 @@ import { ArrestTypeSelector } from './ArrestTypeSelector';
 import { SessionSummary } from './SessionSummary';
 import { DebriefPanel } from './DebriefPanel';
 import { reviewSession } from '@/utils/debrief';
-import { buildSessionPdf } from '@/utils/pdfReport';
 import { ReportActions } from './ReportActions';
 import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
@@ -366,7 +365,8 @@ export const ACLSTimer: React.FC = () => {
       {/* Report Modal */}
       <ReportPanel
         key={sessionVersion}
-        onExportPdf={(patient, physician, crm) => {
+        onExportPdf={async (patient, physician, crm) => {
+          const { buildSessionPdf } = await import('@/utils/pdfReport');
           const doc = buildSessionPdf({
             arrestType,
             startTime: timer.startTime,
