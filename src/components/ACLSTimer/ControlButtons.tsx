@@ -28,7 +28,7 @@ interface ControlButtonsProps {
   onToggleCompressions?: () => void;
 }
 
-const actionStyle = 'shadow-none focus-visible:ring-[#2CCBFF] disabled:opacity-50';
+const actionStyle = 'code-red-press-shadow shadow-none focus-visible:ring-[#2CCBFF] disabled:opacity-50';
 const buttonLayout = 'inline-flex h-14 flex-row items-center justify-center gap-2 rounded-md px-2 !text-label-lg touch-manipulation';
 const buttonMotion = 'transition-[color,background-color,border-color,box-shadow,scale] duration-state-change ease-state-change motion-safe:enabled:active:[scale:0.97] motion-reduce:transition-none motion-reduce:transform-none';
 
