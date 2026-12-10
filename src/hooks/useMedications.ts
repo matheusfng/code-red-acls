@@ -1,6 +1,10 @@
 import { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import { useAudio } from './useAudio';
 
+// Temporizador de lembrete do app, separado da faixa clínica usada na revisão.
+const EPINEPHRINE_REMINDER_SECONDS = 4 * 60;
+const EPINEPHRINE_LATE_ALERT_LIMIT_SECONDS = 5 * 60;
+
 export interface Medication {
   id: string;
   sequence: number;
@@ -70,7 +74,7 @@ export const useMedications = (currentTime: number, isRunning: boolean, nextSequ
 
   const getEpinephrineCountdown = useCallback((currentTime: number) => {
     const timeSinceLastEpi = currentTime - (lastEpinephrine ?? 0);
-    const remaining = 180 - timeSinceLastEpi;
+    const remaining = EPINEPHRINE_REMINDER_SECONDS - timeSinceLastEpi;
     return remaining > 0 ? remaining : 0;
   }, [lastEpinephrine]);
 
@@ -110,7 +114,7 @@ export const useMedications = (currentTime: number, isRunning: boolean, nextSequ
   useLayoutEffect(() => {
     if (!isRunning || lastEpinephrine === null) return;
     const elapsed = currentTime - lastEpinephrine;
-    if (elapsed > 180 && elapsed < 300 &&
+    if (elapsed > EPINEPHRINE_REMINDER_SECONDS && elapsed < EPINEPHRINE_LATE_ALERT_LIMIT_SECONDS &&
         (lastOverdueAlert.current === null || currentTime - lastOverdueAlert.current >= 30)) {
       lastOverdueAlert.current = currentTime;
       playAlert('epi-overdue');

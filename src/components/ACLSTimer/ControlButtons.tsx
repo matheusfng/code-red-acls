@@ -128,7 +128,6 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
             onClick={withHapticFeedback(onEpinephrine)}
             variant="default"
             size="lg"
-            aria-describedby="epinephrine-reminder-description"
             disabled={!isRunning}
             className={`${buttonLayout} ${buttonMotion} relative w-full bg-emergency text-emergency-foreground hover:bg-emergency/90 shadow-sm hover:shadow-md`}
           >
@@ -143,11 +142,11 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
               Adrenalina {epinephrineCount > 0 && `(${epinephrineCount})`}
             </div>
           </Button>
-          <div className={`rounded-md border p-2 text-center motion-safe:transition-colors ${
+          <div className={`flex min-h-10 items-center justify-between gap-1 rounded-md border px-2 py-1 text-center motion-safe:transition-colors ${
             isEpinephrineUrgent || isCycleEndingCritical ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
           }`}>
-            <p className="text-xs font-semibold text-foreground">Próxima Adrenalina</p>
-            <span role="timer" aria-label="Próxima Adrenalina" aria-live="off" className={`relative my-1 inline-block rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
+            <p className="text-xs font-semibold text-foreground">Lembrete</p>
+            <span role="timer" aria-label="Lembrete de adrenalina" aria-live="off" className={`relative shrink-0 rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
               isEpinephrineUrgent || isCycleEndingCritical ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
             }`}>
               {epinephrineCountdownText}
@@ -155,10 +154,6 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
                 <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-[inherit] ring-1 ring-emergency motion-safe:animate-alert-blink motion-reduce:opacity-60" />
               )}
             </span>
-            <div id="epinephrine-reminder-description" className="text-xs leading-snug text-[#b9c2cf]">
-              <p>repetir a cada 3 a 5 min</p>
-              <p>Lembrete de apoio, não prescrição.</p>
-            </div>
           </div>
         </div>
       </div>
