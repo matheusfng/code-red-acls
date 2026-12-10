@@ -21,9 +21,15 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
   const [shockLog, setShockLog] = useState<Shock[]>([]);
   const [lastEpinephrine, setLastEpinephrine] = useState<number | null>(null);
   const lastOverdueAlert = useRef<number | null>(null);
+  const lastMedicationAt = useRef(new Map<string, number>());
   const { playAlert, cancelPendingBeeps } = useAudio();
 
   const addMedication = useCallback((name: string, totalTime: number) => {
+    const now = performance.now();
+    const lastRecorded = lastMedicationAt.current.get(name);
+    if (lastRecorded !== undefined && now - lastRecorded < 800) return;
+    lastMedicationAt.current.set(name, now);
+
     const medication: Medication = {
       id: Math.random().toString(36).substr(2, 9),
       name,
@@ -81,6 +87,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
     setShockLog([]);
     setLastEpinephrine(null);
     lastOverdueAlert.current = null;
+    lastMedicationAt.current.clear();
   }, [cancelPendingBeeps]);
 
   const isEpinephrineUrgent = useCallback((currentTime: number) => {

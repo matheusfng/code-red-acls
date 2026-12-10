@@ -34,7 +34,9 @@ export const useAudio = (): AudioHookReturn => {
       document.removeEventListener('click', initAudioContext);
       document.removeEventListener('touchstart', initAudioContext);
       if (audioContextRef.current) {
-        audioContextRef.current.close();
+        audioContextRef.current.close().catch(error => {
+          console.warn('Could not close audio context:', error);
+        });
         audioContextRef.current = null;
       }
     };
