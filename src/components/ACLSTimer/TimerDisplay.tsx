@@ -48,7 +48,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         </div>
       </div>
 
-      <div className={`relative my-1 flex h-[200px] w-[200px] items-center justify-center self-center rounded-full border bg-[#141a22] transition-colors duration-300 ${
+      <div className={`relative my-1 flex h-[200px] w-[200px] items-center justify-center self-center rounded-full border bg-[#141a22] transition-colors duration-300 md:h-[216px] md:w-[216px] lg:h-[240px] lg:w-[240px] ${
         isCycleEndingCritical ? 'border-[#ff5b6e] text-[#ff5b6e]'
           : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
       }`}>
@@ -57,7 +57,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             isCycleEndingCritical ? 'motion-safe:animate-alert-blink' : 'motion-safe:animate-pulse'
           }`} />
         )}
-        <svg className="h-48 w-48 -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
+        <svg className="h-48 w-48 -rotate-90 md:h-[204px] md:w-[204px] lg:h-[228px] lg:w-[228px]" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
           <circle cx="96" cy="96" r="84" stroke="#303945" />
           <circle cx="96" cy="96" r="84" stroke="currentColor" strokeLinecap="round"
             className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
