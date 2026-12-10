@@ -169,7 +169,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   className="min-h-12 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white"
                 >
                   <Mail className="w-4 h-4 mr-2" />
-                  E-mail
+                  Copiar para e-mail
                 </Button>
               </div>
             </>

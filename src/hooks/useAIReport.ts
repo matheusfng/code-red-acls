@@ -109,13 +109,15 @@ export const useAIReport = () => {
     }
   }, [report]);
 
-  const shareViaEmail = useCallback(() => {
+  const shareViaEmail = useCallback(async () => {
     if (!report) return;
-    
-    const subject = encodeURIComponent(`Evolução Médica PCR - ${new Date().toLocaleDateString('pt-BR')}`);
-    const body = encodeURIComponent(report);
-    const emailUrl = `mailto:?subject=${subject}&body=${body}`;
-    window.location.href = emailUrl;
+
+    try {
+      await navigator.clipboard.writeText(report);
+      toast({ title: 'Relatório copiado', description: 'Cole o relatório no seu e-mail.' });
+    } catch {
+      toast({ title: 'Erro ao copiar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+    }
   }, [report]);
 
   const clearReport = useCallback(() => {

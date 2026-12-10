@@ -1,4 +1,6 @@
 import { jsPDF } from 'jspdf';
+import notoSansRegular from '../assets/fonts/NotoSans-Regular.ttf.base64?raw';
+import notoSansBold from '../assets/fonts/NotoSans-Bold.ttf.base64?raw';
 import type { DebriefFinding } from './debrief';
 
 export interface PdfEvent {
@@ -36,6 +38,10 @@ const fmtHora = (d: Date) => d.toLocaleTimeString('pt-BR');
 // sao opcionais e so existem no arquivo gerado.
 export function buildSessionPdf(d: PdfData): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  doc.addFileToVFS('NotoSans-Regular.ttf', notoSansRegular);
+  doc.addFont('NotoSans-Regular.ttf', 'NotoSans', 'normal');
+  doc.addFileToVFS('NotoSans-Bold.ttf', notoSansBold);
+  doc.addFont('NotoSans-Bold.ttf', 'NotoSans', 'bold');
   const pageW = doc.internal.pageSize.getWidth();
   const margin = 16;
   let y = 18;
@@ -46,7 +52,7 @@ export function buildSessionPdf(d: PdfData): jsPDF {
   const line = (txt: string, size = 10, bold = false, gap = 5.5) => {
     ensureSpace(gap);
     doc.setFontSize(size);
-    doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    doc.setFont('NotoSans', bold ? 'bold' : 'normal');
     const wrapped = doc.splitTextToSize(txt, pageW - margin * 2);
     for (const w of wrapped) { ensureSpace(gap); doc.text(w, margin, y); y += gap; }
   };
@@ -62,7 +68,7 @@ export function buildSessionPdf(d: PdfData): jsPDF {
 
   // Cabecalho
   doc.setFontSize(16);
-  doc.setFont('helvetica', 'bold');
+  doc.setFont('NotoSans', 'bold');
   doc.text('Code Red - Relatório do Atendimento de PCR', margin, y);
   y += 7;
   line(`Gerado em: ${fmtDate(new Date())} às ${fmtHora(new Date())}. Documento auxiliar de documentação; revisar antes de anexar ao prontuário.`, 9);
