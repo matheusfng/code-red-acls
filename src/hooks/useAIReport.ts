@@ -65,15 +65,16 @@ export const useAIReport = () => {
     }
   }, [report]);
 
-  const copyToClipboard = useCallback(async () => {
-    if (!report) return;
+  const copyReport = useCallback(async (notify: boolean) => {
+    if (!report) return false;
     
     try {
       await navigator.clipboard.writeText(report);
-      toast({
+      if (notify) toast({
         title: "Copiado!",
         description: "Evolução médica copiada para área de transferência",
       });
+      return true;
     } catch (error) {
       // Fallback para navegadores mais antigos
       const textArea = document.createElement('textarea');
@@ -82,36 +83,17 @@ export const useAIReport = () => {
         document.body.appendChild(textArea);
         textArea.select();
         if (!document.execCommand('copy')) throw new Error('Cópia não confirmada');
-        toast({
+        if (notify) toast({
           title: "Copiado!",
           description: "Evolução médica copiada para área de transferência",
         });
+        return true;
       } catch {
-        toast({ title: 'Erro ao copiar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+        if (notify) toast({ title: 'Erro ao copiar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+        return false;
       } finally {
         textArea.remove();
       }
-    }
-  }, [report]);
-
-  const shareViaWhatsApp = useCallback(async () => {
-    if (!report) return;
-
-    const text = `${report}\n\n_Gerado pelo Code Red_`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ text });
-        return;
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return;
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(text);
-      toast({ title: 'Copiado!', description: 'Relatório copiado para a área de transferência.' });
-    } catch {
-      toast({ title: 'Erro ao compartilhar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
     }
   }, [report]);
 
@@ -139,8 +121,8 @@ export const useAIReport = () => {
     showReportPanel,
     generateReport,
     downloadReport,
-    copyToClipboard,
-    shareViaWhatsApp,
+    copyToClipboard: () => copyReport(true),
+    copyForWhatsApp: () => copyReport(false),
     shareViaEmail,
     clearReport,
     setShowReportPanel,

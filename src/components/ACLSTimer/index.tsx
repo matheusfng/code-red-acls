@@ -360,7 +360,6 @@ export const ACLSTimer: React.FC = () => {
                 onShowReport={() => aiReport.setShowReportPanel(true)}
                 onCopy={aiReport.copyToClipboard}
                 onDownload={aiReport.downloadReport}
-                onShareWhatsApp={aiReport.shareViaWhatsApp}
                 reportPreview={aiReport.report}
               />
             </div>
@@ -378,7 +377,7 @@ export const ACLSTimer: React.FC = () => {
         isGenerating={aiReport.isGenerating}
         onDownload={aiReport.downloadReport}
         onCopy={aiReport.copyToClipboard}
-        onShareWhatsApp={aiReport.shareViaWhatsApp}
+        onCopyForWhatsApp={aiReport.copyForWhatsApp}
         onShareEmail={aiReport.shareViaEmail}
       />
       

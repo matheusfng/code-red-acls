@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FileText, Download, Copy, Share2, Mail, ArrowLeft, Loader2 } from 'lucide-react';
+import { FileText, Download, Copy, Share2, Mail, ArrowLeft, Loader2, MessageCircle } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export async function shareReport(report: string) {
@@ -32,7 +32,7 @@ interface ReportPanelProps {
   isGenerating: boolean;
   onDownload: () => void;
   onCopy: () => void;
-  onShareWhatsApp: () => void;
+  onCopyForWhatsApp: () => Promise<boolean>;
   onShareEmail: () => void;
 }
 
@@ -44,8 +44,26 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
   isGenerating,
   onDownload,
   onCopy,
+  onCopyForWhatsApp,
   onShareEmail,
 }) => {
+  const [whatsAppCopy, setWhatsAppCopy] = React.useState<{ generatedAt: Date; ok: boolean } | null>(null);
+  const [copyingForWhatsApp, setCopyingForWhatsApp] = React.useState(false);
+  const copyPending = React.useRef(false);
+  const openWhatsAppOptions = async () => {
+    if (copyPending.current || !generatedAt) return;
+    copyPending.current = true;
+    setWhatsAppCopy(null);
+    setCopyingForWhatsApp(true);
+    try {
+      setWhatsAppCopy({ generatedAt, ok: await onCopyForWhatsApp() });
+    } catch {
+      setWhatsAppCopy({ generatedAt, ok: false });
+    } finally {
+      copyPending.current = false;
+      setCopyingForWhatsApp(false);
+    }
+  };
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="flex h-[94dvh] w-[calc(100%-1rem)] max-w-[440px] flex-col gap-3 overflow-hidden rounded-lg border-slate-700 bg-[#10141b] p-4 text-slate-100 md:max-w-3xl md:p-6 lg:max-w-5xl motion-reduce:animate-none [&>button]:rounded-full [&>button]:border [&>button]:border-slate-700 [&>button]:p-2">
@@ -126,7 +144,31 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   <Mail className="w-4 h-4 mr-2" />
                   Copiar para e-mail
                 </Button>
+                <Button
+                  onClick={openWhatsAppOptions}
+                  disabled={copyingForWhatsApp || !generatedAt}
+                  variant="outline"
+                  size="sm"
+                  className="col-span-2 min-h-12 gap-2 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white md:col-span-4"
+                >
+                  <MessageCircle aria-hidden="true" className="h-4 w-4" />
+                  {copyingForWhatsApp ? 'Copiando…' : 'Enviar para WhatsApp'}
+                </Button>
               </div>
+              {whatsAppCopy && whatsAppCopy.generatedAt === generatedAt && (
+                <div className="shrink-0 rounded-lg border border-slate-700 bg-[#191f28] p-3 text-sm text-slate-200">
+                  <p role="status">
+                    {whatsAppCopy.ok
+                      ? 'Relatório copiado. No celular, abra o app do WhatsApp; no computador, use o WhatsApp Web. Escolha uma conversa e cole o texto.'
+                      : 'Não foi possível copiar. Tente Copiar ou baixe o TXT para compartilhar.'}
+                  </p>
+                  {whatsAppCopy.ok && (
+                    <a href="https://web.whatsapp.com/" target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center text-cyan-300 underline underline-offset-4">
+                      Abrir WhatsApp Web
+                    </a>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
