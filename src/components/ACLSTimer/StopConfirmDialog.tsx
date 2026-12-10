@@ -62,7 +62,7 @@ export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
               type="button"
               disabled={disabled}
               onClick={() => finish(() => onOutcome('OBITO'))}
-              className={`${outcomeButtonClass} border-destructive bg-destructive/20 hover:bg-destructive/30`}
+              className={`${outcomeButtonClass} border-destructive bg-destructive/20 hover:bg-destructive/25`}
             >
               <span className={`${outcomeIconClass} bg-destructive`}>
                 <X className="w-6 h-6 text-destructive-foreground" />

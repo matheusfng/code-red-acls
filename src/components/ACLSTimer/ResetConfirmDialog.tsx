@@ -93,12 +93,12 @@ export const ResetConfirmDialog: React.FC<ResetConfirmDialogProps> = ({
     <TimerConfirmDialog open={open} onCancel={onCancel}>
       {({ disabled, finish }) => (
         <>
-          <AlertDialogHeader>
+          <AlertDialogHeader className="text-left">
             <AlertDialogTitle className="flex items-center gap-2 text-warning">
               <AlertTriangle className="w-5 h-5" />
               Confirmar Reset
             </AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogDescription className="pl-7 sm:pl-0">
               Tem certeza que deseja resetar o timer? Todos os dados da sessão atual serão perdidos, incluindo:
               <br />
               <br />

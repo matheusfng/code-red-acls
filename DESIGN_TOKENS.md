@@ -98,7 +98,7 @@ Instrument Sans em `sans`, `title`, `body` e `label`, Wix Madefor Display em `he
 - `accordion-up/down` = 200 ms `ease-out`. `fade-in` = 300 ms `ease-out`. `heartbeat` = 545 ms `ease-in-out`. `pulse-emergency` = 1.000 ms `ease-in-out` em loop. `alert-blink` = 800 ms `ease-in-out` em loop, com opacidade mínima de 45%. `animate-pulse` = 2 s `cubic-bezier(0.4, 0, 0.6, 1)` em loop. `animate-spin` = 1 s `linear` em loop.
 - `index.css` também declara `bounce-subtle` (600 ms `ease-out`), fade com escala (300 ms `ease-out`), pulso com escala (1 s `ease` em loop), `hover-scale` (200 ms `ease-out`, escala 1,05) e `btn-enhanced` (300 ms `cubic-bezier(0.4, 0, 0.2, 1)`, deslocamento de −2 px no hover e 0 no active).
 - `prefers-reduced-motion: reduce` desliga animações, transições e rolagem suave globalmente, incluindo pseudoelementos. Também neutraliza os transforms de `.hover-scale:hover`, `.btn-enhanced:hover` e `:active.active\:scale-95`. As variantes `motion-safe` restringem os efeitos que as usam à preferência por movimento normal.
-- O coração do guia visual usa `cprBeat` a 545,4545 ms, `ease-out`, em loop. Com movimento reduzido, `cprBeatSoft` mantém duração e curva e varia apenas a opacidade (45% a 100%).
+- O coração do guia visual usa `cprBeat` a 545,4545 ms, `ease-out`, em loop. Com movimento reduzido, `cprBeatSoft` mantém duração e curva e varia apenas a opacidade (70% a 100%).
 
 ## Estados de interação e de conteúdo
 

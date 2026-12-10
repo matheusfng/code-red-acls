@@ -36,7 +36,9 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
       <div className="grid grid-cols-2 divide-x divide-[#36404c] rounded-lg border border-[#36404c] bg-[#141a22]">
         <div className="p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Tempo Total</p>
-          <div className="mt-1 font-mono text-3xl font-semibold leading-tight tabular-nums text-[#ff5b6e]">
+          <div className={`mt-1 font-mono text-3xl font-semibold leading-tight tabular-nums ${
+            isCycleEndingCritical ? 'text-emergency' : 'text-foreground'
+          }`}>
             {formatTime(totalSeconds)}
           </div>
         </div>
