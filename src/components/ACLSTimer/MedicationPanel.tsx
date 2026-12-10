@@ -87,17 +87,23 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
             </div>
           </div>
         ))}
-        <footer aria-label="Sobre o Code Red" className="mt-3 space-y-2 border-t border-slate-700 pt-3 text-xs leading-relaxed text-slate-400">
-          <p className="font-semibold text-slate-200">Code Red: apoio educativo. Não é dispositivo médico.</p>
-          <p>
-            Não substitui o julgamento clínico nem o protocolo institucional.
-            Confira doses e energia do desfibrilador antes de usar.
-          </p>
-          <p>
-            <span className="font-medium text-slate-200">Referências:</span>{' '}
-            AHA 2025 (Parte 9, ALS adulto); RCUK 2025 (circunstâncias especiais: cálcio e bicarbonato).
-          </p>
-          <p>Autor: Dr. Matheus Fachini Nascimento · CRM-SP 195960.</p>
+        <footer aria-label="Sobre o Code Red" className="mt-2 border-t border-slate-700 text-xs leading-snug text-slate-400">
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-sm py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+              <span>Apoio educativo. Não é dispositivo médico.</span>
+              <span className="inline-flex shrink-0 items-center gap-1 font-medium text-primary">
+                Detalhes
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-3 w-3 group-open:rotate-180">
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
+              </span>
+            </summary>
+            <div className="space-y-2 pb-1">
+              <p>Não substitui o julgamento clínico nem o protocolo institucional. Confira doses e energia do desfibrilador antes de usar.</p>
+              <p>AHA 2025 (Parte 9, ALS adulto); RCUK 2025 (circunstâncias especiais: cálcio e bicarbonato).</p>
+              <p>Autor: Dr. Matheus Fachini Nascimento · CRM-SP 195960.</p>
+            </div>
+          </details>
         </footer>
       </CardContent>
     </Card>
