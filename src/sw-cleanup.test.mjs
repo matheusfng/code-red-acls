@@ -4,14 +4,13 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
 
-async function checkWorker(navigationFails) {
+async function checkWorker() {
   const listeners = new Map();
   const calls = [];
-  const windows = ['https://example.com/', 'https://example.com/app'].map((url, index) => ({
+  const windows = ['https://example.com/', 'https://example.com/app'].map((url) => ({
     url,
     navigate: async (destination) => {
       calls.push(`navigate:${destination}`);
-      if (navigationFails && index === 0) throw new Error('navigation failed');
     },
   }));
   const self = {
@@ -19,9 +18,7 @@ async function checkWorker(navigationFails) {
     skipWaiting: async () => { calls.push('skipWaiting'); },
     clients: {
       claim: async () => { calls.push('claim'); },
-      matchAll: async (options) => {
-        assert.equal(options.type, 'window');
-        assert.equal(options.includeUncontrolled, true);
+      matchAll: async () => {
         calls.push('matchAll');
         return windows;
       },
@@ -45,12 +42,11 @@ async function checkWorker(navigationFails) {
 
   await dispatch('install');
   await dispatch('activate');
+  assert.equal(calls.some((call) => call.startsWith('navigate:')), false);
   assert.deepEqual(calls, [
-    'skipWaiting', 'keys', 'delete:old-app', 'delete:other-cache', 'claim', 'matchAll',
-    'navigate:https://example.com/', 'navigate:https://example.com/app', 'unregister',
+    'skipWaiting', 'keys', 'delete:old-app', 'delete:other-cache', 'claim', 'unregister',
   ]);
 }
 
-await checkWorker(false);
-await checkWorker(true);
-console.log('ok - service worker limpa caches e atualiza janelas, mesmo se uma navegacao falhar');
+await checkWorker();
+console.log('ok - service worker limpa caches sem recarregar janelas');
