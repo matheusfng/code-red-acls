@@ -13,7 +13,6 @@ interface ReportActionsProps {
   onShowReport: () => void;
   onCopy?: () => void;
   onDownload?: () => void;
-  onShareWhatsApp?: () => void;
   reportPreview?: string;
 }
 
@@ -26,7 +25,6 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
   onShowReport,
   onCopy,
   onDownload,
-  onShareWhatsApp,
   reportPreview,
 }) => {
   return (
@@ -113,7 +111,7 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
                 </Button>
               )}
               
-              {onShareWhatsApp && (
+              {hasGeneratedReport && (
                 <Button
                   onClick={() => shareReport(reportPreview)}
                   aria-label="Compartilhar relatório"

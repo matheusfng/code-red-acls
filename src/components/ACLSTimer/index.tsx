@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useACLSTimer } from '@/hooks/useACLSTimer';
 import type { PCROutcome } from '@/hooks/useACLSTimer';
 import { useMedications } from '@/hooks/useMedications';
@@ -27,7 +27,9 @@ import { Button } from '@/components/ui/button';
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
-  const medications = useMedications(timer.totalSeconds, timer.isRunning);
+  const sequence = useRef(0);
+  const nextSequence = useCallback(() => ++sequence.current, []);
+  const medications = useMedications(timer.totalSeconds, timer.isRunning, nextSequence);
   const { playAlert, playMetronome } = useAudio();
   useWakeLock(true);
   const aiReport = useAIReport();
@@ -38,7 +40,7 @@ export const ACLSTimer: React.FC = () => {
   const lastCheckAt = useRef(new Map<string, number>());
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
-  const timeline = useTimeline();
+  const timeline = useTimeline(nextSequence);
   const [compressionsHeld, setCompressionsHeld] = useState(false);
   const [teamLeader, setTeamLeader] = useState('');
   const [sessionVersion, setSessionVersion] = useState(0);
@@ -186,7 +188,6 @@ export const ACLSTimer: React.FC = () => {
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span></h1>
-            <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento · CRM-SP 195960</p>
           </div>
           <Button
             onClick={feedback.openDialog}
@@ -231,11 +232,9 @@ export const ACLSTimer: React.FC = () => {
                 currentCycle={timer.currentCycle}
                 completedCycles={timer.completedCycles}
                 remainingCycleTime={timer.getRemainingCycleTime()}
-                epinephrineCountdown={epinephrineCountdown}
                 formatTime={timer.formatTime}
                 isCycleEndingWarning={timer.isCycleEndingWarning}
                 isCycleEndingCritical={timer.isCycleEndingCritical}
-                isEpinephrineUrgent={isEpinephrineUrgent}
                 metronomeActive={metronomeActive}
                 heartBeat={heartBeat}
                 compressionGuide={timer.isRunning && !timer.showPulseCheck}
@@ -251,6 +250,7 @@ export const ACLSTimer: React.FC = () => {
                   showPulseCheck={timer.showPulseCheck}
                   metronomeActive={metronomeActive}
                   epinephrineCount={medications.getEpinephrineCount()}
+                  epinephrineCountdownText={timer.formatTime(epinephrineCountdown)}
                   defibrillationCount={defibrillations}
                   cardioversionCount={cardioversions}
                   isEpinephrineUrgent={isEpinephrineUrgent}
@@ -358,7 +358,6 @@ export const ACLSTimer: React.FC = () => {
                 onShowReport={() => aiReport.setShowReportPanel(true)}
                 onCopy={aiReport.copyToClipboard}
                 onDownload={aiReport.downloadReport}
-                onShareWhatsApp={aiReport.shareViaWhatsApp}
                 reportPreview={aiReport.report}
               />
             </div>
@@ -369,39 +368,6 @@ export const ACLSTimer: React.FC = () => {
 
       {/* Report Modal */}
       <ReportPanel
-        key={sessionVersion}
-        onExportPdf={async (patient, physician, crm) => {
-          const { buildSessionPdf } = await import('@/utils/pdfReport');
-          const doc = buildSessionPdf({
-            arrestType,
-            startTime: timer.startTime,
-            endTime: timer.endTime,
-            totalSeconds: timer.totalSeconds,
-            completedCycles: timer.completedCycles,
-            outcome: timer.outcome,
-            outcomeTime: timer.outcomeTime,
-            teamLeader,
-            medications: medications.medications,
-            shockLog: medications.shockLog,
-            timeline: [
-              ...medications.medications.map(m => ({ time: m.time, totalTime: m.totalTime, label: `Medicação: ${m.name}` })),
-              ...medications.shockLog.map(sh => ({ time: sh.time, totalTime: sh.totalTime, cycle: sh.cycle, label: sh.type })),
-              ...timeline.events.map(ev => ({ time: ev.time, totalTime: ev.totalTime, cycle: ev.cycle, label: ev.label, detail: ev.detail })),
-            ].sort((a, b) => a.time.getTime() - b.time.getTime()),
-            findings: reviewSession({
-              arrestType,
-              totalSeconds: timer.totalSeconds,
-              medications: medications.medications,
-              shockLog: medications.shockLog,
-              events: timeline.events,
-            }),
-            checkedItems,
-            patient,
-            physician,
-            crm,
-          });
-          doc.save(`Code_Red_PCR_${new Date().toISOString().slice(0, 10)}.pdf`);
-        }}
         isOpen={aiReport.showReportPanel}
         onClose={() => aiReport.setShowReportPanel(false)}
         report={aiReport.report}
@@ -409,7 +375,7 @@ export const ACLSTimer: React.FC = () => {
         isGenerating={aiReport.isGenerating}
         onDownload={aiReport.downloadReport}
         onCopy={aiReport.copyToClipboard}
-        onShareWhatsApp={aiReport.shareViaWhatsApp}
+        onCopyForWhatsApp={aiReport.copyForWhatsApp}
         onShareEmail={aiReport.shareViaEmail}
       />
       

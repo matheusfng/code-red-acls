@@ -4,7 +4,6 @@
   "description": "Code Red · timer de suporte a parada cardiorrespiratoria com ciclos de 2 minutos, medicacoes e relatorio.",
   "start_url": ".",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0a0a0f",
   "theme_color": "#0a0a0f",
   "icons": [

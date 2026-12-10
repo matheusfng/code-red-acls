@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useAudio } from './useAudio';
+import { advancePhase, beginPulseCheck } from './aclsTimerPhase';
 
 export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
 
@@ -59,7 +60,9 @@ export const useACLSTimer = () => {
     elapsedMs.current = elapsedNow();
     runningSince.current = running ? null : performance.now();
     const totalSeconds = Math.floor(elapsedMs.current / 1000);
-    setState(prev => ({ ...prev, isRunning: !running, totalSeconds }));
+    const elapsed = running ? Math.floor((elapsedMs.current - lastPhaseTick.current) / 1000) : 0;
+    lastPhaseTick.current += elapsed * 1000;
+    setState(prev => ({ ...(running ? advancePhase(prev, elapsed, totalSeconds) : prev), isRunning: !running, totalSeconds }));
     playAlert(running ? 'session-pause' : 'session-resume');
   }, [playAlert]);
 
@@ -70,8 +73,10 @@ export const useACLSTimer = () => {
     elapsedMs.current = elapsedNow();
     runningSince.current = null;
     const totalSeconds = Math.floor(elapsedMs.current / 1000);
+    const elapsed = Math.floor((elapsedMs.current - lastPhaseTick.current) / 1000);
+    lastPhaseTick.current += elapsed * 1000;
     setState(prev => ({
-      ...prev,
+      ...advancePhase(prev, elapsed, totalSeconds),
       totalSeconds,
       isRunning: false,
       endTime: new Date(),
@@ -105,12 +110,10 @@ export const useACLSTimer = () => {
   }, [cancelPendingBeeps]);
 
   const startPulseCheck = useCallback(() => {
-    lastPhaseTick.current = elapsedNow();
-    setState(prev => ({
-      ...prev,
-      showPulseCheck: true,
-      pulseCheckSeconds: 5,
-    }));
+    const now = elapsedNow();
+    const elapsed = Math.floor((now - lastPhaseTick.current) / 1000);
+    lastPhaseTick.current = now;
+    setState(prev => beginPulseCheck(prev, elapsed));
   }, []);
 
   useEffect(() => {
@@ -122,29 +125,7 @@ export const useACLSTimer = () => {
       const totalSeconds = Math.floor(now / 1000);
       setState(prev => {
         if (!prev.isRunning) return prev;
-        let cycleElapsed = elapsed;
-        if (prev.showPulseCheck) {
-          const remaining = prev.pulseCheckSeconds - elapsed;
-          if (remaining > 0) {
-            return { ...prev, totalSeconds, pulseCheckSeconds: remaining };
-          }
-          cycleElapsed = -remaining;
-        }
-
-        // Each full cycle includes 120 seconds followed by the 5-second check.
-        const position = prev.cycleSeconds + cycleElapsed;
-        const cyclesEnded = Math.floor((position + 5) / 125);
-        const phase = position % 125;
-        const showPulseCheck = phase >= 120;
-        return {
-          ...prev,
-          totalSeconds,
-          currentCycle: prev.currentCycle + cyclesEnded,
-          completedCycles: prev.completedCycles + cyclesEnded,
-          cycleSeconds: showPulseCheck ? 0 : phase,
-          showPulseCheck,
-          pulseCheckSeconds: showPulseCheck ? 125 - phase : 5,
-        };
+        return advancePhase(prev, elapsed, totalSeconds);
       });
     }, 1000);
     return () => clearInterval(interval);

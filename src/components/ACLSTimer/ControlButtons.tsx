@@ -10,6 +10,7 @@ interface ControlButtonsProps {
   showPulseCheck: boolean;
   metronomeActive: boolean;
   epinephrineCount: number;
+  epinephrineCountdownText: string;
   defibrillationCount: number;
   cardioversionCount: number;
   isEpinephrineUrgent: boolean;
@@ -27,7 +28,7 @@ interface ControlButtonsProps {
   onToggleCompressions?: () => void;
 }
 
-const actionStyle = 'shadow-none focus-visible:ring-[#2CCBFF] disabled:opacity-50';
+const actionStyle = 'code-red-press-shadow shadow-none focus-visible:ring-[#2CCBFF] disabled:opacity-50';
 const buttonLayout = 'inline-flex h-14 flex-row items-center justify-center gap-2 rounded-md px-2 !text-label-lg touch-manipulation';
 const buttonMotion = 'transition-[color,background-color,border-color,box-shadow,scale] duration-state-change ease-state-change motion-safe:enabled:active:[scale:0.97] motion-reduce:transition-none motion-reduce:transform-none';
 
@@ -49,6 +50,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   showPulseCheck,
   metronomeActive,
   epinephrineCount,
+  epinephrineCountdownText,
   defibrillationCount,
   cardioversionCount,
   isEpinephrineUrgent,
@@ -68,6 +70,14 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   const [showStopDialog, setShowStopDialog] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
   const startButtonRef = useRef<HTMLButtonElement>(null);
+  const lastCompressionsClick = useRef<number>();
+
+  const handleToggleCompressions = () => {
+    const now = performance.now();
+    if (lastCompressionsClick.current !== undefined && now - lastCompressionsClick.current < 800) return;
+    lastCompressionsClick.current = now;
+    onToggleCompressions?.();
+  };
 
   const handleStopClick = () => {
     setShowStopDialog(true);
@@ -113,25 +123,39 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           )}
         </Button>
         
-        {/* Adrenalina - Botão crítico sempre acessível */}
-        <Button
-          onClick={withHapticFeedback(onEpinephrine)}
-          variant="default"
-          size="lg"
-          disabled={!isRunning}
-          className={`${buttonLayout} ${buttonMotion} relative bg-emergency text-emergency-foreground hover:bg-emergency/90 shadow-sm hover:shadow-md`}
-        >
-          {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
-            <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 ${
-              isCycleEndingCritical ? 'shadow-[0_0_24px_rgba(239,68,68,0.8)] motion-safe:animate-alert-blink'
-                : 'shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency'
-            }`} />
-          )}
-          <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
-          <div className="leading-tight">
-            Adrenalina {epinephrineCount > 0 && `(${epinephrineCount})`}
+        <div className="flex min-w-0 flex-col gap-2">
+          <Button
+            onClick={withHapticFeedback(onEpinephrine)}
+            variant="default"
+            size="lg"
+            disabled={!isRunning}
+            className={`${buttonLayout} ${buttonMotion} relative w-full bg-emergency text-emergency-foreground hover:bg-emergency/90 shadow-sm hover:shadow-md`}
+          >
+            {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
+              <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 ${
+                isCycleEndingCritical ? 'shadow-[0_0_24px_rgba(239,68,68,0.8)] motion-safe:animate-alert-blink'
+                  : 'shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency'
+              }`} />
+            )}
+            <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
+            <div className="leading-tight">
+              Adrenalina {epinephrineCount > 0 && `(${epinephrineCount})`}
+            </div>
+          </Button>
+          <div className={`flex min-h-10 items-center justify-between gap-1 rounded-md border px-2 py-1 text-center motion-safe:transition-colors ${
+            isEpinephrineUrgent || isCycleEndingCritical ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
+          }`}>
+            <p className="text-xs font-semibold text-foreground">Lembrete</p>
+            <span role="timer" aria-label="Lembrete de adrenalina" aria-live="off" className={`relative shrink-0 rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
+              isEpinephrineUrgent || isCycleEndingCritical ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
+            }`}>
+              {epinephrineCountdownText}
+              {isCycleEndingCritical && (
+                <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-[inherit] ring-1 ring-emergency motion-safe:animate-alert-blink motion-reduce:opacity-60" />
+              )}
+            </span>
           </div>
-        </Button>
+        </div>
       </div>
 
       {/* Segunda linha - Controles secundários */}
@@ -182,7 +206,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
         </Button>
           {onToggleCompressions && (
             <Button
-              onClick={withHapticFeedback(onToggleCompressions)}
+              onClick={withHapticFeedback(handleToggleCompressions)}
               disabled={!isRunning}
               variant="outline"
               aria-pressed={!!compressionsHeld}

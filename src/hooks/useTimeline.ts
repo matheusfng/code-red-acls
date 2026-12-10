@@ -11,6 +11,7 @@ export type TimelineKind =
 
 export interface TimelineEvent {
   id: string;
+  sequence: number;
   kind: TimelineKind;
   label: string;
   detail?: string;
@@ -21,7 +22,7 @@ export interface TimelineEvent {
 
 // Linha do tempo do atendimento: eventos clinicos registrados no aparelho,
 // com carimbo de tempo relativo (desde o inicio) e numero do ciclo.
-export const useTimeline = () => {
+export const useTimeline = (nextSequence: () => number) => {
   const [events, setEvents] = useState<TimelineEvent[]>([]);
   const seq = useRef(0);
   const lastActionAt = useRef(new Map<string, number>());
@@ -38,6 +39,7 @@ export const useTimeline = () => {
       seq.current += 1;
       const event: TimelineEvent = {
         id: `tl-${Date.now()}-${seq.current}`,
+        sequence: nextSequence(),
         kind,
         label,
         detail,
@@ -48,7 +50,7 @@ export const useTimeline = () => {
       setEvents(prev => [...prev, event]);
       return event;
     },
-    []
+    [nextSequence]
   );
 
   const clearEvents = useCallback(() => {

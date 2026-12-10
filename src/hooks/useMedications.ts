@@ -1,8 +1,13 @@
 import { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import { useAudio } from './useAudio';
 
+// Temporizador de lembrete do app, separado da faixa clínica usada na revisão.
+const EPINEPHRINE_REMINDER_SECONDS = 4 * 60;
+const EPINEPHRINE_LATE_ALERT_LIMIT_SECONDS = 5 * 60;
+
 export interface Medication {
   id: string;
+  sequence: number;
   name: string;
   time: Date;
   totalTime: number;
@@ -10,18 +15,20 @@ export interface Medication {
 
 export interface Shock {
   id: string;
+  sequence: number;
   type: 'Desfibrilação' | 'Cardioversão';
   time: Date;
   totalTime: number;
   cycle: number;
 }
 
-export const useMedications = (currentTime: number, isRunning: boolean) => {
+export const useMedications = (currentTime: number, isRunning: boolean, nextSequence: () => number) => {
   const [medications, setMedications] = useState<Medication[]>([]);
   const [shockLog, setShockLog] = useState<Shock[]>([]);
   const [lastEpinephrine, setLastEpinephrine] = useState<number | null>(null);
   const lastOverdueAlert = useRef<number | null>(null);
   const lastMedicationAt = useRef(new Map<string, number>());
+  const lastShockAt = useRef(new Map<Shock['type'], number>());
   const { playAlert, cancelPendingBeeps } = useAudio();
 
   const addMedication = useCallback((name: string, totalTime: number) => {
@@ -32,6 +39,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
 
     const medication: Medication = {
       id: Math.random().toString(36).substr(2, 9),
+      sequence: nextSequence(),
       name,
       time: new Date(),
       totalTime,
@@ -44,11 +52,17 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
       lastOverdueAlert.current = null;
       playAlert('epi-exact');
     }
-  }, [playAlert]);
+  }, [playAlert, nextSequence]);
 
   const addShock = useCallback((type: 'Desfibrilação' | 'Cardioversão', totalTime: number, cycle: number) => {
+    const now = performance.now();
+    const lastRecorded = lastShockAt.current.get(type);
+    if (lastRecorded !== undefined && now - lastRecorded < 800) return;
+    lastShockAt.current.set(type, now);
+
     const shock: Shock = {
       id: Math.random().toString(36).substr(2, 9),
+      sequence: nextSequence(),
       type,
       time: new Date(),
       totalTime,
@@ -56,11 +70,11 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
     };
 
     setShockLog(prev => [...prev, shock]);
-  }, []);
+  }, [nextSequence]);
 
   const getEpinephrineCountdown = useCallback((currentTime: number) => {
     const timeSinceLastEpi = currentTime - (lastEpinephrine ?? 0);
-    const remaining = 180 - timeSinceLastEpi;
+    const remaining = EPINEPHRINE_REMINDER_SECONDS - timeSinceLastEpi;
     return remaining > 0 ? remaining : 0;
   }, [lastEpinephrine]);
 
@@ -88,6 +102,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
     setLastEpinephrine(null);
     lastOverdueAlert.current = null;
     lastMedicationAt.current.clear();
+    lastShockAt.current.clear();
   }, [cancelPendingBeeps]);
 
   const isEpinephrineUrgent = useCallback((currentTime: number) => {
@@ -99,7 +114,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
   useLayoutEffect(() => {
     if (!isRunning || lastEpinephrine === null) return;
     const elapsed = currentTime - lastEpinephrine;
-    if (elapsed > 180 && elapsed < 300 &&
+    if (elapsed > EPINEPHRINE_REMINDER_SECONDS && elapsed < EPINEPHRINE_LATE_ALERT_LIMIT_SECONDS &&
         (lastOverdueAlert.current === null || currentTime - lastOverdueAlert.current >= 30)) {
       lastOverdueAlert.current = currentTime;
       playAlert('epi-overdue');

@@ -24,7 +24,8 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
   onSetTeamLeader,
 }) => {
   const [leader, setLeader] = useState(teamLeader);
-  const [registered, setRegistered] = useState<Record<string, boolean>>({});
+  const [registered, setRegistered] = useState<Record<string, number>>({});
+  const [leaderConfirmation, setLeaderConfirmation] = useState(0);
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const lastActionAt = useRef(new Map<string, number>());
   const lastLeaderAt = useRef<number>();
@@ -40,10 +41,10 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
     if (last !== undefined && now - last < 800) return;
     lastActionAt.current.set(label, now);
     onLog(label);
-    setRegistered(prev => ({ ...prev, [label]: true }));
+    setRegistered(prev => ({ ...prev, [label]: (prev[label] || 0) + 1 }));
     clearTimeout(timers.current.get(label));
     timers.current.set(label, setTimeout(() => {
-      setRegistered(prev => ({ ...prev, [label]: false }));
+      setRegistered(prev => ({ ...prev, [label]: 0 }));
       timers.current.delete(label);
     }, 1500));
   };
@@ -55,6 +56,12 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
     if (lastLeaderAt.current !== undefined && now - lastLeaderAt.current < 800) return;
     lastLeaderAt.current = now;
     onSetTeamLeader(name);
+    setLeaderConfirmation(prev => prev + 1);
+    clearTimeout(timers.current.get('leader'));
+    timers.current.set('leader', setTimeout(() => {
+      setLeaderConfirmation(0);
+      timers.current.delete('leader');
+    }, 1500));
   };
 
   return (
@@ -76,10 +83,10 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
                   onClick={() => logAction(label, group.onLog)}
                   variant="outline"
                   disabled={!isRunning}
-                  className="h-10 rounded-md border-slate-700 bg-[#181d24] px-3 text-sm font-medium text-slate-100 hover:bg-slate-800 hover:text-white motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
+                  className="relative h-10 rounded-md border-slate-700 bg-[#181d24] px-3 text-sm font-medium text-slate-100 hover:bg-slate-800 hover:text-white motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
                 >
                   {label}
-                  {registered[label] && <span className="ml-2 inline-flex items-center gap-1 text-[#7fd08a]" role="status"><Check aria-hidden="true" className="h-4 w-4" /> Registrado</span>}
+                  {registered[label] > 0 && <span className="absolute inset-0 inline-flex items-center justify-center gap-1 rounded-md bg-[#181d24] text-[#7fd08a]" role="status"><Check aria-hidden="true" className="h-4 w-4" /> Registrado{registered[label] > 1 ? ` (${registered[label]})` : ''}</span>}
                 </Button>
               ))}
             </div>
@@ -90,6 +97,7 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
           <div className="flex gap-2">
             <input
               type="text"
+              maxLength={100}
               value={leader}
               onChange={e => setLeader(e.target.value)}
               placeholder="Líder da equipe"
@@ -105,7 +113,8 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
               Registrar
             </Button>
           </div>
-          {teamLeader && <p className="mt-1 text-xs text-slate-400">Líder registrado: {teamLeader}</p>}
+          {teamLeader && <p className="mt-1 break-all text-xs text-slate-400">Líder registrado: {teamLeader}</p>}
+          {leaderConfirmation > 0 && <p key={leaderConfirmation} role="status" className="mt-1 text-xs text-[#7fd08a] motion-safe:animate-fade-in">Registrado{leaderConfirmation > 1 ? ` (${leaderConfirmation})` : ''}</p>}
         </div>
       </CardContent>
     </Card>

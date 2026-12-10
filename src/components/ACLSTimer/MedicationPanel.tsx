@@ -69,7 +69,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                       const interval = MEDICATIONS[key].interval;
                       const wait = interval !== null && interval !== undefined ? interval - since : 0;
                       return (
-                        <div className="mt-1 text-[11px] leading-snug text-slate-400">
+                        <div className="mt-1 text-[11px] leading-snug text-slate-400 whitespace-normal">
                           Última há {formatTime(since)}
                           {wait > 0 && <span className="text-[#f2b23e]"> · aguarde {formatTime(wait)}</span>}
                         </div>
@@ -87,9 +87,24 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
             </div>
           </div>
         ))}
-        <p className="text-xs leading-relaxed text-slate-400 mt-3">
-          Code Red é uma ferramenta educativa de apoio. Referência: AHA 2025 (Parte 9, ALS adulto); cálcio e bicarbonato: RCUK 2025 (circunstâncias especiais). Não substitui o julgamento clínico nem o protocolo da sua instituição; confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico. Autor: Dr. Matheus Fachini Nascimento · CRM-SP 195960.
-        </p>
+        <footer aria-label="Sobre o Code Red" className="mt-2 border-t border-slate-700 text-xs leading-snug text-slate-400">
+          <details className="group">
+            <summary className="grid min-h-11 cursor-pointer list-none grid-cols-[1fr_auto] content-center items-center gap-x-2 gap-y-0.5 rounded-sm py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 text-slate-200">Apoio educativo. Não é dispositivo médico.</span>
+              <span className="inline-flex shrink-0 items-center gap-1 font-medium text-primary">
+                Detalhes
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-3 w-3 group-open:rotate-180">
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
+              </span>
+              <span className="col-span-2">Dr. Matheus Fachini Nascimento · CRM-SP 195960</span>
+            </summary>
+            <div className="space-y-1 pb-1 pt-1">
+              <p>Não substitui julgamento clínico nem protocolo local. Antes de usar, confira doses e energia do desfibrilador.</p>
+              <p>AHA 2025, Parte 9 (ALS adulto). RCUK 2025, circunstâncias especiais (cálcio e bicarbonato).</p>
+            </div>
+          </details>
+        </footer>
       </CardContent>
     </Card>
   );

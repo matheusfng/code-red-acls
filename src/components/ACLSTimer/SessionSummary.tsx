@@ -43,14 +43,14 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         {startTime && (
           <div className="text-sm">
             <span className="text-muted-foreground"><Clock aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Início:</span>{' '}
-            <span className="text-foreground">{startTime.toLocaleString()}</span>
+            <span className="text-foreground">{startTime.toLocaleString('pt-BR')}</span>
           </div>
         )}
         
         {endTime && (
           <div className="text-sm">
             <span className="text-muted-foreground"><Clock aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Término:</span>{' '}
-            <span className="text-foreground">{endTime.toLocaleString()}</span>
+            <span className="text-foreground">{endTime.toLocaleString('pt-BR')}</span>
           </div>
         )}
         

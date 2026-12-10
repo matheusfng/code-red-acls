@@ -9,7 +9,7 @@
 
 - Não há dados de pacientes nem dados pessoais de usuários armazenados pelo app na Vercel. O conteúdo estático inclui dados públicos de autoria e contato. Por padrão, os registros do atendimento ficam na memória da página, sem identificadores de paciente. Horários e eventos clínicos podem ser sensíveis se associados a uma pessoa.
 - O fluxo web atual não usa armazenamento persistente para esses registros. `src/services/storage.ts` e `src/store/useAppStore.ts` implementam preferências, atendimento atual e histórico via Capacitor Preferences ou `localStorage` (`acls_settings`, `acls_current_session`, `acls_sessions`), mas a interface web atual não os aciona. Se houver um service worker ativo, o Cache Storage pode guardar respostas HTTP no cache `acls-timer-v1`.
-- Identificação do paciente, nome do médico, CRM e nome do líder da equipe podem ser digitados e ficam em memória. A exportação pode incluí-los no PDF gerado no dispositivo. O feedback aceita nome, e-mail e texto livre, encaminhados ao GitHub ou ao cliente de e-mail por ação do usuário. O relatório em texto também pode ser baixado, copiado ou compartilhado por WhatsApp ou e-mail.
+- O nome do líder da equipe pode ser digitado e fica em memória. O feedback aceita nome, e-mail e texto livre, encaminhados ao GitHub ou ao cliente de e-mail por ação do usuário. O relatório em texto não inclui nome de paciente e pode ser baixado, copiado ou compartilhado por ação do usuário.
 
 ## Verificações obrigatórias para os críticos
 

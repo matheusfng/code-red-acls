@@ -231,3 +231,14 @@
      E informacao funcional (ritmo), por isso excecao a regra global; 1,8 Hz, abaixo do limite de 3 flashes/s. */
   .cpr-heart.cpr-heart { animation: cprBeatSoft 545.4545ms ease-out infinite !important; will-change: opacity; }
 }
+
+/* Feedback de pressão nos controles comuns: não muda foco, posição nem área do botão. */
+.code-red-press-shadow:enabled:active {
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), inset 0 2px 4px rgb(0 0 0 / 28%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-red-press-shadow:enabled:hover:not(:active):not(:focus-visible) {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 13%);
+  }
+}

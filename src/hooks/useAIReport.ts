@@ -1,30 +1,32 @@
 import { useState, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
 
-import { buildPCRReport, ReportData } from '@/utils/pcrReport';
+import { buildPCRReport } from '@/utils/pcrReport';
+import type { ReportData } from '@/utils/pcrReport';
 
 export type { PCROutcome, ReportData } from '@/utils/pcrReport';
 
 export const useAIReport = () => {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [report, setReport] = useState('');
-  const [generatedAt, setGeneratedAt] = useState<Date | null>(null);
+  const [generated, setGenerated] = useState<{ report: string; generatedAt: Date } | null>(null);
+  const [generationError, setGenerationError] = useState('');
+  const report = generated?.report ?? generationError;
+  const generatedAt = generated?.generatedAt ?? null;
   const [showReportPanel, setShowReportPanel] = useState(false);
 
-  const generateReport = useCallback(async (data: ReportData, formatTime: (seconds: number) => string) => {
+  const generateReport = useCallback((data: ReportData, formatTime: (seconds: number) => string) => {
     setIsGenerating(true);
+    setGenerationError('');
     
     try {
       const now = new Date();
-      const aiReport = buildPCRReport(data, formatTime, now);
-      setGeneratedAt(now);
-
-      setReport(aiReport);
+      const report = buildPCRReport(data, formatTime, now);
+      setGenerated({ report, generatedAt: now });
       
     } catch (error) {
       console.error('Erro ao gerar relatório:', error);
-      setGeneratedAt(null);
-      setReport('Erro ao gerar evolução médica. Tente novamente.');
+      setGenerated(null);
+      setGenerationError('Erro ao gerar evolução médica. Tente novamente.');
       toast({
         title: "Erro",
         description: "Falha ao gerar relatório médico",
@@ -63,64 +65,52 @@ export const useAIReport = () => {
     }
   }, [report]);
 
-  const copyToClipboard = useCallback(async () => {
-    if (!report) return;
+  const copyReport = useCallback(async (notify: boolean) => {
+    if (!report) return false;
     
     try {
       await navigator.clipboard.writeText(report);
-      toast({
+      if (notify) toast({
         title: "Copiado!",
         description: "Evolução médica copiada para área de transferência",
       });
+      return true;
     } catch (error) {
       // Fallback para navegadores mais antigos
       const textArea = document.createElement('textarea');
-      textArea.value = report;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      
-      toast({
-        title: "Copiado!",
-        description: "Evolução médica copiada para área de transferência",
-      });
-    }
-  }, [report]);
-
-  const shareViaWhatsApp = useCallback(async () => {
-    if (!report) return;
-
-    const text = `${report}\n\n_Gerado pelo Code Red_`;
-    if (navigator.share) {
       try {
-        await navigator.share({ text });
-        return;
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return;
+        textArea.value = report;
+        document.body.appendChild(textArea);
+        textArea.select();
+        if (!document.execCommand('copy')) throw new Error('Cópia não confirmada');
+        if (notify) toast({
+          title: "Copiado!",
+          description: "Evolução médica copiada para área de transferência",
+        });
+        return true;
+      } catch {
+        if (notify) toast({ title: 'Erro ao copiar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+        return false;
+      } finally {
+        textArea.remove();
       }
     }
-
-    try {
-      await navigator.clipboard.writeText(text);
-      toast({ title: 'Copiado!', description: 'Relatório copiado para a área de transferência.' });
-    } catch {
-      toast({ title: 'Erro ao compartilhar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
-    }
   }, [report]);
 
-  const shareViaEmail = useCallback(() => {
+  const shareViaEmail = useCallback(async () => {
     if (!report) return;
-    
-    const subject = encodeURIComponent(`Evolução Médica PCR - ${new Date().toLocaleDateString('pt-BR')}`);
-    const body = encodeURIComponent(report);
-    const emailUrl = `mailto:?subject=${subject}&body=${body}`;
-    window.location.href = emailUrl;
+
+    try {
+      await navigator.clipboard.writeText(report);
+      toast({ title: 'Relatório copiado', description: 'Cole o relatório no seu e-mail.' });
+    } catch {
+      toast({ title: 'Erro ao copiar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+    }
   }, [report]);
 
   const clearReport = useCallback(() => {
-    setGeneratedAt(null);
-    setReport('');
+    setGenerated(null);
+    setGenerationError('');
     setShowReportPanel(false);
   }, []);
 
@@ -131,8 +121,8 @@ export const useAIReport = () => {
     showReportPanel,
     generateReport,
     downloadReport,
-    copyToClipboard,
-    shareViaWhatsApp,
+    copyToClipboard: () => copyReport(true),
+    copyForWhatsApp: () => copyReport(false),
     shareViaEmail,
     clearReport,
     setShowReportPanel,
