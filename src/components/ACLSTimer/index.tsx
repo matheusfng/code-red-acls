@@ -233,11 +233,9 @@ export const ACLSTimer: React.FC = () => {
                 currentCycle={timer.currentCycle}
                 completedCycles={timer.completedCycles}
                 remainingCycleTime={timer.getRemainingCycleTime()}
-                epinephrineCountdown={epinephrineCountdown}
                 formatTime={timer.formatTime}
                 isCycleEndingWarning={timer.isCycleEndingWarning}
                 isCycleEndingCritical={timer.isCycleEndingCritical}
-                isEpinephrineUrgent={isEpinephrineUrgent}
                 metronomeActive={metronomeActive}
                 heartBeat={heartBeat}
                 compressionGuide={timer.isRunning && !timer.showPulseCheck}
@@ -253,6 +251,7 @@ export const ACLSTimer: React.FC = () => {
                   showPulseCheck={timer.showPulseCheck}
                   metronomeActive={metronomeActive}
                   epinephrineCount={medications.getEpinephrineCount()}
+                  epinephrineCountdownText={timer.formatTime(epinephrineCountdown)}
                   defibrillationCount={defibrillations}
                   cardioversionCount={cardioversions}
                   isEpinephrineUrgent={isEpinephrineUrgent}

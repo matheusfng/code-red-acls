@@ -10,6 +10,7 @@ interface ControlButtonsProps {
   showPulseCheck: boolean;
   metronomeActive: boolean;
   epinephrineCount: number;
+  epinephrineCountdownText: string;
   defibrillationCount: number;
   cardioversionCount: number;
   isEpinephrineUrgent: boolean;
@@ -49,6 +50,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   showPulseCheck,
   metronomeActive,
   epinephrineCount,
+  epinephrineCountdownText,
   defibrillationCount,
   cardioversionCount,
   isEpinephrineUrgent,
@@ -121,25 +123,44 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           )}
         </Button>
         
-        {/* Adrenalina - Botão crítico sempre acessível */}
-        <Button
-          onClick={withHapticFeedback(onEpinephrine)}
-          variant="default"
-          size="lg"
-          disabled={!isRunning}
-          className={`${buttonLayout} ${buttonMotion} relative bg-emergency text-emergency-foreground hover:bg-emergency/90 shadow-sm hover:shadow-md`}
-        >
-          {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
-            <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 ${
-              isCycleEndingCritical ? 'shadow-[0_0_24px_rgba(239,68,68,0.8)] motion-safe:animate-alert-blink'
-                : 'shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency'
-            }`} />
-          )}
-          <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
-          <div className="leading-tight">
-            Adrenalina {epinephrineCount > 0 && `(${epinephrineCount})`}
+        <div className="flex min-w-0 flex-col gap-2">
+          <Button
+            onClick={withHapticFeedback(onEpinephrine)}
+            variant="default"
+            size="lg"
+            aria-describedby="epinephrine-reminder-description"
+            disabled={!isRunning}
+            className={`${buttonLayout} ${buttonMotion} relative w-full bg-emergency text-emergency-foreground hover:bg-emergency/90 shadow-sm hover:shadow-md`}
+          >
+            {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
+              <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 ${
+                isCycleEndingCritical ? 'shadow-[0_0_24px_rgba(239,68,68,0.8)] motion-safe:animate-alert-blink'
+                  : 'shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency'
+              }`} />
+            )}
+            <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
+            <div className="leading-tight">
+              Adrenalina {epinephrineCount > 0 && `(${epinephrineCount})`}
+            </div>
+          </Button>
+          <div className={`rounded-md border p-2 text-center motion-safe:transition-colors ${
+            isEpinephrineUrgent || isCycleEndingCritical ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
+          }`}>
+            <p className="text-xs font-semibold text-foreground">Próxima Adrenalina</p>
+            <span role="timer" aria-label="Próxima Adrenalina" aria-live="off" className={`relative my-1 inline-block rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
+              isEpinephrineUrgent || isCycleEndingCritical ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
+            }`}>
+              {epinephrineCountdownText}
+              {isCycleEndingCritical && (
+                <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-[inherit] ring-1 ring-emergency motion-safe:animate-alert-blink motion-reduce:opacity-60" />
+              )}
+            </span>
+            <div id="epinephrine-reminder-description" className="text-xs leading-snug text-[#b9c2cf]">
+              <p>repetir a cada 3 a 5 min</p>
+              <p>Lembrete de apoio, não prescrição.</p>
+            </div>
           </div>
-        </Button>
+        </div>
       </div>
 
       {/* Segunda linha - Controles secundários */}
