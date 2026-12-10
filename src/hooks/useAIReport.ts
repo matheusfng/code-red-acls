@@ -75,16 +75,20 @@ export const useAIReport = () => {
     } catch (error) {
       // Fallback para navegadores mais antigos
       const textArea = document.createElement('textarea');
-      textArea.value = report;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      
-      toast({
-        title: "Copiado!",
-        description: "Evolução médica copiada para área de transferência",
-      });
+      try {
+        textArea.value = report;
+        document.body.appendChild(textArea);
+        textArea.select();
+        if (!document.execCommand('copy')) throw new Error('Cópia não confirmada');
+        toast({
+          title: "Copiado!",
+          description: "Evolução médica copiada para área de transferência",
+        });
+      } catch {
+        toast({ title: 'Erro ao copiar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
+      } finally {
+        textArea.remove();
+      }
     }
   }, [report]);
 

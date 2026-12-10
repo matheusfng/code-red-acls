@@ -4,6 +4,7 @@ import notoSansBold from '../assets/fonts/NotoSans-Bold.ttf.base64?raw';
 import type { DebriefFinding } from './debrief';
 
 export interface PdfEvent {
+  sequence: number;
   time: Date;
   totalTime: number;
   cycle?: number;

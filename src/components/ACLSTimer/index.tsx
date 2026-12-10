@@ -374,6 +374,7 @@ export const ACLSTimer: React.FC = () => {
         key={sessionVersion}
         onExportPdf={async (patient, physician, crm) => {
           const { buildSessionPdf } = await import('@/utils/pdfReport');
+          const { buildPdfTimeline } = await import('@/utils/pdfTimeline');
           const doc = buildSessionPdf({
             arrestType,
             startTime: timer.startTime,
@@ -385,11 +386,7 @@ export const ACLSTimer: React.FC = () => {
             teamLeader,
             medications: medications.medications,
             shockLog: medications.shockLog,
-            timeline: [
-              ...medications.medications.map(m => ({ time: m.time, totalTime: m.totalTime, label: `Medicação: ${m.name}` })),
-              ...medications.shockLog.map(sh => ({ time: sh.time, totalTime: sh.totalTime, cycle: sh.cycle, label: sh.type })),
-              ...timeline.events.map(ev => ({ time: ev.time, totalTime: ev.totalTime, cycle: ev.cycle, label: ev.label, detail: ev.detail })),
-            ].sort((a, b) => a.time.getTime() - b.time.getTime()),
+            timeline: buildPdfTimeline(medications.medications, medications.shockLog, timeline.events),
             findings: reviewSession({
               arrestType,
               totalSeconds: timer.totalSeconds,
