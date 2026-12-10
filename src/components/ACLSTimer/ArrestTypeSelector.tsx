@@ -14,7 +14,7 @@ export const ArrestTypeSelector: React.FC<ArrestTypeSelectorProps> = ({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-2 md:gap-3">
-          {ARREST_TYPES.map(type => <Button key={type} onClick={() => onSelectArrestType(type)} variant="outline" size="lg" className="p-3 md:p-4 h-auto text-sm md:text-base whitespace-normal bg-info/20 border-info/30 text-info hover:bg-info/30 font-bold text-center">
+          {ARREST_TYPES.map(type => <Button key={type} onClick={() => onSelectArrestType(type)} variant="outline" size="lg" className="p-3 md:p-4 h-auto text-sm md:text-base whitespace-normal bg-info/20 border-info/30 text-info hover:bg-info/30 hover:text-info font-bold text-center">
               {type}
             </Button>)}
         </div>

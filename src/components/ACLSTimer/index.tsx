@@ -41,6 +41,7 @@ export const ACLSTimer: React.FC = () => {
   const timeline = useTimeline();
   const [compressionsHeld, setCompressionsHeld] = useState(false);
   const [teamLeader, setTeamLeader] = useState('');
+  const [sessionVersion, setSessionVersion] = useState(0);
 
   // Metronome effect
   useEffect(() => {
@@ -97,6 +98,7 @@ export const ACLSTimer: React.FC = () => {
     setMetronomeActive(false);
     setCompressionsHeld(false);
     setTeamLeader('');
+    setSessionVersion(version => version + 1);
     timeline.clearEvents();
   };
 
@@ -122,6 +124,7 @@ export const ACLSTimer: React.FC = () => {
   };
 
   const handleStop = (outcome?: PCROutcome) => {
+    medications.cancelPendingDoseBeeps();
     if (outcome === 'RCE') timeline.addEvent('outcome', 'Desfecho: retorno da circulação espontânea (RCE)', timer.totalSeconds, timer.currentCycle);
     if (outcome === 'OBITO') timeline.addEvent('outcome', 'Desfecho: óbito', timer.totalSeconds, timer.currentCycle);
     timeline.addEvent('outcome', 'Atendimento encerrado', timer.totalSeconds, timer.currentCycle);
@@ -261,6 +264,7 @@ export const ACLSTimer: React.FC = () => {
             {/* Via aerea e procedimentos */}
             <div className="px-4 mb-4 md:col-span-full md:m-0 md:p-0">
               <AirwayProceduresPanel
+                key={sessionVersion}
                 isRunning={timer.isRunning}
                 teamLeader={teamLeader}
                 onLogAirway={(label) => timeline.addEvent('airway', `Via aérea: ${label}`, timer.totalSeconds, timer.currentCycle)}
@@ -355,6 +359,7 @@ export const ACLSTimer: React.FC = () => {
 
       {/* Report Modal */}
       <ReportPanel
+        key={sessionVersion}
         onExportPdf={(patient, physician, crm) => {
           const doc = buildSessionPdf({
             arrestType,

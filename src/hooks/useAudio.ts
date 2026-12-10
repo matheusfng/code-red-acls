@@ -3,10 +3,19 @@ import { useCallback, useRef, useEffect } from 'react';
 interface AudioHookReturn {
   playAlert: (type: 'cycle' | 'epinephrine' | 'pulse-check' | 'metronome' | 'cycle-warning' | 'cycle-end' | 'pulse-start' | 'pulse-countdown' | 'pulse-end' | 'epi-exact' | 'epi-overdue' | 'session-start' | 'session-pause' | 'session-resume' | 'session-end') => void;
   playMetronome: () => void;
+  cancelPendingDoseBeeps: () => void;
 }
 
 export const useAudio = (): AudioHookReturn => {
   const audioContextRef = useRef<AudioContext | null>(null);
+  const pendingDoseBeeps = useRef(new Set<number>());
+
+  const cancelPendingDoseBeeps = useCallback(() => {
+    for (const timeout of pendingDoseBeeps.current) {
+      window.clearTimeout(timeout);
+    }
+    pendingDoseBeeps.current.clear();
+  }, []);
 
   useEffect(() => {
     // Initialize audio context on first user interaction
@@ -21,13 +30,14 @@ export const useAudio = (): AudioHookReturn => {
     document.addEventListener('touchstart', initAudioContext, { once: true });
 
     return () => {
+      cancelPendingDoseBeeps();
       document.removeEventListener('click', initAudioContext);
       document.removeEventListener('touchstart', initAudioContext);
       if (audioContextRef.current) {
         audioContextRef.current.close();
       }
     };
-  }, []);
+  }, [cancelPendingDoseBeeps]);
 
   const createBeep = useCallback((frequency: number, duration: number, volume: number = 0.3) => {
     try {
@@ -121,8 +131,13 @@ export const useAudio = (): AudioHookReturn => {
       setTimeout(() => createBeep(frequencies[type], 0.3, volumes[type]), 400);
     } else if (type === 'epi-exact') {
       createBeep(frequencies[type], 0.2, volumes[type]);
-      setTimeout(() => createBeep(frequencies[type], 0.2, volumes[type]), 250);
-      setTimeout(() => createBeep(frequencies[type], 0.3, volumes[type]), 500);
+      for (const [delay, duration] of [[250, 0.2], [500, 0.3]]) {
+        const timeout = window.setTimeout(() => {
+          pendingDoseBeeps.current.delete(timeout);
+          createBeep(frequencies[type], duration, volumes[type]);
+        }, delay);
+        pendingDoseBeeps.current.add(timeout);
+      }
     } else {
       createBeep(frequencies[type], durations[type], volumes[type]);
     }
@@ -135,5 +150,6 @@ export const useAudio = (): AudioHookReturn => {
   return {
     playAlert,
     playMetronome,
+    cancelPendingDoseBeeps,
   };
 };

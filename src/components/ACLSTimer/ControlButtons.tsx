@@ -28,7 +28,6 @@ interface ControlButtonsProps {
 
 const actionStyle = 'shadow-none focus-visible:ring-[#2CCBFF] disabled:opacity-50';
 const buttonLayout = 'inline-flex h-14 flex-row items-center justify-center gap-2 rounded-md px-2 !text-label-lg touch-manipulation';
-// A propriedade scale permite que a pressão funcione junto com o pulso de urgência.
 const buttonMotion = 'transition-[color,background-color,border-color,box-shadow,scale] duration-state-change ease-state-change motion-safe:enabled:active:[scale:0.97] motion-reduce:transition-none motion-reduce:transform-none';
 
 const withHapticFeedback = (onClick: () => void): React.MouseEventHandler<HTMLButtonElement> => (event) => {
@@ -115,11 +114,14 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="default"
           size="lg"
           disabled={!isRunning}
-          className={`${buttonLayout} ${buttonMotion} bg-emergency hover:bg-emergency/90 shadow-sm hover:shadow-md ${
-            isCycleEndingCritical ? 'motion-safe:animate-alert-blink shadow-[0_0_24px_rgba(239,68,68,0.8)]'
-              : isEpinephrineUrgent ? 'motion-safe:animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
-          }`}
+          className={`${buttonLayout} ${buttonMotion} relative bg-emergency text-emergency-foreground hover:bg-emergency/90 shadow-sm hover:shadow-md`}
         >
+          {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
+            <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 motion-reduce:[&&]:!animate-pulse ${
+              isCycleEndingCritical ? 'shadow-[0_0_24px_rgba(239,68,68,0.8)] motion-safe:animate-alert-blink'
+                : 'shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency'
+            }`} />
+          )}
           <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
           <div className="leading-tight">
             Adrenalina {epinephrineCount > 0 && `(${epinephrineCount})`}

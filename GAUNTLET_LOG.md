@@ -5,3 +5,4 @@ Ciclo de auditoria Gauntlet Loop do Code Red · ACLS. Vereditos binários por cr
 | Módulo | Ciclo | Veredito Design | Veredito Segurança | Veredito Engenharia | Defeitos Encontrados / Ações Tomadas |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | Fase 0 (fundação) | - | - | - | - | SPEC_ARCHITECTURE.md, DESIGN_TOKENS.md e THREAT_MODEL.md criados pelo Codex a partir do código atual. |
+| M1 Comando Ativo | 1 | REPROVADO | REPROVADO | REPROVADO | Design: 6 defeitos (contraste hover seletor 1,76:1; icones desalinhados no dialogo Parar; contraste texto auxiliar 3,75/3,23/4,01:1; piscar reduz contraste a ~2:1 e hover 4,18:1; Esc nao fecha dialogos Parar/Reset; evidencia incompleta). Seguranca: campos de identificacao nao limpos no reset; bipes pendentes apos Parar/Reset; wakeLock pode ficar presa. Engenharia: duplo clique grava desfechos contraditorios; reset confirmavel apos cancelar. Lista completa em .gauntlet/m1/ciclo1-defeitos.md. |

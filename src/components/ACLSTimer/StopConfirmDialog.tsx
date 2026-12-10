@@ -1,15 +1,13 @@
 import React from 'react';
-import { Heart, X, CheckCircle2 } from 'lucide-react';
+import { X, CheckCircle2 } from 'lucide-react';
 import {
-  AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
-  AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { TimerConfirmDialog } from './ResetConfirmDialog';
 
 export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
 
@@ -19,69 +17,74 @@ interface StopConfirmDialogProps {
   onCancel: () => void;
 }
 
+const outcomeButtonClass = 'group flex w-full items-center gap-3 rounded-lg border p-4 text-left transition-all duration-200 hover:scale-[1.02] disabled:pointer-events-none disabled:opacity-50';
+const outcomeIconClass = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-110';
+
 export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
   open,
   onOutcome,
   onCancel,
 }) => {
   return (
-    <AlertDialog open={open}>
-      <AlertDialogContent className="max-w-md">
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-center text-emergency">
-            Finalizar Parada Cardiorrespiratória
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-center">
-            Selecione o desfecho da PCR para finalizar o atendimento:
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        
-        <div className="space-y-3">
-          <button
-            onClick={() => onOutcome('RCE')}
-            className="w-full p-4 bg-success/20 border border-success rounded-lg hover:bg-success/30 transition-all duration-200 hover:scale-[1.02] group"
-          >
-            <div className="flex items-center justify-center gap-3">
-              <div className="w-10 h-10 bg-success rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+    <TimerConfirmDialog open={open} onCancel={onCancel} className="max-w-md">
+      {({ disabled, finish }) => (
+        <>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-center text-emergency">
+              Finalizar Parada Cardiorrespiratória
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-center">
+              Selecione o desfecho da PCR para finalizar o atendimento:
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <div className="space-y-3">
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => finish(() => onOutcome('RCE'))}
+              className={`${outcomeButtonClass} border-success bg-success/20 hover:bg-success/30`}
+            >
+              <span className={`${outcomeIconClass} bg-success`}>
                 <CheckCircle2 className="w-6 h-6 text-success-foreground" />
-              </div>
-              <div className="text-left">
-                <div className="font-bold text-success text-lg">
+              </span>
+              <span className="min-w-0">
+                <span className="block font-bold text-success text-lg">
                   Retorno da Circulação Espontânea
-                </div>
-                <div className="text-sm text-success/80">
+                </span>
+                <span className="block text-sm text-dark-on-tertiary-container">
                   (RCE) - Paciente recuperou pulso
-                </div>
-              </div>
-            </div>
-          </button>
-          
-          <button
-            onClick={() => onOutcome('OBITO')}
-            className="w-full p-4 bg-destructive/20 border border-destructive rounded-lg hover:bg-destructive/30 transition-all duration-200 hover:scale-[1.02] group"
-          >
-            <div className="flex items-center justify-center gap-3">
-              <div className="w-10 h-10 bg-destructive rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => finish(() => onOutcome('OBITO'))}
+              className={`${outcomeButtonClass} border-destructive bg-destructive/20 hover:bg-destructive/30`}
+            >
+              <span className={`${outcomeIconClass} bg-destructive`}>
                 <X className="w-6 h-6 text-destructive-foreground" />
-              </div>
-              <div className="text-left">
-                <div className="font-bold text-destructive text-lg">
+              </span>
+              <span className="min-w-0">
+                <span className="block font-bold text-destructive text-lg">
                   Óbito
-                </div>
-                <div className="text-sm text-destructive/80">
+                </span>
+                <span className="block text-sm text-dark-on-error-container">
                   Parada sem resposta às manobras
-                </div>
-              </div>
-            </div>
-          </button>
-        </div>
-        
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={onCancel}>
-            Cancelar
-          </AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={disabled}>
+              Cancelar
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </>
+      )}
+    </TimerConfirmDialog>
   );
 };
