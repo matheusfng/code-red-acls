@@ -33,7 +33,7 @@ Feito por quem vive plantão, para quem vive plantão.
 - 👆 **Um toque registra**: medicações (com dose usual na tela), desfibrilação, cardioversão, via aérea, acessos e procedimentos
 - 🧾 **Linha do tempo automática** com carimbo de hora e número do ciclo, inclusive pausas e retomadas das compressões
 - 🔍 **Revisão do atendimento** ao encerrar: pontos de atenção lidos dos próprios registros (intervalo entre doses, via aérea documentada, ritmo chocável sem choque registrado)
-- 📄 **Evolução médica em texto e PDF** com identificação opcional, linha do tempo e campo de assinatura, gerados no próprio aparelho
+- 📄 **Evolução médica em texto** gerada no próprio aparelho, disponível para copiar, baixar e compartilhar
 - 📋 **Checklist das causas reversíveis** (5 Hs e 5 Ts) integrado
 - 🔒 **Privacidade por desenho**: sem conta, sem servidor. Os registros ficam no seu aparelho e só saem dele se você compartilhar
 
@@ -107,7 +107,7 @@ As issues são públicas: não inclua dados de paciente.
 
 ## Stack
 
-React 18 · TypeScript · Vite · Tailwind CSS · shadcn/ui · Capacitor · PWA (service worker próprio) · jsPDF. Sem backend: tudo roda no aparelho.
+React 18 · TypeScript · Vite · Tailwind CSS · shadcn/ui · Capacitor · PWA (service worker próprio). Sem backend: tudo roda no aparelho.
 
 ## Referências
 

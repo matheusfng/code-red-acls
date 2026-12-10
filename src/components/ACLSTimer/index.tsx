@@ -152,8 +152,6 @@ export const ACLSTimer: React.FC = () => {
       medications: medications.medications,
       shockLog: medications.shockLog,
       checkedItems,
-      teamLeader,
-      events: timeline.events,
     };
     
     aiReport.generateReport(reportData, timer.formatTime);
@@ -373,23 +371,6 @@ export const ACLSTimer: React.FC = () => {
 
       {/* Report Modal */}
       <ReportPanel
-        key={sessionVersion}
-        onExportPdf={async (patient, physician, crm) => {
-          const snapshot = aiReport.snapshot;
-          if (!snapshot) throw new Error('Relatório não gerado');
-          const { buildSessionPdf } = await import('@/utils/pdfReport');
-          const { buildPdfTimeline } = await import('@/utils/pdfTimeline');
-          const { events, ...data } = snapshot;
-          const doc = buildSessionPdf({
-            ...data,
-            timeline: buildPdfTimeline(data.medications, data.shockLog, events),
-            findings: reviewSession({ ...data, events }),
-            patient,
-            physician,
-            crm,
-          });
-          doc.save(`Code_Red_PCR_${new Date().toISOString().slice(0, 10)}.pdf`);
-        }}
         isOpen={aiReport.showReportPanel}
         onClose={() => aiReport.setShowReportPanel(false)}
         report={aiReport.report}

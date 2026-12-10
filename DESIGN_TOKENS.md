@@ -54,9 +54,9 @@ Contrato visual do ciclo de auditoria Gauntlet, extraído de `tailwind.config.ts
 | Painéis de registro e revisão | Fundo `#101419`, itens `#181D24`, borda `slate-700` (`#334155`). Revisão sem achados com ícone `#7FD08A`. Selos da revisão em `#381B23`/`#FF8B98` ou `#3A2C14`/`#F2D9A4` (fundo/texto), com ícones `#FF5B6E` ou `#F2B23E`. |
 | Checklist | Fundo `#191E26`, itens `#12171E`, borda `slate-700`. Caixa com fundo `slate-800` (`#1E293B`) e borda `slate-500` (`#64748B`). Marcada, usa `cyan-900` (`#164E63`), borda `cyan-400` (`#22D3EE`) e ícone `cyan-100` (`#CFFAFE`). Contador com marcações em `cyan-950`/`cyan-200` (`#083344`/`#A5F3FC`) e zerado em `slate-700`/`slate-200` (`#334155`/`#E2E8F0`). |
 | Linha do tempo | Fundo `#101318`, itens `#191D23`, borda dos itens `#373E48`, texto auxiliar `#BAC2CE`. Marcadores em `#80D6EE` (medicação), `#FF5B6E` (choque), `#F2B23E` (pausa/retomada), `#B48CFF` (ritmo), `#5EC9A7` (vias aéreas/procedimentos), `#8FA3B8` (equipe) e `#7FD08A` (desfecho). |
-| Diálogo de relatório | Fundo e campos `#10141B`, cartões e ações secundárias `#191F28`, bordas `slate-700` e `slate-600` (`#475569`). Ações de PDF e cópia com fundos `#7FD08A` e `#2CCBFF`, respectivamente, e texto `slate-950` (`#020617`). |
+| Diálogo de relatório | Fundo `#10141B`, cartões e ações secundárias `#191F28`, bordas `slate-700` e `slate-600` (`#475569`). Ação de cópia com fundo `#2CCBFF` e texto `slate-950` (`#020617`). |
 
-Textos locais dos painéis usam `slate-100/200/300/400/500` (`#F1F5F9`/`#E2E8F0`/`#CBD5E1`/`#94A3B8`/`#64748B`). Botões de registro usam `slate-800` e texto branco no hover. PDF e cópia do diálogo usam `green-300` (`#86EFAC`) e `sky-300` (`#7DD3FC`) no hover.
+Textos locais dos painéis usam `slate-100/200/300/400/500` (`#F1F5F9`/`#E2E8F0`/`#CBD5E1`/`#94A3B8`/`#64748B`). Botões de registro usam `slate-800` e texto branco no hover. A cópia do diálogo usa `sky-300` (`#7DD3FC`) no hover.
 
 ## Tipografia
 

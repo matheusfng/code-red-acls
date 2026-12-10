@@ -31,10 +31,10 @@ Os painéis e diálogos abaixo fazem parte de `/`. Os arquivos ficam em `src/com
 | `src/hooks/useMedications.ts` | Listas `Medication[]` e `Shock[]` com ID, data/hora e tempo decorrido. A medicação registra o nome. O choque registra o tipo e o ciclo. |
 | `src/hooks/useTimeline.ts` | `TimelineEvent[]` com ID, categoria (`TimelineKind`), rótulo, detalhe opcional, data/hora, tempo decorrido e ciclo. |
 | `src/components/ACLSTimer/index.tsx` | Tipo de parada como `string`, checklist como `Record<string, boolean>`, nome do líder e estados de metrônomo e pausa das compressões. |
-| `src/utils/pcrReport.ts`, `src/utils/pdfReport.ts`, `src/utils/debrief.ts` | `ReportData` alimenta o rascunho textual, `PdfData` e `PdfEvent` alimentam o PDF, `DebriefInput` e `DebriefFinding` descrevem a revisão local. |
+| `src/utils/pcrReport.ts`, `src/utils/debrief.ts` | `ReportData` alimenta o rascunho textual; `DebriefInput` e `DebriefFinding` descrevem a revisão local. |
 | `src/hooks/useFeedback.ts` | `FeedbackData` contém nome, e-mail, tipo e mensagem. O formulário mantém esses campos em estado React. |
 
-A rota `/` mantém o atendimento e o rascunho do relatório em memória. Esses dados são descartados ao recarregar a página. Os campos opcionais de paciente, médico e CRM ficam em memória no `ReportPanel.tsx` e entram no PDF quando exportado. TXT e PDF são gerados no dispositivo e salvos por ação do usuário.
+A rota `/` mantém o atendimento e o rascunho do relatório em memória. Esses dados são descartados ao recarregar a página. O rascunho textual e sua data são gerados no dispositivo; o texto não inclui nome de paciente e pode ser copiado, baixado em TXT ou compartilhado por ação do usuário.
 
 ### Camada de armazenamento definida no código
 
@@ -56,4 +56,4 @@ A rota `/` mantém o atendimento e o rascunho do relatório em memória. Esses d
 
 - O app não tem login, autenticação, backend, controle de acesso por perfil nem sincronização remota de sessões. `UserRole` é um campo de configuração.
 - A tela principal solicita Screen Wake Lock quando disponível e usa a área de transferência por ação do usuário. O código de permissões de notificações do navegador e do Capacitor fica em `src/services/notifications.ts` e `src/services/capacitor.ts`, fora do fluxo atual da tela.
-- Por ação do usuário, `src/hooks/useAIReport.ts` abre WhatsApp ou e-mail (`mailto:`) com o texto do relatório. `src/hooks/useFeedback.ts` abre o formulário de issue pública do GitHub ou o cliente de e-mail com os campos de feedback. Esses destinos são serviços externos.
+- Por ação do usuário, o relatório em texto pode ser compartilhado pela função de compartilhamento do dispositivo ou copiado para a área de transferência, inclusive para uso em e-mail. `src/hooks/useFeedback.ts` abre o formulário de issue pública do GitHub ou o cliente de e-mail com os campos de feedback. Esses destinos são serviços externos.

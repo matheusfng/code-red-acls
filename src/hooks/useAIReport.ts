@@ -3,35 +3,25 @@ import { toast } from '@/hooks/use-toast';
 
 import { buildPCRReport } from '@/utils/pcrReport';
 import type { ReportData } from '@/utils/pcrReport';
-import type { Medication, Shock } from './useMedications';
-import type { TimelineEvent } from './useTimeline';
 
 export type { PCROutcome, ReportData } from '@/utils/pcrReport';
 
-type ReportSnapshot = ReportData & {
-  medications: Medication[];
-  shockLog: Shock[];
-  teamLeader: string;
-  events: TimelineEvent[];
-};
-
 export const useAIReport = () => {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generated, setGenerated] = useState<{ report: string; generatedAt: Date; snapshot: ReportSnapshot } | null>(null);
+  const [generated, setGenerated] = useState<{ report: string; generatedAt: Date } | null>(null);
   const [generationError, setGenerationError] = useState('');
   const report = generated?.report ?? generationError;
   const generatedAt = generated?.generatedAt ?? null;
   const [showReportPanel, setShowReportPanel] = useState(false);
 
-  const generateReport = useCallback((data: ReportSnapshot, formatTime: (seconds: number) => string) => {
+  const generateReport = useCallback((data: ReportData, formatTime: (seconds: number) => string) => {
     setIsGenerating(true);
     setGenerationError('');
     
     try {
       const now = new Date();
-      const snapshot = structuredClone(data);
-      const report = buildPCRReport(snapshot, formatTime, now);
-      setGenerated({ report, generatedAt: now, snapshot });
+      const report = buildPCRReport(data, formatTime, now);
+      setGenerated({ report, generatedAt: now });
       
     } catch (error) {
       console.error('Erro ao gerar relatório:', error);
@@ -146,7 +136,6 @@ export const useAIReport = () => {
     isGenerating,
     report,
     generatedAt,
-    snapshot: generated?.snapshot ?? null,
     showReportPanel,
     generateReport,
     downloadReport,
