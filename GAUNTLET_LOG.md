@@ -12,3 +12,4 @@ Ciclo de auditoria Gauntlet Loop do Code Red · ACLS. Vereditos binários por cr
 | M1 Comando Ativo | 5 (extensao autorizada) | APROVADO | APROVADO (ciclo 3) | APROVADO (ciclo 3) | MODULO APROVADO. Ciclo 5: alerta de pulso visivel + aria-live, alinhamento Reset 390/1440, foco para INICIAR, BPM aria-pressed. Merge parcial na main (PR #11) e producao verificada. |
 | M2 Medicacoes | 1 | APROVADO | APROVADO | REPROVADO | Eng: cliques rapidos duplicam registro de dose; promise de AudioContext.close() sem catch. Correcao em andamento. |
 | M2 Medicacoes | 2 | APROVADO (ciclo 1) | APROVADO (ciclo 1) | REPROVADO | Eng: getMedicationCounts vulneravel a chaves do prototipo (toString). Correcao em andamento. |
+| M2 Medicacoes | 3 | APROVADO (ciclo 1) | APROVADO (ciclo 1) | APROVADO | MODULO APROVADO. Correcoes: guarda 800ms anti-duplicacao, catch AudioContext.close, contagem sem prototipo. |
