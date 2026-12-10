@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FileText, Download, Copy, MessageCircle, Mail, ArrowLeft, Loader2, FileDown } from 'lucide-react';
+import { FileText, Download, Copy, Share2, Mail, ArrowLeft, Loader2, FileDown } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export async function shareReport(report: string) {
@@ -18,7 +18,7 @@ export async function shareReport(report: string) {
 
   try {
     await navigator.clipboard.writeText(text);
-    toast({ title: 'Copiado!', description: 'Relatório copiado para a área de transferência.' });
+    toast({ title: 'Relatório copiado', description: 'O relatório foi copiado para a área de transferência.' });
   } catch {
     toast({ title: 'Erro ao compartilhar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
   }
@@ -147,12 +147,14 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                 </Button>
                 <Button
                   onClick={() => shareReport(report)}
+                  aria-label="Compartilhar relatório"
+                  title="Compartilhar relatório"
                   variant="outline"
                   size="sm"
                   className="min-h-12 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white"
                 >
-                  <MessageCircle className="w-4 h-4 mr-2" />
-                  WhatsApp
+                  <Share2 className="w-4 h-4 mr-2" />
+                  Compartilhar
                 </Button>
                 <Button
                   onClick={onShareEmail}
