@@ -12,7 +12,8 @@ export const useAudio = (): AudioHookReturn => {
     // Initialize audio context on first user interaction
     const initAudioContext = () => {
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const AudioContextCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioContextRef.current = new AudioContextCtor();
       }
     };
 
@@ -31,7 +32,8 @@ export const useAudio = (): AudioHookReturn => {
   const createBeep = useCallback((frequency: number, duration: number, volume: number = 0.3) => {
     try {
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const AudioContextCtor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioContextRef.current = new AudioContextCtor();
       }
 
       const audioContext = audioContextRef.current;

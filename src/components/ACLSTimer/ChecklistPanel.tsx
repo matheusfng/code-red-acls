@@ -1,7 +1,6 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Accordion,
   AccordionContent,
@@ -63,73 +62,63 @@ export const ChecklistPanel: React.FC<ChecklistPanelProps> = ({
     .map(category => category.category);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-emergency text-lg">Checklist - 5 Hs e 5 Ts da PCR</CardTitle>
-        <p className="text-sm text-muted-foreground">
+    <Card className="rounded-xl border-slate-700 bg-[#191e26] text-[#f5f7fb]">
+      <CardHeader className="space-y-1 p-4">
+        <CardTitle className="text-xl font-semibold leading-tight">Checklist - 5 Hs e 5 Ts da PCR</CardTitle>
+        <p className="text-sm leading-5 text-slate-300">
           → Avaliar e tratar durante RCP se PCR persistente sem causa óbvia
         </p>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-4 pb-4">
         <Accordion 
           type="multiple" 
           defaultValue={defaultOpenCategories}
-          className="w-full"
+          className="w-full space-y-3 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none"
         >
           {CHECKLIST_ITEMS.map((category, catIndex) => {
             const checkedCount = getCheckedItemsForCategory(category.category);
             const totalCount = category.items.length;
             
             return (
-              <AccordionItem key={catIndex} value={category.category} className="border-border/50">
-                <AccordionTrigger className="hover:no-underline group">
+              <AccordionItem key={catIndex} value={category.category} className="border-0">
+                <AccordionTrigger className="rounded-sm py-2 text-slate-300 hover:no-underline focus-visible:ring-2 focus-visible:ring-cyan-300">
                   <div className="flex items-center justify-between w-full mr-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-lg">🔹</span>
-                      <span className="font-bold text-warning text-base">
-                        {category.category}
-                      </span>
-                    </div>
-                    <div className={`text-xs px-2 py-1 rounded-full transition-all ${
+                    <span className="text-xs font-semibold uppercase tracking-wide">
+                      {category.category}
+                    </span>
+                    <div className={`rounded px-2 py-1 text-xs font-medium tabular-nums transition-colors duration-300 ${
                       checkedCount > 0 
-                        ? 'bg-success/20 text-success border border-success/30' 
-                        : 'bg-muted text-muted-foreground'
+                        ? 'bg-cyan-950 text-cyan-200' 
+                        : 'bg-slate-700 text-slate-200'
                     }`}>
                       {checkedCount}/{totalCount}
                     </div>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="pb-4">
-                  <div className="space-y-3 pl-4">
+                <AccordionContent className="pb-0">
+                  <div className="space-y-1">
                     {category.items.map((item, itemIndex) => {
                       const itemKey = `${category.category}-${item.name}`;
                       const isChecked = checkedItems[itemKey];
                       
                       return (
-                        <div key={itemIndex} className="flex items-start group">
-                          <div
-                            onClick={() => onToggleCheck(itemKey)}
-                            className={`w-6 h-6 border-2 rounded mr-3 mt-0.5 flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-md ${
-                              isChecked 
-                                ? 'bg-success border-success animate-bounce-subtle' 
-                                : 'border-muted-foreground/50 hover:border-success group-hover:border-success/70'
-                            }`}
-                          >
-                            {isChecked && (
-                              <CheckCircle2 className="w-4 h-4 text-success-foreground animate-fade-in" />
-                            )}
-                          </div>
-                          <div className="flex-1">
-                            <div className={`font-semibold text-sm transition-colors ${
-                              isChecked ? 'text-success' : 'text-foreground'
-                            }`}>
-                              {item.name}
-                            </div>
-                            <div className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                              → {item.desc}
-                            </div>
-                          </div>
-                        </div>
+                        <label key={itemIndex} className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-slate-700 bg-[#12171e] px-4 py-2">
+                          <span className="min-w-0">
+                            <span className="block text-base leading-6">{item.name}</span>
+                            <span className="block text-xs leading-4 text-slate-300">→ {item.desc}</span>
+                          </span>
+                          <span className="relative shrink-0">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(isChecked)}
+                              onChange={() => onToggleCheck(itemKey)}
+                              className="peer sr-only"
+                            />
+                            <span aria-hidden="true" className="flex h-6 w-6 items-center justify-center rounded border border-slate-500 bg-slate-800 text-cyan-100 peer-checked:border-cyan-400 peer-checked:bg-cyan-900 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-300 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-slate-900">
+                              {isChecked && <Check className="h-4 w-4" />}
+                            </span>
+                          </span>
+                        </label>
                       );
                     })}
                   </div>

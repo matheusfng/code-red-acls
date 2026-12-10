@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, Pause, Square, Heart, Zap, Activity } from 'lucide-react';
+import { Play, Pause, Square, Heart, Zap, Activity, RotateCcw, Syringe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StopConfirmDialog, PCROutcome } from './StopConfirmDialog';
 import { ResetConfirmDialog } from './ResetConfirmDialog';
@@ -12,6 +12,7 @@ interface ControlButtonsProps {
   defibrillationCount: number;
   cardioversionCount: number;
   isEpinephrineUrgent: boolean;
+  isCycleEndingCritical: boolean;
   onStart: () => void;
   onPause: () => void;
   onStop: (outcome?: PCROutcome) => void;
@@ -21,7 +22,12 @@ interface ControlButtonsProps {
   onDefibrillation: () => void;
   onCardioversion: () => void;
   onToggleMetronome: () => void;
+  compressionsHeld?: boolean;
+  onToggleCompressions?: () => void;
 }
+
+const actionStyle = 'touch-manipulation shadow-none focus-visible:ring-[#2CCBFF] disabled:opacity-50 motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none';
+const secondaryStyle = 'h-14 gap-2 rounded-md border px-2 text-sm font-semibold';
 
 export const ControlButtons: React.FC<ControlButtonsProps> = ({
   isRunning,
@@ -31,6 +37,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   defibrillationCount,
   cardioversionCount,
   isEpinephrineUrgent,
+  isCycleEndingCritical,
   onStart,
   onPause,
   onStop,
@@ -40,6 +47,8 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   onDefibrillation,
   onCardioversion,
   onToggleMetronome,
+  compressionsHeld,
+  onToggleCompressions,
 }) => {
   const [showStopDialog, setShowStopDialog] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
@@ -71,7 +80,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant={isRunning ? "secondary" : "default"}
           size="lg"
           disabled={showPulseCheck}
-          className="h-14 md:h-16 text-sm md:text-base font-bold col-span-2 touch-manipulation shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+          className={`${actionStyle} col-span-2 h-14 rounded-md text-base font-semibold ${isRunning ? 'border border-[#394451] bg-[#202933] text-[#F5F7FB] hover:bg-[#2A3541]' : 'bg-[#2CCBFF] text-[#071820] hover:bg-[#63D9FF]'}`}
         >
           {isRunning ? (
             <>
@@ -92,11 +101,12 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="default"
           size="lg"
           disabled={!isRunning}
-          className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-sm hover:shadow-md text-[10px] md:text-xs font-bold active:scale-[0.98] ${
-            isEpinephrineUrgent ? 'animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
+          className={`h-14 md:h-16 flex flex-col items-center justify-center bg-emergency hover:bg-emergency/90 transition-all duration-200 touch-manipulation shadow-sm hover:shadow-md px-1 text-sm font-semibold motion-safe:active:scale-[0.98] motion-reduce:transition-none ${
+            isCycleEndingCritical ? 'motion-safe:animate-alert-blink shadow-[0_0_24px_rgba(239,68,68,0.8)]'
+              : isEpinephrineUrgent ? 'motion-safe:animate-pulse-emergency shadow-[0_0_20px_rgba(239,68,68,0.6)]' : ''
           }`}
         >
-          <div className="text-base md:text-lg mb-0.5 md:mb-1">💉</div>
+          <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
           <div className="leading-tight">
             ADRENA {epinephrineCount > 0 && `(${epinephrineCount})`}
           </div>
@@ -104,14 +114,14 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       </div>
 
       {/* Segunda linha - Controles secundários */}
-      <div className="grid grid-cols-4 gap-2 mb-2 md:mb-3">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4 mb-2 md:mb-3">
         <Button
           onClick={handleStopClick}
           variant="destructive"
           size="lg"
-          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold touch-manipulation shadow-sm active:scale-[0.98]"
+          className={`${actionStyle} ${secondaryStyle} border-[#703843] bg-[#311D24] text-[#FFABB5] hover:bg-[#48252E]`}
         >
-          <Square className="w-3 h-3 md:w-4 md:h-4 mb-0.5 md:mb-1" />
+          <Square className="w-4 h-4" />
           PARAR
         </Button>
         
@@ -119,8 +129,9 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={handleResetClick}
           variant="outline"
           size="lg"
-          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold touch-manipulation shadow-sm active:scale-[0.98]"
+          className={`${actionStyle} ${secondaryStyle} border-[#394451] bg-[#171D25] text-[#C2CAD4] hover:bg-[#222B35] hover:text-white`}
         >
+          <RotateCcw aria-hidden="true" className="w-4 h-4" />
           RESET
         </Button>
         
@@ -129,8 +140,9 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning || showPulseCheck}
-          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold bg-purple-600/20 border-purple-600 text-purple-300 hover:bg-purple-600/30 touch-manipulation shadow-sm active:scale-[0.98]"
+          className={`${actionStyle} ${secondaryStyle} border-[#394451] bg-[#171D25] text-[#F5F7FB] hover:bg-[#222B35] hover:text-white`}
         >
+          <Activity aria-hidden="true" className="w-4 h-4" />
           PULSO
         </Button>
         
@@ -138,13 +150,25 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={onToggleMetronome}
           variant={metronomeActive ? "default" : "outline"}
           disabled={!isRunning}
-          className="h-12 md:h-14 px-1 gap-1 text-[11px] md:text-xs font-bold touch-manipulation shadow-sm active:scale-[0.98]"
+          className={`${actionStyle} h-11 self-center rounded-full border px-2 text-sm font-semibold ${metronomeActive ? 'border-[#2CCBFF] bg-[#123441] text-[#2CCBFF] hover:bg-[#194554]' : 'border-[#394451] bg-[#202933] text-[#F5F7FB] hover:bg-[#2A3541] hover:text-white'}`}
         >
-          <Heart className={`w-3 h-3 md:w-4 md:h-4 mb-0.5 md:mb-1 ${
-            metronomeActive ? 'animate-heartbeat' : ''
+          <Heart className={`w-4 h-4 ${
+            metronomeActive ? 'motion-safe:animate-heartbeat' : ''
           }`} />
           BPM
         </Button>
+          {onToggleCompressions && (
+            <Button
+              onClick={onToggleCompressions}
+              disabled={!isRunning}
+              variant="outline"
+              aria-pressed={!!compressionsHeld}
+              className={`${actionStyle} h-11 self-center rounded-full border px-2 text-sm font-semibold ${compressionsHeld ? 'border-[#f2b23e] bg-[#3a2c14] text-[#f2b23e] hover:bg-[#443518]' : 'border-[#394451] bg-[#202933] text-[#F5F7FB] hover:bg-[#2A3541] hover:text-white'}`}
+            >
+              <Activity className="h-4 w-4" />
+              {compressionsHeld ? 'Retomar compressões' : 'Pausar compressões'}
+            </Button>
+          )}
       </div>
 
       {/* Terceira linha - Choques */}
@@ -154,7 +178,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className="h-12 md:h-14 bg-warning text-warning-foreground hover:bg-warning/90 hover:text-warning-foreground font-bold touch-manipulation text-xs md:text-sm shadow-sm hover:shadow-md active:scale-[0.98]"
+          className="h-12 md:h-14 bg-warning text-warning-foreground hover:bg-warning/90 hover:text-warning-foreground font-bold touch-manipulation text-xs md:text-sm shadow-sm hover:shadow-md motion-safe:active:scale-[0.98] motion-reduce:transition-none"
         >
           <Zap className="w-4 h-4 md:w-5 md:h-5 mr-1" />
           DESFIB ({defibrillationCount})
@@ -165,7 +189,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className="h-12 md:h-14 bg-accent text-accent-foreground hover:bg-accent/90 hover:text-accent-foreground font-bold touch-manipulation text-xs md:text-sm shadow-sm hover:shadow-md active:scale-[0.98]"
+          className="h-12 md:h-14 bg-accent text-accent-foreground hover:bg-accent/90 hover:text-accent-foreground font-bold touch-manipulation text-xs md:text-sm shadow-sm hover:shadow-md motion-safe:active:scale-[0.98] motion-reduce:transition-none"
         >
           <Activity className="w-4 h-4 md:w-5 md:h-5 mr-1" />
           CARDIO ({cardioversionCount})

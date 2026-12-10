@@ -1,4 +1,4 @@
-// Utility functions for formatting data in the ACLS Timer app
+// Utility functions for formatting data in the Code Red app
 
 /**
  * Format seconds to MM:SS format

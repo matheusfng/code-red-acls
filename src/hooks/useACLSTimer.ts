@@ -172,6 +172,7 @@ export const useACLSTimer = () => {
   }, [state.cycleSeconds]);
 
   const isCycleEndingWarning = getRemainingCycleTime() <= 15 && getRemainingCycleTime() > 0;
+  const isCycleEndingCritical = getRemainingCycleTime() <= 10 && getRemainingCycleTime() > 0;
 
   return {
     ...state,
@@ -183,5 +184,6 @@ export const useACLSTimer = () => {
     formatTime,
     getRemainingCycleTime,
     isCycleEndingWarning,
+    isCycleEndingCritical,
   };
 };

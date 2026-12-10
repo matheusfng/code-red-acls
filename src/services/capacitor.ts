@@ -1,5 +1,4 @@
-// @ts-ignore - Capacitor global is available
-declare const Capacitor: any;
+import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { LocalNotifications } from '@capacitor/local-notifications';

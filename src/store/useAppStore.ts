@@ -58,7 +58,7 @@ export const useAppStore = create<AppStore>()(
     // Initial State
     settings: {
       soundProfile: 'normal',
-      protocol: 'AHA_2020',
+      protocol: 'AHA_2025',
       userRole: 'medico',
       cycleLength: 120,
       epinephrineInterval: 180,
@@ -123,7 +123,7 @@ export const useAppStore = create<AppStore>()(
       try {
         const defaultSettings: AppSettings = {
           soundProfile: 'normal',
-          protocol: 'AHA_2020',
+          protocol: 'AHA_2025',
           userRole: 'medico',
           cycleLength: 120,
           epinephrineInterval: 180,

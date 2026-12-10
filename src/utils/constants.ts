@@ -55,7 +55,7 @@ export const MEDICATIONS = {
   },
   CALCIUM: {
     name: 'Gluconato de Cálcio',
-    dose: 'Indicação específica: ver Parte 10 (AHA 2025)',
+    dose: 'Cloreto 10%: 10 mL (1g); gluconato 10%: 30 mL (3g)',
     route: 'IV',
     interval: null,
     maxDoses: null,
@@ -63,11 +63,11 @@ export const MEDICATIONS = {
   },
   BICARBONATE: {
     name: 'Bicarbonato de Sódio',
-    dose: 'Indicação específica: ver Parte 10 (AHA 2025)',
+    dose: '50 mEq (50 mL a 8,4%)',
     route: 'IV',
     interval: null,
     maxDoses: null,
-    description: 'Não é de rotina na PCR. Considerar em hipercalemia ou acidose grave, conforme o caso'
+    description: 'Não é de rotina na PCR. Considerar em hipercalemia ou acidose grave'
   }
 } as const;
 
@@ -210,10 +210,10 @@ export const SOUND_PROFILES = {
 
 // Protocols
 export const PROTOCOLS = {
-  AHA_2020: {
-    name: 'AHA 2020',
+  AHA_2025: {
+    name: 'AHA 2025',
     organization: 'American Heart Association',
-    year: 2020,
+    year: 2025,
     features: ['standard_timing', 'compression_feedback']
   },
   ERC_2021: {

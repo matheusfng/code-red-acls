@@ -95,7 +95,7 @@ export const useAIReport = () => {
   const shareViaWhatsApp = useCallback(() => {
     if (!report) return;
     
-    const message = `${report}\n\n_Gerado pelo ACLS Timer Pro_`;
+    const message = `${report}\n\n_Gerado pelo Code Red_`;
     const encodedMessage = encodeURIComponent(message);
     const whatsappUrl = `https://api.whatsapp.com/send?text=${encodedMessage}`;
     window.open(whatsappUrl, '_blank');

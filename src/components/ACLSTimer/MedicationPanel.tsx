@@ -6,6 +6,9 @@ import { MEDICATIONS } from '@/utils/constants';
 interface MedicationPanelProps {
   isRunning: boolean;
   medicationCounts: Record<string, number>;
+  lastDoseTimes: Record<string, number>;
+  totalSeconds: number;
+  formatTime: (seconds: number) => string;
   onAddMedication: (medication: string) => void;
 }
 
@@ -28,43 +31,64 @@ const OUTSIDE_ARREST_MEDICATIONS: QuickMed[] = [
 export const MedicationPanel: React.FC<MedicationPanelProps> = ({
   isRunning,
   medicationCounts,
+  lastDoseTimes,
+  totalSeconds,
+  formatTime,
   onAddMedication,
 }) => {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-info">Medicações Rápidas</CardTitle>
+    <Card className="rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
+      <CardHeader className="p-4 pb-3">
+        <CardTitle className="text-lg font-semibold tracking-tight">Medicações Rápidas</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-4 pb-4">
         {[
           { title: 'Parada cardíaca', list: ARREST_MEDICATIONS },
           { title: 'Fora da parada (bradicardia/taquicardia com pulso)', list: OUTSIDE_ARREST_MEDICATIONS },
         ].map(group => (
           <div key={group.title} className="mb-4 last:mb-0">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">{group.title}</div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">{group.title}</div>
+            <div className="grid grid-cols-2 gap-2">
               {group.list.map(({ label, key }) => (
                 <Button
                   key={label}
                   onClick={() => onAddMedication(label)}
                   variant="outline"
                   disabled={!isRunning}
-                  className="p-3 h-auto bg-info/20 border-info/30 text-info hover:bg-info/30 font-medium transition-colors"
+                  className="h-auto min-h-14 min-w-0 justify-start gap-2 rounded-md border-slate-700 bg-[#181d24] px-2.5 py-3 text-left text-slate-100 hover:bg-slate-800 hover:text-white motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
                 >
-                  <div className="text-center">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0 text-cyan-300">
+                    <rect x="5" y="5" width="14" height="15" rx="3" />
+                    <path d="M8 3h8M12 9v7m-3.5-3.5h7" />
+                  </svg>
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <div className="font-semibold text-sm whitespace-normal">{label}</div>
-                    <div className="mt-1 text-xs leading-snug text-foreground whitespace-normal">{MEDICATIONS[key].dose}</div>
+                    <div className="mt-0.5 text-xs leading-snug text-slate-300 whitespace-normal">{MEDICATIONS[key].dose}</div>
+                    {lastDoseTimes[label] !== undefined && (() => {
+                      const since = Math.max(0, totalSeconds - lastDoseTimes[label]);
+                      const interval = MEDICATIONS[key].interval;
+                      const wait = interval !== null && interval !== undefined ? interval - since : 0;
+                      return (
+                        <div className="mt-1 text-[11px] leading-snug text-slate-400">
+                          Última há {formatTime(since)}
+                          {wait > 0 && <span className="text-[#f2b23e]"> · aguarde {formatTime(wait)}</span>}
+                        </div>
+                      );
+                    })()}
                     {medicationCounts[label] && (
-                      <div className="text-xs text-muted-foreground">({medicationCounts[label]})</div>
+                      <div className="mt-1 inline-block rounded-sm bg-slate-700 px-1 font-mono text-xs tabular-nums text-slate-200">({medicationCounts[label]})</div>
                     )}
                   </div>
+                  <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" className="h-3 w-3 shrink-0 text-slate-400">
+                    <path d="m6 4 4 4-4 4" />
+                  </svg>
                 </Button>
               ))}
             </div>
           </div>
         ))}
-        <p className="text-xs leading-relaxed text-muted-foreground mt-3">
-          Referência: AHA 2025 (Parte 9, ALS adulto). Confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico.
+        <p className="text-xs leading-relaxed text-slate-400 mt-3">
+          Code Red é uma ferramenta educativa de apoio. Referência: AHA 2025 (Parte 9, ALS adulto); cálcio e bicarbonato: RCUK 2025 (circunstâncias especiais). Não substitui o julgamento clínico nem o protocolo da sua instituição; confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico. Autor: Dr. Matheus Fachini Nascimento · CRM-SP 195960.
         </p>
       </CardContent>
     </Card>
