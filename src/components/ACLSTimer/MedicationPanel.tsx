@@ -69,7 +69,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                       const interval = MEDICATIONS[key].interval;
                       const wait = interval !== null && interval !== undefined ? interval - since : 0;
                       return (
-                        <div className="mt-1 text-[11px] leading-snug text-slate-400">
+                        <div className="mt-1 text-[11px] leading-snug text-slate-400 whitespace-normal">
                           Última há {formatTime(since)}
                           {wait > 0 && <span className="text-[#f2b23e]"> · aguarde {formatTime(wait)}</span>}
                         </div>
