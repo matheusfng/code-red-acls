@@ -72,7 +72,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
     return medications.reduce((counts, med) => {
       counts[med.name] = (counts[med.name] || 0) + 1;
       return counts;
-    }, {} as Record<string, number>);
+    }, Object.create(null) as Record<string, number>);
   }, [medications]);
 
   const getShockCounts = useCallback(() => {
