@@ -18,7 +18,7 @@ interface StopConfirmDialogProps {
   onCancel: () => void;
 }
 
-const outcomeButtonClass = 'group flex w-full items-center gap-3 rounded-lg border p-4 text-left transition-all duration-200 motion-safe:hover:scale-[1.02] disabled:pointer-events-none disabled:opacity-50';
+const outcomeButtonClass = 'group flex w-full items-center gap-3 rounded-lg border p-4 text-left transition-all duration-200 disabled:pointer-events-none disabled:opacity-50';
 const outcomeIconClass = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-transform motion-safe:group-hover:scale-110';
 
 export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
@@ -81,7 +81,7 @@ export const StopConfirmDialog: React.FC<StopConfirmDialogProps> = ({
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={disabled}>
+            <AlertDialogCancel disabled={disabled} className="w-full">
               Cancelar
             </AlertDialogCancel>
           </AlertDialogFooter>
