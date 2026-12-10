@@ -73,11 +73,11 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
           </div>
 
           <div className="space-y-2">
-            <Label className="text-base font-medium">Tipo de Feedback</Label>
+            <Label htmlFor="tipo-feedback" className="text-base font-medium">Tipo de Feedback</Label>
             <Select value={formData.tipo} onValueChange={(value: FeedbackData['tipo']) =>
               setFormData(prev => ({ ...prev, tipo: value }))
             }>
-              <SelectTrigger>
+              <SelectTrigger id="tipo-feedback">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
