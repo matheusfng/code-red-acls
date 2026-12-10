@@ -36,6 +36,7 @@ export const ACLSTimer: React.FC = () => {
   
   const [arrestType, setArrestType] = useState('');
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const lastCheckAt = useRef(new Map<string, number>());
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
   const timeline = useTimeline();
@@ -95,6 +96,7 @@ export const ACLSTimer: React.FC = () => {
     aiReport.clearReport();
     setArrestType('');
     setCheckedItems({});
+    lastCheckAt.current.clear();
     setMetronomeActive(false);
     setCompressionsHeld(false);
     setTeamLeader('');
@@ -150,6 +152,10 @@ export const ACLSTimer: React.FC = () => {
   };
 
   const toggleCheck = (item: string) => {
+    const now = performance.now();
+    const last = lastCheckAt.current.get(item);
+    if (last !== undefined && now - last < 800) return;
+    lastCheckAt.current.set(item, now);
     setCheckedItems(prev => ({ ...prev, [item]: !prev[item] }));
   };
 
