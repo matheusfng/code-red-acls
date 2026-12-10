@@ -20,10 +20,6 @@ export const useAIReport = () => {
       setGeneratedAt(now);
 
       setReport(aiReport);
-      toast({
-        title: "Rascunho de evolução gerado",
-        description: "Revise e complete antes de usar em prontuário",
-      });
       
     } catch (error) {
       console.error('Erro ao gerar relatório:', error);

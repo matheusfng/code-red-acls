@@ -7,6 +7,7 @@ import { shareReport } from './ReportPanel';
 interface ReportActionsProps {
   hasData: boolean;
   hasReport: boolean;
+  hasGeneratedReport: boolean;
   isGenerating: boolean;
   onGenerateReport: () => void;
   onShowReport: () => void;
@@ -19,6 +20,7 @@ interface ReportActionsProps {
 export const ReportActions: React.FC<ReportActionsProps> = ({
   hasData,
   hasReport,
+  hasGeneratedReport,
   isGenerating,
   onGenerateReport,
   onShowReport,
@@ -56,11 +58,18 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
           )}
         </Button>
 
+        {hasGeneratedReport && (
+          <div className="rounded-lg border border-border bg-muted p-3 text-sm text-foreground" role="status">
+            <p className="font-semibold">Rascunho de evolução gerado</p>
+            <p className="text-muted-foreground">Revise e complete antes de usar em prontuário</p>
+          </div>
+        )}
+
         {/* Report Preview and Quick Actions */}
         {hasReport && reportPreview && (
           <div className="space-y-3">
             <div className="bg-muted/50 p-3 rounded-lg">
-              <h4 className="text-sm font-semibold text-success mb-2">📋 Última Evolução</h4>
+              <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold text-success"><FileText aria-hidden="true" className="h-4 w-4 shrink-0" /> Última Evolução</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {reportPreview.length > 150 
                   ? `${reportPreview.substring(0, 150)}...` 

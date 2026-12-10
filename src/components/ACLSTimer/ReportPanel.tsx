@@ -90,11 +90,17 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
             </div>
           ) : report ? (
             <>
+              {generatedAt && (
+                <div className="shrink-0 rounded-lg border border-border bg-muted p-3 text-sm text-foreground" role="status">
+                  <p className="font-semibold">Rascunho de evolução gerado</p>
+                  <p className="text-muted-foreground">Revise e complete antes de usar em prontuário</p>
+                </div>
+              )}
               {/* Report Content */}
               <div className="min-h-24 flex-1 overflow-y-auto rounded-lg">
                 <Card className="rounded-lg border-slate-700 bg-[#191f28] text-slate-100 shadow-none">
                   <CardHeader className="border-b border-slate-700 px-4 py-3">
-                    <CardTitle className="text-base font-semibold tracking-tight">📋 Evolução Médica</CardTitle>
+                    <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-tight"><FileText aria-hidden="true" className="h-4 w-4 shrink-0" /> Evolução Médica</CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 md:p-4">
                     <pre className="whitespace-pre-wrap break-words rounded-md border border-slate-700 bg-[#10141b] p-4 font-sans text-sm leading-relaxed text-slate-300">

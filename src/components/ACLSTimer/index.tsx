@@ -348,6 +348,7 @@ export const ACLSTimer: React.FC = () => {
               <ReportActions
                 hasData={hasReportData}
                 hasReport={!!aiReport.report}
+                hasGeneratedReport={!!aiReport.generatedAt}
                 isGenerating={aiReport.isGenerating}
                 onGenerateReport={handleGenerateReport}
                 onShowReport={() => aiReport.setShowReportPanel(true)}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bug, Lightbulb, Rocket, Zap } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -80,10 +81,10 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Sugestão">🚀 Sugestão</SelectItem>
-                <SelectItem value="Bug">🐛 Bug</SelectItem>
-                <SelectItem value="Melhoria">⚡ Melhoria</SelectItem>
-                <SelectItem value="Outro">💡 Outro</SelectItem>
+                <SelectItem value="Sugestão"><Rocket aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Sugestão</SelectItem>
+                <SelectItem value="Bug"><Bug aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Bug</SelectItem>
+                <SelectItem value="Melhoria"><Zap aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Melhoria</SelectItem>
+                <SelectItem value="Outro"><Lightbulb aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Outro</SelectItem>
               </SelectContent>
             </Select>
           </div>
