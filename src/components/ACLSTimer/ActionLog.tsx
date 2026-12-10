@@ -18,7 +18,12 @@ type Item = {
   kind: 'medication' | 'shock' | TimelineKind;
   label: string;
   detail?: string;
+  source: number;
+  order: number;
 };
+
+const compareItems = (a: Item, b: Item) =>
+  a.time.getTime() - b.time.getTime() || a.source - b.source || a.order - b.order;
 
 const dotColor: Record<Item['kind'], string> = {
   medication: 'bg-[#80d6ee]',
@@ -45,33 +50,55 @@ export const ActionLog: React.FC<ActionLogProps> = ({
   const viewportRef = useRef<HTMLDivElement>(null);
   const following = useRef(true);
   const pageScroll = useRef<'top' | 'bottom' | null>(null);
-  const items: Item[] = useMemo(() => [
-    ...medications.map(med => ({
-      id: med.id,
-      time: med.time,
-      totalTime: med.totalTime,
-      kind: 'medication' as const,
-      label: `Medicação: ${med.name}`,
-    })),
-    ...shockLog.map(shock => ({
-      id: shock.id,
-      time: shock.time,
-      totalTime: shock.totalTime,
-      cycle: shock.cycle,
-      kind: 'shock' as const,
-      label: shock.type,
-    })),
-    ...events.map(ev => ({
-      id: ev.id,
-      time: ev.time,
-      totalTime: ev.totalTime,
-      cycle: ev.cycle,
-      kind: ev.kind,
-      label: ev.label,
-      detail: ev.detail,
-    })),
-  ].sort((a, b) => a.time.getTime() - b.time.getTime()), [medications, shockLog, events]);
-  const anchorIndex = endId === null ? -1 : items.findIndex(item => item.id === endId);
+  const cache = useRef<{ inputs: [Medication[], Shock[], TimelineEvent[]]; items: Item[]; byId: Map<string, Item> }>({
+    inputs: [[], [], []], items: [], byId: new Map(),
+  });
+  const { items, byId } = useMemo(() => {
+    const inputs: [Medication[], Shock[], TimelineEvent[]] = [medications, shockLog, events];
+    let current = cache.current;
+    // Os históricos são imutáveis e recebem itens no fim; uma limpeza reinicia o índice.
+    if (inputs.some((input, i) => input.length < current.inputs[i].length ||
+      (current.inputs[i].length > 0 && input[current.inputs[i].length - 1] !== current.inputs[i][current.inputs[i].length - 1]))) {
+      current = { inputs: [[], [], []], items: [], byId: new Map() };
+    }
+    const insert = (item: Item) => {
+      let low = 0;
+      let high = current.items.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (compareItems(current.items[mid], item) <= 0) low = mid + 1;
+        else high = mid;
+      }
+      current.items.splice(low, 0, item);
+      current.byId.set(item.id, item);
+    };
+    medications.slice(current.inputs[0].length).forEach((med, i) => insert({
+      id: med.id, time: med.time, totalTime: med.totalTime, kind: 'medication',
+      label: `Medicação: ${med.name}`, source: 0, order: current.inputs[0].length + i,
+    }));
+    shockLog.slice(current.inputs[1].length).forEach((shock, i) => insert({
+      id: shock.id, time: shock.time, totalTime: shock.totalTime, cycle: shock.cycle,
+      kind: 'shock', label: shock.type, source: 1, order: current.inputs[1].length + i,
+    }));
+    events.slice(current.inputs[2].length).forEach((ev, i) => insert({
+      id: ev.id, time: ev.time, totalTime: ev.totalTime, cycle: ev.cycle,
+      kind: ev.kind, label: ev.label, detail: ev.detail, source: 2, order: current.inputs[2].length + i,
+    }));
+    current.inputs = inputs;
+    cache.current = current;
+    return current;
+  }, [medications, shockLog, events]);
+  const anchor = endId === null ? undefined : byId.get(endId);
+  let low = 0;
+  let high = items.length;
+  if (anchor) {
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (compareItems(items[mid], anchor) < 0) low = mid + 1;
+      else high = mid;
+    }
+  }
+  const anchorIndex = anchor ? low : -1;
   const end = anchorIndex < 0 ? items.length : anchorIndex + 1;
   const start = Math.max(0, end - 50);
   const visibleItems = items.slice(start, end);
@@ -84,7 +111,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
       viewport.scrollTop = viewport.scrollHeight;
     }
     pageScroll.current = null;
-  }, [items, endId]);
+  }, [medications, shockLog, events, endId]);
 
   const handleScroll = () => {
     const viewport = viewportRef.current;
