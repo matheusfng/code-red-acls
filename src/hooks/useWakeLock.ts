@@ -1,94 +1,102 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export const useWakeLock = (initiallyEnabled = false) => {
   const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
-  const [isSupported, setIsSupported] = useState(false);
+  const [isSupported] = useState(() => typeof navigator !== 'undefined' && 'wakeLock' in navigator);
   const [isEnabled, setIsEnabled] = useState(initiallyEnabled);
+  const enabledRef = useRef(initiallyEnabled);
+  const mountRef = useRef<symbol | null>(null);
+  const currentLock = useRef<WakeLockSentinel | null>(null);
+  const pendingRequest = useRef<{ mount: symbol; result: Promise<boolean> } | null>(null);
 
-  useEffect(() => {
-    setIsSupported('wakeLock' in navigator);
+  const clearWakeLock = useCallback((lock: WakeLockSentinel) => {
+    if (currentLock.current !== lock) return;
+    currentLock.current = null;
+    if (mountRef.current) setWakeLock(null);
   }, []);
 
-  const requestWakeLock = useCallback(async () => {
-    if (!isSupported || !isEnabled) return false;
-
-    try {
-      const lock = await navigator.wakeLock.request('screen');
-      setWakeLock(lock);
-      
-      // Handle wake lock release (e.g., when tab becomes hidden)
-      lock.addEventListener('release', () => {
-        setWakeLock(null);
-      });
-      
-      return true;
-    } catch (err) {
-      console.warn('Wake Lock request failed:', err);
+  const requestWakeLock = useCallback(async (): Promise<boolean> => {
+    const mount = mountRef.current;
+    if (!mount || !isSupported || !enabledRef.current || document.hidden) {
       return false;
     }
-  }, [isSupported, isEnabled]);
+    if (currentLock.current && !currentLock.current.released) return true;
 
-  const releaseWakeLock = useCallback(async () => {
-    if (wakeLock) {
+    const pending = pendingRequest.current;
+    if (pending) {
+      if (pending.mount === mount) return pending.result;
+      // After an effect restart, wait for the previous mount's request to finish.
+      await pending.result;
+      if (mountRef.current !== mount) return false;
+      return requestWakeLock();
+    }
+
+    const request = (async () => {
       try {
-        await wakeLock.release();
-        setWakeLock(null);
+        const lock = await navigator.wakeLock.request('screen');
+        if (mountRef.current !== mount || !enabledRef.current) {
+          await lock.release();
+          return false;
+        }
+        if (lock.released) return false;
+
+        currentLock.current = lock;
+        lock.addEventListener('release', () => clearWakeLock(lock), { once: true });
+        setWakeLock(lock);
         return true;
       } catch (err) {
-        console.warn('Wake Lock release failed:', err);
+        console.warn('Wake Lock request failed:', err);
         return false;
       }
-    }
-    return true;
-  }, [wakeLock]);
+    })().finally(() => {
+      pendingRequest.current = null;
+    });
 
-  const toggleWakeLock = useCallback(async (enable: boolean) => {
-    setIsEnabled(enable);
-    if (enable) {
-      return await requestWakeLock();
-    } else {
-      return await releaseWakeLock();
+    pendingRequest.current = { mount, result: request };
+    return request;
+  }, [isSupported, clearWakeLock]);
+
+  const releaseWakeLock = useCallback(async () => {
+    const lock = currentLock.current;
+    if (!lock) return true;
+
+    try {
+      await lock.release();
+      clearWakeLock(lock);
+      return true;
+    } catch (err) {
+      console.warn('Wake Lock release failed:', err);
+      return false;
     }
+  }, [clearWakeLock]);
+
+  const toggleWakeLock = useCallback((enable: boolean) => {
+    enabledRef.current = enable;
+    setIsEnabled(enable);
+    return enable ? requestWakeLock() : releaseWakeLock();
   }, [requestWakeLock, releaseWakeLock]);
 
-  // Auto-reactivate when page becomes visible
   useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (!document.hidden && isEnabled && !wakeLock) {
-        requestWakeLock();
-      }
+    mountRef.current = Symbol();
+    const reacquireWakeLock = () => {
+      void requestWakeLock();
     };
 
-    const handleFocus = () => {
-      if (isEnabled && !wakeLock) {
-        requestWakeLock();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', reacquireWakeLock);
+    window.addEventListener('focus', reacquireWakeLock);
 
     return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleFocus);
+      mountRef.current = null;
+      document.removeEventListener('visibilitychange', reacquireWakeLock);
+      window.removeEventListener('focus', reacquireWakeLock);
+      void releaseWakeLock();
     };
-  }, [isEnabled, wakeLock, requestWakeLock]);
+  }, [requestWakeLock, releaseWakeLock]);
 
   // Auto-request wake lock when enabled
   useEffect(() => {
-    if (isEnabled && !wakeLock && isSupported) {
-      requestWakeLock();
-    }
-  }, [isEnabled, wakeLock, isSupported, requestWakeLock]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (wakeLock) {
-        wakeLock.release().catch(console.warn);
-      }
-    };
-  }, [wakeLock]);
+    if (isEnabled && !wakeLock) void requestWakeLock();
+  }, [isEnabled, wakeLock, requestWakeLock]);
 
   return {
     wakeLock,

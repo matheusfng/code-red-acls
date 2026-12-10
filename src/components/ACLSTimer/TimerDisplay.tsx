@@ -30,12 +30,15 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
   heartBeat,
   compressionGuide,
 }) => {
+  // O pulso do contêiner da tela é substituído pelo pulso do contorno do cronômetro.
   return (
-    <div className="flex flex-col gap-3 text-[#f5f7fb]">
+    <div className="flex flex-col gap-3 text-[#f5f7fb] [.motion-safe\:animate-pulse:has(&)]:!animate-none">
       <div className="grid grid-cols-2 divide-x divide-[#36404c] rounded-lg border border-[#36404c] bg-[#141a22]">
         <div className="p-4">
           <p className="text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Tempo Total</p>
-          <div className="mt-1 font-mono text-3xl font-semibold leading-tight tabular-nums text-[#ff5b6e]">
+          <div className={`mt-1 font-mono text-3xl font-semibold leading-tight tabular-nums ${
+            isCycleEndingCritical ? 'text-emergency' : 'text-foreground'
+          }`}>
             {formatTime(totalSeconds)}
           </div>
         </div>
@@ -46,9 +49,14 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
       </div>
 
       <div className={`relative my-1 flex h-[200px] w-[200px] items-center justify-center self-center rounded-full border bg-[#141a22] transition-colors duration-300 ${
-        isCycleEndingCritical ? 'border-[#ff5b6e] text-[#ff5b6e] motion-safe:animate-alert-blink'
+        isCycleEndingCritical ? 'border-[#ff5b6e] text-[#ff5b6e]'
           : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
       }`}>
+        {(isCycleEndingWarning || isCycleEndingCritical) && (
+          <span aria-hidden="true" className={`pointer-events-none absolute -inset-px rounded-[inherit] border-2 border-current shadow-[0_0_12px_currentColor] motion-reduce:opacity-60 ${
+            isCycleEndingCritical ? 'motion-safe:animate-alert-blink' : 'motion-safe:animate-pulse'
+          }`} />
+        )}
         <svg className="h-48 w-48 -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
           <circle cx="96" cy="96" r="84" stroke="#303945" />
           <circle cx="96" cy="96" r="84" stroke="currentColor" strokeLinecap="round"
@@ -74,9 +82,14 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
           <p className="text-base font-semibold">Próxima Adrenalina</p>
           <p className="text-xs text-[#b9c2cf]">repetir a cada 3 a 5 min</p>
         </div>
-        <span className={`rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums transition-colors duration-300 ${
+        <span className={`relative rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
           isEpinephrineUrgent || isCycleEndingCritical ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
-        } ${isCycleEndingCritical ? 'motion-safe:animate-alert-blink' : ''}`}>{formatTime(epinephrineCountdown)}</span>
+        }`}>
+          {formatTime(epinephrineCountdown)}
+          {isCycleEndingCritical && (
+            <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-[inherit] ring-1 ring-emergency motion-safe:animate-alert-blink motion-reduce:opacity-60" />
+          )}
+        </span>
       </div>
     </div>
   );

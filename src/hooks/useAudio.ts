@@ -1,14 +1,23 @@
-import { useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef, useLayoutEffect } from 'react';
 
 interface AudioHookReturn {
   playAlert: (type: 'cycle' | 'epinephrine' | 'pulse-check' | 'metronome' | 'cycle-warning' | 'cycle-end' | 'pulse-start' | 'pulse-countdown' | 'pulse-end' | 'epi-exact' | 'epi-overdue' | 'session-start' | 'session-pause' | 'session-resume' | 'session-end') => void;
   playMetronome: () => void;
+  cancelPendingBeeps: () => void;
 }
 
 export const useAudio = (): AudioHookReturn => {
   const audioContextRef = useRef<AudioContext | null>(null);
+  const pendingBeeps = useRef(new Set<number>());
 
-  useEffect(() => {
+  const cancelPendingBeeps = useCallback(() => {
+    for (const timeout of pendingBeeps.current) {
+      window.clearTimeout(timeout);
+    }
+    pendingBeeps.current.clear();
+  }, []);
+
+  useLayoutEffect(() => {
     // Initialize audio context on first user interaction
     const initAudioContext = () => {
       if (!audioContextRef.current) {
@@ -21,13 +30,15 @@ export const useAudio = (): AudioHookReturn => {
     document.addEventListener('touchstart', initAudioContext, { once: true });
 
     return () => {
+      cancelPendingBeeps();
       document.removeEventListener('click', initAudioContext);
       document.removeEventListener('touchstart', initAudioContext);
       if (audioContextRef.current) {
         audioContextRef.current.close();
+        audioContextRef.current = null;
       }
     };
-  }, []);
+  }, [cancelPendingBeeps]);
 
   const createBeep = useCallback((frequency: number, duration: number, volume: number = 0.3) => {
     try {
@@ -111,20 +122,29 @@ export const useAudio = (): AudioHookReturn => {
       'session-end': 0.5,
     };
 
+    const beep = (duration: number) => createBeep(frequencies[type], duration, volumes[type]);
+    const scheduleBeep = (delay: number, duration: number) => {
+      const timeout = window.setTimeout(() => {
+        pendingBeeps.current.delete(timeout);
+        beep(duration);
+      }, delay);
+      pendingBeeps.current.add(timeout);
+    };
+
     // Para alertas críticos, tocar múltiplos beeps
     if (type === 'epi-overdue') {
-      createBeep(frequencies[type], 0.2, volumes[type]);
-      setTimeout(() => createBeep(frequencies[type], 0.2, volumes[type]), 300);
-      setTimeout(() => createBeep(frequencies[type], 0.2, volumes[type]), 600);
+      beep(0.2);
+      scheduleBeep(300, 0.2);
+      scheduleBeep(600, 0.2);
     } else if (type === 'cycle-end') {
-      createBeep(frequencies[type], 0.3, volumes[type]);
-      setTimeout(() => createBeep(frequencies[type], 0.3, volumes[type]), 400);
+      beep(0.3);
+      scheduleBeep(400, 0.3);
     } else if (type === 'epi-exact') {
-      createBeep(frequencies[type], 0.2, volumes[type]);
-      setTimeout(() => createBeep(frequencies[type], 0.2, volumes[type]), 250);
-      setTimeout(() => createBeep(frequencies[type], 0.3, volumes[type]), 500);
+      beep(0.2);
+      scheduleBeep(250, 0.2);
+      scheduleBeep(500, 0.3);
     } else {
-      createBeep(frequencies[type], durations[type], volumes[type]);
+      beep(durations[type]);
     }
   }, [createBeep]);
 
@@ -135,5 +155,6 @@ export const useAudio = (): AudioHookReturn => {
   return {
     playAlert,
     playMetronome,
+    cancelPendingBeeps,
   };
 };
