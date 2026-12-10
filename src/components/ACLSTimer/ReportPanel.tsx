@@ -53,6 +53,9 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
   const [crm, setCrm] = React.useState('');
   const [isExportingPdf, setIsExportingPdf] = React.useState(false);
   const exportingPdf = React.useRef(false);
+  const patientId = React.useId();
+  const physicianId = React.useId();
+  const crmId = React.useId();
 
   const exportPdf = async () => {
     if (exportingPdf.current) return;
@@ -66,8 +69,10 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
     } catch {
       toast({ title: 'Erro ao gerar PDF', description: 'Tente novamente.', variant: 'destructive' });
     } finally {
-      exportingPdf.current = false;
-      setIsExportingPdf(false);
+      setTimeout(() => {
+        exportingPdf.current = false;
+        setIsExportingPdf(false);
+      }, 800);
     }
   };
   return (
@@ -114,9 +119,18 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
               <div className="shrink-0 rounded-lg border border-slate-700 bg-[#191f28] p-3">
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">PDF do atendimento (opcional)</p>
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                  <input value={patient} onChange={e => setPatient(e.target.value)} placeholder="Paciente (ex.: iniciais)" aria-label="Paciente (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
-                  <input value={physician} onChange={e => setPhysician(e.target.value)} placeholder="Médico responsável" aria-label="Médico responsável (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
-                  <input value={crm} onChange={e => setCrm(e.target.value)} placeholder="CRM" aria-label="CRM (opcional)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={patientId} className="text-xs text-slate-300">Paciente</label>
+                    <input id={patientId} value={patient} onChange={e => setPatient(e.target.value)} placeholder="Paciente (ex.: iniciais)" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={physicianId} className="text-xs text-slate-300">Médico responsável</label>
+                    <input id={physicianId} value={physician} onChange={e => setPhysician(e.target.value)} placeholder="Médico responsável" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={crmId} className="text-xs text-slate-300">CRM</label>
+                    <input id={crmId} value={crm} onChange={e => setCrm(e.target.value)} placeholder="CRM" className="h-10 rounded-md border border-slate-700 bg-[#10141b] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]" />
+                  </div>
                 </div>
                 <p className="mt-1 text-[11px] leading-snug text-slate-400">Esses dados entram só no PDF gerado neste aparelho. O app não envia nada.</p>
                 <Button
