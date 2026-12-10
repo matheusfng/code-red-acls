@@ -88,7 +88,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
           </div>
         ))}
         <p className="text-xs leading-relaxed text-slate-400 mt-3">
-          Referência: AHA 2025 (Parte 9, ALS adulto); cálcio e bicarbonato: RCUK 2025 (circunstâncias especiais). Confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico.
+          Code Red é uma ferramenta educativa de apoio. Referência: AHA 2025 (Parte 9, ALS adulto); cálcio e bicarbonato: RCUK 2025 (circunstâncias especiais). Não substitui o julgamento clínico nem o protocolo da sua instituição; confira doses e energia do desfibrilador antes de usar. Não é dispositivo médico. Autor: Dr. Matheus Fachini Nascimento · CRM-SP 195960.
         </p>
       </CardContent>
     </Card>

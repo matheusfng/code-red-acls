@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'pro.aclstimer.app',
-  appName: 'ACLS Timer Pro',
+  appName: 'Code Red',
   webDir: 'dist',
   plugins: {
     SplashScreen: {

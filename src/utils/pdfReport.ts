@@ -63,7 +63,7 @@ export function buildSessionPdf(d: PdfData): jsPDF {
   // Cabecalho
   doc.setFontSize(16);
   doc.setFont('helvetica', 'bold');
-  doc.text('ACLS Timer Pro - Relatório do Atendimento de PCR', margin, y);
+  doc.text('Code Red - Relatório do Atendimento de PCR', margin, y);
   y += 7;
   line(`Gerado em: ${fmtDate(new Date())} às ${fmtHora(new Date())}. Documento auxiliar de documentação; revisar antes de anexar ao prontuário.`, 9);
 

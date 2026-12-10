@@ -172,7 +172,7 @@ export const ACLSTimer: React.FC = () => {
             <HeartPulse className="h-6 w-6 text-[#ff5b6e]" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">ACLS Timer <span className="text-[#ff5b6e]">Pro</span></h1>
+            <h1 className="text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span></h1>
             <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento · CRM-SP 195960</p>
           </div>
           <Button
@@ -384,7 +384,7 @@ export const ACLSTimer: React.FC = () => {
             physician,
             crm,
           });
-          doc.save(`ACLS_Timer_Pro_PCR_${new Date().toISOString().slice(0, 10)}.pdf`);
+          doc.save(`Code_Red_PCR_${new Date().toISOString().slice(0, 10)}.pdf`);
         }}
         isOpen={aiReport.showReportPanel}
         onClose={() => aiReport.setShowReportPanel(false)}
@@ -401,6 +401,7 @@ export const ACLSTimer: React.FC = () => {
         isOpen={feedback.isOpen}
         onClose={feedback.closeDialog}
         onSend={feedback.sendFeedback}
+        onSendEmail={feedback.sendFeedbackByEmail}
       />
     </>
   );

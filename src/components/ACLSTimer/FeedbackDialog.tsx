@@ -11,26 +11,33 @@ interface FeedbackDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSend: (data: FeedbackData) => void;
+  onSendEmail: (data: FeedbackData) => void;
 }
 
-export const FeedbackDialog = ({ isOpen, onClose, onSend }: FeedbackDialogProps) => {
-  const [formData, setFormData] = useState<FeedbackData>({
-    nome: '',
-    email: '',
-    tipo: 'Sugestão',
-    mensagem: ''
-  });
+const EMPTY: FeedbackData = { nome: '', email: '', tipo: 'Sugestão', mensagem: '' };
+
+export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: FeedbackDialogProps) => {
+  const [formData, setFormData] = useState<FeedbackData>(EMPTY);
+
+  const valid = formData.mensagem.trim().length > 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.nome && formData.email && formData.mensagem) {
+    if (valid) {
       onSend(formData);
-      setFormData({ nome: '', email: '', tipo: 'Sugestão', mensagem: '' });
+      setFormData(EMPTY);
+    }
+  };
+
+  const handleEmail = () => {
+    if (valid) {
+      onSendEmail(formData);
+      setFormData(EMPTY);
     }
   };
 
   const handleClose = () => {
-    setFormData({ nome: '', email: '', tipo: 'Sugestão', mensagem: '' });
+    setFormData(EMPTY);
     onClose();
   };
 
@@ -41,32 +48,32 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend }: FeedbackDialogProps)
           <DialogTitle className="text-xl font-semibold">Enviar Feedback</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="nome" className="text-base font-medium">Nome</Label>
-            <Input
-              id="nome"
-              value={formData.nome}
-              onChange={(e) => setFormData(prev => ({ ...prev, nome: e.target.value }))}
-              placeholder="Seu nome"
-              required
-            />
-          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="nome" className="text-base font-medium">Nome (opcional)</Label>
+              <Input
+                id="nome"
+                value={formData.nome}
+                onChange={(e) => setFormData(prev => ({ ...prev, nome: e.target.value }))}
+                placeholder="Seu nome"
+              />
+            </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-base font-medium">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email}
-              onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-              placeholder="seu@email.com"
-              required
-            />
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-base font-medium">Email (opcional)</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                placeholder="seu@email.com"
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
             <Label className="text-base font-medium">Tipo de Feedback</Label>
-            <Select value={formData.tipo} onValueChange={(value: FeedbackData['tipo']) => 
+            <Select value={formData.tipo} onValueChange={(value: FeedbackData['tipo']) =>
               setFormData(prev => ({ ...prev, tipo: value }))
             }>
               <SelectTrigger>
@@ -93,12 +100,19 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend }: FeedbackDialogProps)
             />
           </div>
 
-          <div className="flex gap-3 pt-4">
-            <Button type="button" variant="outline" onClick={handleClose} className="flex-1">
-              Cancelar
+          <p className="text-xs leading-snug text-muted-foreground">
+            O feedback vira uma issue pública no GitHub do projeto. Não inclua dados de paciente.
+          </p>
+
+          <div className="flex flex-col gap-2 pt-2">
+            <Button type="submit" className="w-full" disabled={!valid}>
+              Enviar pelo GitHub
             </Button>
-            <Button type="submit" className="flex-1">
-              Enviar Feedback
+            <Button type="button" variant="outline" onClick={handleEmail} className="w-full" disabled={!valid}>
+              Prefiro enviar por e-mail
+            </Button>
+            <Button type="button" variant="ghost" onClick={handleClose} className="w-full">
+              Cancelar
             </Button>
           </div>
         </form>

@@ -8,40 +8,47 @@ export interface FeedbackData {
   mensagem: string;
 }
 
+const ISSUES_URL = 'https://github.com/matheusfng/code-red-acls/issues/new';
+const FEEDBACK_EMAIL = 'matheusfnkcoal@gmail.com';
+
+const buildBody = (data: FeedbackData) => [
+  `**Tipo:** ${data.tipo}`,
+  data.nome.trim() ? `**Nome:** ${data.nome.trim()}` : null,
+  data.email.trim() ? `**Contato:** ${data.email.trim()}` : null,
+  '',
+  data.mensagem.trim(),
+  '',
+  '---',
+  '_Enviado pelo botão de feedback do Code Red_',
+].filter((l): l is string => l !== null).join('\n');
+
 export const useFeedback = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const openDialog = () => setIsOpen(true);
   const closeDialog = () => setIsOpen(false);
 
+  // Canal principal: issue pública no GitHub (sem servidor).
   const sendFeedback = (data: FeedbackData) => {
-    const emailSubject = `[ACLS Timer Pro] Feedback - ${data.tipo}`;
-    const emailBody = `
----
-FEEDBACK DO USUÁRIO
----
-
-Nome: ${data.nome}
-Email: ${data.email}
-Tipo: ${data.tipo}
-Data: ${new Date().toLocaleDateString('pt-BR')}
-
-Mensagem:
-${data.mensagem}
-
----
-Enviado via ACLS Timer Pro
-`.trim();
-
-    const mailtoLink = `mailto:aclstimerpro@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-    
-    window.open(mailtoLink, '_blank');
-    
+    const title = `[Code Red] ${data.tipo}${data.nome.trim() ? ` - ${data.nome.trim()}` : ''}`;
+    const url = `${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(buildBody(data))}`;
+    window.open(url, '_blank');
     toast({
-      title: "Feedback enviado!",
-      description: "Obrigado por nos ajudar a melhorar o ACLS Timer Pro.",
+      title: 'Abrindo o GitHub',
+      description: 'Seu feedback vira uma issue pública no repositório do Code Red. Não inclua dados de paciente.',
     });
-    
+    closeDialog();
+  };
+
+  // Alternativa: e-mail direto para o autor.
+  const sendFeedbackByEmail = (data: FeedbackData) => {
+    const subject = `[Code Red] Feedback - ${data.tipo}`;
+    const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildBody(data))}`;
+    window.open(url, '_blank');
+    toast({
+      title: 'Abrindo seu e-mail',
+      description: 'O feedback vai direto para o autor do Code Red.',
+    });
     closeDialog();
   };
 
@@ -49,6 +56,7 @@ Enviado via ACLS Timer Pro
     isOpen,
     openDialog,
     closeDialog,
-    sendFeedback
+    sendFeedback,
+    sendFeedbackByEmail,
   };
 };
