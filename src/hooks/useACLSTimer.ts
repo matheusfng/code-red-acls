@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useAudio } from './useAudio';
+import { advancePhase, beginPulseCheck } from './aclsTimerPhase';
 
 export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
 
@@ -16,32 +17,6 @@ export interface ACLSTimerState {
   outcome: PCROutcome;
   outcomeTime: Date | null;
 }
-
-const advancePhase = (prev: ACLSTimerState, elapsed: number, totalSeconds: number): ACLSTimerState => {
-  let cycleElapsed = elapsed;
-  if (prev.showPulseCheck) {
-    const remaining = prev.pulseCheckSeconds - elapsed;
-    if (remaining > 0) {
-      return { ...prev, totalSeconds, pulseCheckSeconds: remaining };
-    }
-    cycleElapsed = -remaining;
-  }
-
-  // Each full cycle includes 120 seconds followed by the 5-second check.
-  const position = prev.cycleSeconds + cycleElapsed;
-  const cyclesEnded = Math.floor((position + 5) / 125);
-  const phase = position % 125;
-  const showPulseCheck = phase >= 120;
-  return {
-    ...prev,
-    totalSeconds,
-    currentCycle: prev.currentCycle + cyclesEnded,
-    completedCycles: prev.completedCycles + cyclesEnded,
-    cycleSeconds: showPulseCheck ? 0 : phase,
-    showPulseCheck,
-    pulseCheckSeconds: showPulseCheck ? 125 - phase : 5,
-  };
-};
 
 export const useACLSTimer = () => {
   const { playAlert, cancelPendingBeeps } = useAudio();
@@ -138,12 +113,7 @@ export const useACLSTimer = () => {
     const now = elapsedNow();
     const elapsed = Math.floor((now - lastPhaseTick.current) / 1000);
     lastPhaseTick.current = now;
-    setState(prev => ({
-      ...prev,
-      cycleSeconds: prev.isRunning && !prev.showPulseCheck ? prev.cycleSeconds + elapsed : prev.cycleSeconds,
-      showPulseCheck: true,
-      pulseCheckSeconds: 5,
-    }));
+    setState(prev => beginPulseCheck(prev, elapsed));
   }, []);
 
   useEffect(() => {
