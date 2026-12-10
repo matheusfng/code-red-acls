@@ -188,7 +188,6 @@ export const ACLSTimer: React.FC = () => {
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span></h1>
-            <p className="text-xs text-muted-foreground">Dr. Matheus Fachini Nascimento · CRM-SP 195960</p>
           </div>
           <Button
             onClick={feedback.openDialog}
