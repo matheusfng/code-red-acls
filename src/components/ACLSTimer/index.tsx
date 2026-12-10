@@ -124,12 +124,12 @@ export const ACLSTimer: React.FC = () => {
   };
 
   const handleStop = (outcome?: PCROutcome) => {
-    medications.cancelPendingDoseBeeps();
+    if (!timer.stopTimer(outcome)) return;
+    medications.cancelPendingBeeps();
     if (outcome === 'RCE') timeline.addEvent('outcome', 'Desfecho: retorno da circulação espontânea (RCE)', timer.totalSeconds, timer.currentCycle);
     if (outcome === 'OBITO') timeline.addEvent('outcome', 'Desfecho: óbito', timer.totalSeconds, timer.currentCycle);
     timeline.addEvent('outcome', 'Atendimento encerrado', timer.totalSeconds, timer.currentCycle);
     setCompressionsHeld(false);
-    timer.stopTimer(outcome);
   };
 
   const handleGenerateReport = () => {
@@ -239,6 +239,7 @@ export const ACLSTimer: React.FC = () => {
               <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
                 <ControlButtons
                   isRunning={timer.isRunning}
+                  canStop={timer.startTime !== null && timer.endTime === null}
                   showPulseCheck={timer.showPulseCheck}
                   metronomeActive={metronomeActive}
                   epinephrineCount={medications.getEpinephrineCount()}

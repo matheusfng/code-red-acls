@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useAudio } from './useAudio';
 
 export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
@@ -18,7 +18,7 @@ export interface ACLSTimerState {
 }
 
 export const useACLSTimer = () => {
-  const { playAlert } = useAudio();
+  const { playAlert, cancelPendingBeeps } = useAudio();
   
   const [state, setState] = useState<ACLSTimerState>({
     isRunning: false,
@@ -37,11 +37,13 @@ export const useACLSTimer = () => {
   const lastPhaseTick = useRef(0);
   const elapsedMs = useRef(0);
   const runningSince = useRef<number | null>(null);
+  const sessionOpen = useRef(false);
 
   const elapsedNow = () => elapsedMs.current + (runningSince.current === null
     ? 0 : performance.now() - runningSince.current);
 
   const startTimer = useCallback(() => {
+    sessionOpen.current = true;
     runningSince.current ??= performance.now();
     setState(prev => ({
       ...prev,
@@ -62,6 +64,9 @@ export const useACLSTimer = () => {
   }, [playAlert]);
 
   const stopTimer = useCallback((outcome?: PCROutcome) => {
+    if (!sessionOpen.current) return false;
+    sessionOpen.current = false;
+    cancelPendingBeeps();
     elapsedMs.current = elapsedNow();
     runningSince.current = null;
     const totalSeconds = Math.floor(elapsedMs.current / 1000);
@@ -75,9 +80,12 @@ export const useACLSTimer = () => {
       outcomeTime: outcome ? new Date() : null,
     }));
     playAlert('session-end');
-  }, [playAlert]);
+    return true;
+  }, [cancelPendingBeeps, playAlert]);
 
   const resetTimer = useCallback(() => {
+    sessionOpen.current = false;
+    cancelPendingBeeps();
     lastPhaseTick.current = 0;
     elapsedMs.current = 0;
     runningSince.current = null;
@@ -94,7 +102,7 @@ export const useACLSTimer = () => {
       outcome: 'EM_ANDAMENTO',
       outcomeTime: null,
     });
-  }, []);
+  }, [cancelPendingBeeps]);
 
   const startPulseCheck = useCallback(() => {
     lastPhaseTick.current = elapsedNow();
@@ -143,7 +151,7 @@ export const useACLSTimer = () => {
   }, [state.isRunning, state.showPulseCheck]);
 
   const previousPhase = useRef(state);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const prev = previousPhase.current;
     previousPhase.current = state;
     if (!state.isRunning) return;

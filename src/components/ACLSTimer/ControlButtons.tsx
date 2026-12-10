@@ -6,6 +6,7 @@ import { ResetConfirmDialog } from './ResetConfirmDialog';
 
 interface ControlButtonsProps {
   isRunning: boolean;
+  canStop: boolean;
   showPulseCheck: boolean;
   metronomeActive: boolean;
   epinephrineCount: number;
@@ -44,6 +45,7 @@ const withHapticFeedback = (onClick: () => void): React.MouseEventHandler<HTMLBu
 
 export const ControlButtons: React.FC<ControlButtonsProps> = ({
   isRunning,
+  canStop,
   showPulseCheck,
   metronomeActive,
   epinephrineCount,
@@ -81,6 +83,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
 
   const handleResetConfirm = () => {
     onReset();
+    setShowStopDialog(false);
     setShowResetDialog(false);
   };
   return (
@@ -117,7 +120,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           className={`${buttonLayout} ${buttonMotion} relative bg-emergency text-emergency-foreground hover:bg-emergency/90 shadow-sm hover:shadow-md`}
         >
           {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
-            <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 motion-reduce:[&&]:!animate-pulse ${
+            <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 ${
               isCycleEndingCritical ? 'shadow-[0_0_24px_rgba(239,68,68,0.8)] motion-safe:animate-alert-blink'
                 : 'shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency'
             }`} />
@@ -135,6 +138,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={withHapticFeedback(handleStopClick)}
           variant="destructive"
           size="lg"
+          disabled={!canStop}
           className={`${actionStyle} ${buttonLayout} ${buttonMotion} border border-[#703843] bg-[#311D24] text-[#FFABB5] hover:bg-[#48252E]`}
         >
           <Square className="w-4 h-4" />
@@ -214,7 +218,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
 
       {/* Dialogs */}
       <StopConfirmDialog
-        open={showStopDialog}
+        open={canStop && showStopDialog}
         onOutcome={handleStopConfirm}
         onCancel={() => setShowStopDialog(false)}
       />

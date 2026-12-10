@@ -51,7 +51,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
           : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
       }`}>
         {(isCycleEndingWarning || isCycleEndingCritical) && (
-          <span aria-hidden="true" className={`pointer-events-none absolute -inset-px rounded-[inherit] border-2 border-current shadow-[0_0_12px_currentColor] motion-reduce:opacity-60 motion-reduce:[&&]:!animate-pulse ${
+          <span aria-hidden="true" className={`pointer-events-none absolute -inset-px rounded-[inherit] border-2 border-current shadow-[0_0_12px_currentColor] motion-reduce:opacity-60 ${
             isCycleEndingCritical ? 'motion-safe:animate-alert-blink' : 'motion-safe:animate-pulse'
           }`} />
         )}
@@ -85,7 +85,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         }`}>
           {formatTime(epinephrineCountdown)}
           {isCycleEndingCritical && (
-            <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-[inherit] ring-1 ring-emergency motion-safe:animate-alert-blink motion-reduce:opacity-60 motion-reduce:[&&]:!animate-pulse" />
+            <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-[inherit] ring-1 ring-emergency motion-safe:animate-alert-blink motion-reduce:opacity-60" />
           )}
         </span>
       </div>

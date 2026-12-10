@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import { useAudio } from './useAudio';
 
 export interface Medication {
@@ -21,7 +21,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
   const [shockLog, setShockLog] = useState<Shock[]>([]);
   const [lastEpinephrine, setLastEpinephrine] = useState<number | null>(null);
   const lastOverdueAlert = useRef<number | null>(null);
-  const { playAlert, cancelPendingDoseBeeps } = useAudio();
+  const { playAlert, cancelPendingBeeps } = useAudio();
 
   const addMedication = useCallback((name: string, totalTime: number) => {
     const medication: Medication = {
@@ -76,12 +76,12 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
   }, [shockLog]);
 
   const clearAll = useCallback(() => {
-    cancelPendingDoseBeeps();
+    cancelPendingBeeps();
     setMedications([]);
     setShockLog([]);
     setLastEpinephrine(null);
     lastOverdueAlert.current = null;
-  }, [cancelPendingDoseBeeps]);
+  }, [cancelPendingBeeps]);
 
   const isEpinephrineUrgent = useCallback((currentTime: number) => {
     const countdown = getEpinephrineCountdown(currentTime);
@@ -89,7 +89,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
   }, [getEpinephrineCountdown]);
 
   // Alertas de epinefrina atrasada
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!isRunning || lastEpinephrine === null) return;
     const elapsed = currentTime - lastEpinephrine;
     if (elapsed > 180 && elapsed < 300 &&
@@ -110,7 +110,7 @@ export const useMedications = (currentTime: number, isRunning: boolean) => {
     getMedicationCounts,
     getShockCounts,
     clearAll,
-    cancelPendingDoseBeeps,
+    cancelPendingBeeps,
     isEpinephrineUrgent,
   };
 };

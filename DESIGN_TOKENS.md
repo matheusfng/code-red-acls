@@ -105,7 +105,7 @@ Instrument Sans em `sans`, `title`, `body` e `label`, Wix Madefor Display em `he
 - **Foco.** `:focus-visible` global com contorno de 2 px em `ring` e afastamento de 3 px. `Button`, `Input` e `Textarea` usam anel de 2 px com afastamento de 2 px na cor `background`. Campos próprios de equipe e relatório usam anel de 1 px em `#2CCBFF`. Checklist usa anel `cyan-300` (`#67E8F9`) de 2 px, com afastamento `slate-900` de 2 px na caixa.
 - **Hover do botão base.** `default` e `destructive` reduzem o alfa do fundo a 90%, `secondary` a 80%. `outline` e `ghost` usam `secondary`/`secondary-foreground`. `link` ganha sublinhado com afastamento de 4 px.
 - **Desabilitado.** `Button` usa opacidade 50% e `pointer-events: none`. Campos `Input`/`Textarea` usam opacidade 50% e cursor `not-allowed`. A geração do relatório desabilita sua ação enquanto estiver sem dados ou em andamento.
-- **Pressão e seleção.** Controles principais habilitados usam escala 0,97 no `:active` sob `motion-safe`. Botões de medicação e procedimentos usam 0,95. A pausa de compressões sinaliza seleção com `aria-pressed` e cor âmbar. O accordion gira a seta em 180° ao abrir. A opção de desfecho amplia o botão a 1,02 e seu ícone a 1,10 no hover.
+- **Pressão e seleção.** Controles principais habilitados usam escala 0,97 no `:active` sob `motion-safe`. Botões de medicação e procedimentos usam 0,95. A pausa de compressões sinaliza seleção com `aria-pressed` e cor âmbar. O accordion gira a seta em 180° ao abrir. Sob `motion-safe`, a opção de desfecho amplia o botão a 1,02 e seu ícone a 1,10 no hover.
 
 | Controle | Fundo / texto / borda | Hover |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Instrument Sans em `sans`, `title`, `body` e `label`, Wix Madefor Display em `he
 | Reset e pulso | `#171D25` / `#C2CAD4` ou `#F5F7FB`, respectivamente / `#394451` | `#222B35`, texto branco |
 | BPM ligado | `#123441` / `#2CCBFF` / `#2CCBFF` | `#194554` |
 | Compressões pausadas | `#3A2C14` / `#F2B23E` / `#F2B23E` | `#443518` |
-| Ação de emergência | `emergency` / `primary-foreground` / sem borda | `emergency/90`. Estado urgente usa pulso e sombra vermelha de 20 px a 60%. Estado crítico usa pisca e sombra de 24 px a 80%, ambos em `rgb(239 68 68)`. |
+| Ação de emergência | `emergency` / `emergency-foreground` / sem borda. Contraste de 5,86:1 (AA). | `emergency/90` sobre `card`, com contraste de 4,97:1 (AA). O contorno urgente tem sombra vermelha de 20 px a 60% e o crítico, sombra de 24 px a 80%, ambas em `rgb(239 68 68)`. Pulso e pisca no contorno usam `motion-safe`. |
 | Ações de choque | `warning`/`warning-foreground` ou `accent`/`accent-foreground`, com borda `input` | Fundo com alfa de 90% e sombra `shadow-md` |
 
 - **Vazios.** A linha do tempo fica oculta sem registros. O resumo da sessão fica oculto sem início, término ou tempo decorrido. A revisão sem achados mostra um ícone verde e uma mensagem. Sem dados, o cartão de relatórios exibe texto auxiliar centralizado. O diálogo tem um estado vazio com ícone de arquivo e texto centralizado em `slate-400` (`#94A3B8`). A biblioteca de UI define `CommandEmpty` com padding vertical de 24 px e texto de 14 px centralizado.
