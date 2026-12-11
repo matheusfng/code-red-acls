@@ -7,6 +7,7 @@ interface ActionLogProps {
   medications: Medication[];
   shockLog: Shock[];
   events: TimelineEvent[];
+  showEmpty?: boolean;
   formatTime: (seconds: number) => string;
 }
 
@@ -43,6 +44,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
   medications,
   shockLog,
   events,
+  showEmpty = false,
   formatTime,
 }) => {
   const [endId, setEndId] = useState<string | null>(null);
@@ -112,9 +114,22 @@ export const ActionLog: React.FC<ActionLogProps> = ({
     pageScroll.current = null;
   }, [medications, shockLog, events, endId]);
 
+  const hasItems = items.length > 0;
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (following.current && viewport.clientHeight > 0) {
+        viewport.scrollTop = viewport.scrollHeight;
+      }
+    });
+    observer.observe(viewport);
+    return () => observer.disconnect();
+  }, [hasItems, showEmpty]);
+
   const handleScroll = () => {
     const viewport = viewportRef.current;
-    if (!viewport) return;
+    if (!viewport || !viewport.clientHeight) return;
     const atBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 2;
     if (atBottom && end === items.length) {
       following.current = true;
@@ -138,32 +153,32 @@ export const ActionLog: React.FC<ActionLogProps> = ({
     setEndId(nextEnd === items.length ? null : items[nextEnd - 1].id);
   };
 
-  if (items.length === 0) {
-    return null;
-  }
+  if (!hasItems && !showEmpty) return null;
 
   return (
-    <Card className="border-0 bg-[#101318] text-[#f5f7fb] shadow-none">
+    <Card className="acls-glass text-[#f5f7fb]">
       <CardHeader className="p-4 pb-2">
-        <CardTitle className="text-xl font-semibold leading-tight">Linha do Tempo</CardTitle>
+        <CardTitle className="text-xl font-semibold leading-tight">{showEmpty ? 'Eventos registrados' : 'Linha do Tempo'}</CardTitle>
       </CardHeader>
       <CardContent className="p-4 pt-0">
         {start > 0 && <button type="button" onClick={showPrevious} className="mb-2 text-sm text-[#80d6ee] underline">Ver anteriores ({start})</button>}
-        <div ref={viewportRef} onScroll={handleScroll} className="h-52 overflow-y-auto">
-          <ol className="relative space-y-2 pr-2">
+        {!hasItems && <p className="text-sm text-muted-foreground">Nenhum evento registrado.</p>}
+        <div hidden={!hasItems} ref={viewportRef} onScroll={handleScroll} className="code-red-event-viewport overflow-y-auto">
+          <ol className="acls-event-track relative space-y-2 pl-5 pr-1">
             {visibleItems.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center gap-3 rounded-md border border-[#373e48] bg-[#191d23] p-3 motion-safe:animate-fade-in"
+                data-kind={item.kind}
+                className="code-red-event relative flex items-center gap-2 rounded-md border border-[#373e48] bg-[#191d23] p-2.5 motion-safe:animate-fade-in"
               >
                 <div className="flex shrink-0 flex-col font-mono tabular-nums">
                   <span className="text-sm">{formatTime(item.totalTime)}</span>
-                  <span className="text-xs text-[#bac2ce]">{item.time.toLocaleTimeString()}</span>
+                  <span className="text-xs text-[#bac2ce]">{item.time.toLocaleTimeString('pt-BR', { hour12: false })}</span>
                   {item.cycle !== undefined && (
-                    <span className="text-[10px] uppercase tracking-wide text-[#8fa3b8]">Ciclo {item.cycle}</span>
+                    <span className="text-xs uppercase tracking-wide text-[#8fa3b8]">Ciclo {item.cycle}</span>
                   )}
                 </div>
-                <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${dotColor[item.kind]}`} />
+                <span aria-hidden="true" className={`acls-event-marker absolute top-1/2 size-2 -translate-y-1/2 rounded-full ${dotColor[item.kind]}`} />
                 <span className="min-w-0 break-words text-sm font-medium leading-5">
                   {item.label}
                   {item.detail && <span className="block text-xs font-normal text-[#bac2ce]">{item.detail}</span>}

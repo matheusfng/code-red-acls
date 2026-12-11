@@ -28,10 +28,10 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
   reportPreview,
 }) => {
   return (
-    <Card>
+    <Card className="acls-glass">
       <CardHeader>
-        <CardTitle className="text-success flex items-center gap-2">
-          <FileText className="w-5 h-5" />
+        <CardTitle className="flex items-center gap-2 text-xl font-semibold leading-tight tracking-tight">
+          <FileText aria-hidden="true" className="w-5 h-5 text-success" />
           Relatórios Médicos
         </CardTitle>
       </CardHeader>

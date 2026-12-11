@@ -28,11 +28,11 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-purple-400">Histórico da PCR</CardTitle>
+    <Card className="acls-glass">
+      <CardHeader className="p-4 pb-2">
+        <CardTitle className="text-xl font-semibold leading-tight tracking-tight">Histórico da PCR</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent className="code-red-session-summary px-4 pb-4">
         {arrestType && (
           <div className="text-sm">
             <span className="text-muted-foreground"><HeartPulse aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Tipo:</span>{' '}
@@ -66,12 +66,12 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         
         <div className="text-sm">
           <span className="text-muted-foreground"><Syringe aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Adrenalina:</span>{' '}
-          <span className="text-foreground">{epinephrineCount} doses</span>
+          <span className="text-foreground">{epinephrineCount} {epinephrineCount === 1 ? 'dose' : 'doses'}</span>
         </div>
         
         <div className="text-sm">
-          <span className="text-muted-foreground"><Zap aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Choques:</span>{' '}
-          <span className="text-foreground">{totalShocks} total</span>
+          <span className="text-muted-foreground"><Zap aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Total de choques:</span>{' '}
+          <span className="text-foreground">{totalShocks}</span>
         </div>
       </CardContent>
     </Card>

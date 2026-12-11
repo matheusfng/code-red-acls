@@ -122,6 +122,8 @@ export const ResetConfirmDialog: React.FC<ResetConfirmDialogProps> = ({
               <br />
               • Checklist marcado
               <br />
+              • Contagem de materiais
+              <br />
               <br />
               <strong>Esta ação não pode ser desfeita.</strong>
             </AlertDialogDescription>

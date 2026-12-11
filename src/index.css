@@ -1,8 +1,30 @@
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Source+Code+Pro:wght@600;700&family=Wix+Madefor+Display:wght@600;700&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  src: url("@fontsource-variable/source-code-pro/files/source-code-pro-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Wix Madefor Display";
+  src: url("@fontsource-variable/wix-madefor-display/files/wix-madefor-display-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 /* Code Red Design System - Medical Emergency Theme */
 
@@ -106,7 +128,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid #a5efff;
     outline-offset: 3px;
   }
 
@@ -241,4 +263,512 @@
   .code-red-press-shadow:enabled:hover:not(:active):not(:focus-visible) {
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 13%);
   }
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(38 58 72 / 24%), transparent 48rem),
+    #090b0e;
+}
+
+.acls-glass {
+  border: 1px solid #35404a;
+  background: linear-gradient(165deg, #1c252e, #10151b 72%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 8px 22px rgb(0 0 0 / 24%);
+}
+
+.acls-dial {
+  background: radial-gradient(ellipse at 50% 15%, #233643 0%, #141f29 45%, #0b1118 78%);
+  box-shadow: inset 0 1px 0 rgb(192 235 255 / 40%), inset 0 -2px 5px #080c11, 0 10px 24px rgb(0 0 0 / 40%);
+}
+
+.acls-dial-inner {
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.2;
+}
+
+.acls-dial-progress {
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+.acls-dial-time {
+  font-family: "Source Code Pro", monospace;
+  font-size: 48px;
+  line-height: 1;
+}
+
+.acls-control {
+  --control-tint: 158 177 196;
+  --control-text: #edf2f7;
+  --control-fill: 24%;
+  --control-edge: 46%;
+  --control-rim: 65%;
+  --control-glow: 6%;
+  --control-highlight: 21%;
+  border: 1px solid rgb(var(--control-tint) / var(--control-edge));
+  border-top-color: rgb(var(--control-tint) / var(--control-rim));
+  background: linear-gradient(180deg, rgb(var(--control-tint) / var(--control-fill)), rgb(var(--control-tint) / 5%)), #10151b;
+  color: var(--control-text);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--control-highlight)),
+    0 2px 0 #080b0f,
+    0 0 12px rgb(var(--control-tint) / var(--control-glow));
+  transition: background-color 80ms ease-out, border-color 80ms ease-out, box-shadow 80ms ease-out, transform 80ms ease-out;
+}
+
+.acls-control--primary,
+.acls-control--adrenaline,
+.acls-control--shock {
+  --control-edge: 72%;
+  --control-rim: 95%;
+  --control-glow: 24%;
+  --control-highlight: 32%;
+}
+
+.acls-control--primary {
+  --control-tint: 44 203 255;
+  --control-text: #e3f9ff;
+  --control-fill: 38%;
+}
+
+.acls-control--pause {
+  --control-tint: 182 158 244;
+  --control-text: #f2eaff;
+  --control-fill: 29%;
+  --control-edge: 58%;
+  --control-rim: 80%;
+  --control-glow: 15%;
+}
+
+.acls-control--adrenaline {
+  --control-tint: 255 179 65;
+  --control-text: #fff1d4;
+  --control-fill: 33%;
+}
+
+.acls-control--shock {
+  --control-tint: 255 91 110;
+  --control-text: #ffe8ed;
+  --control-fill: 37%;
+}
+
+.acls-control--cardioversion {
+  --control-tint: 211 137 210;
+  --control-text: #fce8fa;
+  --control-fill: 28%;
+  --control-edge: 56%;
+  --control-rim: 78%;
+  --control-glow: 14%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .acls-control:enabled:hover:not(:active) {
+    background-color: #1a222b;
+    border-color: rgb(var(--control-tint) / 90%);
+    color: var(--control-text);
+  }
+}
+
+.acls-control[aria-pressed="true"] {
+  border-color: rgb(var(--control-tint) / 100%);
+}
+
+.acls-control:focus-visible {
+  outline: 2px solid #a5efff;
+  outline-offset: 2px;
+}
+
+.acls-control:disabled {
+  opacity: 0.5;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
+}
+
+.acls-control:enabled:active {
+  --control-fill: 10%;
+  color: var(--control-text);
+  background-color: #080b0f;
+  border-color: rgb(var(--control-tint) / 70%);
+  box-shadow: inset 0 3px 9px rgb(0 0 0 / 80%), inset 0 -1px 0 rgb(var(--control-tint) / 19%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .acls-control:enabled:active {
+    transform: scale(0.95);
+  }
+}
+
+.acls-event-track::before {
+  position: absolute;
+  inset-block: 0;
+  left: 4px;
+  width: 2px;
+  background: #516375;
+  content: "";
+}
+
+.acls-event-marker {
+  left: -20px;
+  box-shadow: 0 0 0 3px #17212a;
+}
+
+/* Workspace tracks sit outside Tailwind layers. DOM order follows the columns. */
+@media (min-width: 768px) {
+  .acls-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding-block: 0.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .acls-workspace {
+    gap: 1.25rem;
+    padding-block: 0.5rem;
+  }
+}
+
+/* Scope the screen treatment to this report; preserve the existing print surface. */
+@media screen {
+  .acls-report pre.acls-report-copy.whitespace-pre-wrap {
+    background: #0d131a;
+    color: #e2ebf4;
+  }
+}
+
+/* Code Red navigation and mounted page views */
+.code-red-shell [hidden] {
+  display: none !important;
+}
+
+.code-red-shell {
+  --code-red-nav-height: 66px;
+  --code-red-nav-inset: max(0.5rem, env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.code-red-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid #364550;
+  border-radius: 999px;
+  background: #191f27;
+  box-shadow: 0 4px 16px #070b11a6;
+}
+
+.code-red-nav button,
+.code-red-categories button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid transparent;
+  color: #c4cdd8;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+
+.code-red-nav button {
+  min-height: 3.25rem;
+  padding-inline: 0.125rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.code-red-nav button > span,
+.code-red-categories button > span {
+  display: grid;
+  min-height: 1.75rem;
+  place-items: center;
+}
+
+.code-red-nav button > svg,
+.code-red-categories button > svg {
+  flex: none;
+}
+
+.code-red-nav button[aria-current='page'],
+.code-red-categories button[aria-pressed='true'] {
+  border-color: #458999;
+  background: linear-gradient(160deg, #214958, #102c37);
+  color: #91efff;
+  box-shadow: inset 0 1px 0 #99ecff46, 0 0 10px #2ccbff25;
+}
+
+.code-red-nav button:focus-visible,
+.code-red-categories button:focus-visible,
+.code-red-materials summary:focus-visible,
+.code-red-page-heading:focus-visible {
+  outline: 2px solid #91efff;
+  outline-offset: 2px;
+}
+
+.code-red-pulse {
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 40;
+  margin-inline: 1rem;
+}
+
+.code-red-page-heading {
+  font-family: "Wix Madefor Display", "Instrument Sans", sans-serif;
+  margin: 0.75rem 1rem 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.code-red-view:not([data-page='command']) .acls-workspace {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding-block: 0.75rem;
+}
+
+.code-red-section,
+.code-red-materials {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.code-red-materials {
+  margin-inline: 1rem;
+}
+
+.code-red-categories {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.code-red-categories button {
+  min-height: 3.75rem;
+  padding-inline: 0.125rem;
+  border-color: #364550;
+  border-radius: 0.5rem;
+  background: #191f27;
+  font-size: 0.75rem;
+  line-height: 0.875rem;
+  text-align: center;
+}
+
+.code-red-categories button[aria-pressed='true'] {
+  border-color: #458999;
+  background: linear-gradient(160deg, #214958, #102c37);
+}
+
+@media (max-width: 767px) {
+  html:has(.code-red-shell) {
+    scroll-padding-bottom: calc(66px + max(0.5rem, env(safe-area-inset-bottom)));
+  }
+
+  .code-red-shell {
+    padding-bottom: calc(var(--code-red-nav-height) + var(--code-red-nav-inset));
+  }
+
+  .code-red-nav {
+    position: fixed;
+    z-index: 30;
+    inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+    bottom: var(--code-red-nav-inset);
+    width: auto;
+    max-width: 26rem;
+    margin-inline: auto;
+    min-height: var(--code-red-nav-height);
+  }
+
+  .code-red-view[data-page='command'] .acls-control {
+    height: 48px;
+  }
+
+  .code-red-view[data-page='command'] .acls-dial {
+    width: 188px;
+  }
+
+  .code-red-view[data-page='command'] .acls-dial-time {
+    font-size: 43px;
+  }
+}
+
+@media (min-width: 768px) {
+  .code-red-nav {
+    flex: 0 1 28rem;
+  }
+
+  .code-red-pulse,
+  .code-red-materials {
+    margin-inline: 0;
+  }
+
+  .code-red-page-heading {
+    width: min(100%, 48rem);
+    margin-inline: auto;
+  }
+}
+
+/* Keep the primary controls in view on short landscape tablet screens. */
+@media (min-width: 768px) and (max-height: 800px) and (orientation: landscape) {
+  .code-red-view[data-page='command'] .acls-dial {
+    width: 168px;
+  }
+
+  .code-red-view[data-page='command'] .acls-dial-time {
+    font-size: 40px;
+  }
+
+  .code-red-dial-caption {
+    max-width: 6.25rem;
+    text-align: center;
+    line-height: 1.1;
+  }
+}
+
+/* Reserve room for the fixed navigation while keeping the action targets 48px. */
+@media (max-width: 767px) and (max-height: 760px) {
+  .code-red-view[data-page='command'] .code-red-command-top {
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+
+  .code-red-rhythm {
+    column-gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  .code-red-rhythm > span {
+    gap: 0.25rem;
+  }
+
+  .code-red-rhythm > span:last-child {
+    padding-inline: 0.5rem;
+  }
+
+  .code-red-timer-display {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .code-red-timer-display > .code-red-clock-stats {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .code-red-clock-stats > div + div {
+    border-inline-start: 0;
+    border-top: 1px solid #36404c;
+  }
+
+  .code-red-view[data-page='command'] .acls-dial {
+    width: 144px;
+  }
+
+  .code-red-view[data-page='command'] .acls-dial-time {
+    font-size: 34px;
+    line-height: 1;
+  }
+
+  .code-red-dial-caption {
+    max-width: 5rem;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .code-red-epi-reminder {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+
+  .code-red-epi-reminder > [role='timer'] {
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .code-red-nav button {
+    font-size: 0.8125rem;
+    line-height: 1rem;
+  }
+}
+
+.code-red-event-viewport {
+  max-height: clamp(21rem, 47dvh, 26rem);
+  scrollbar-gutter: stable;
+}
+
+.code-red-brand {
+  font-family: "Wix Madefor Display", "Instrument Sans", sans-serif;
+}
+
+/* One static inner ring, not a second progress indicator. */
+.acls-dial .acls-dial-inner {
+  opacity: 0.36;
+}
+
+.code-red-event {
+  --event-accent: #8fa3b8;
+  border-color: color-mix(in srgb, var(--event-accent) 34%, #373e48);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--event-accent) 10%, #191d23), #191d23 85%);
+}
+
+.code-red-event[data-kind='shock'] { --event-accent: #ff5b6e; }
+.code-red-event[data-kind='medication'] { --event-accent: #80d6ee; }
+.code-red-event[data-kind='compress_hold'],
+.code-red-event[data-kind='compress_resume'] { --event-accent: #f2b23e; }
+.code-red-event[data-kind='rhythm'] { --event-accent: #b48cff; }
+.code-red-event[data-kind='airway'],
+.code-red-event[data-kind='procedure'] { --event-accent: #5ec9a7; }
+.code-red-event[data-kind='outcome'] { --event-accent: #7fd08a; }
+
+.code-red-event > .acls-event-marker {
+  box-shadow: 0 0 0 3px #17212a, 0 0 9px var(--event-accent);
+}
+
+.code-red-categories button[aria-pressed='true'],
+.code-red-materials li[data-counted] button:enabled {
+  color: #d9faff;
+  border-color: #458999;
+  background: linear-gradient(160deg, #214958, #102c37);
+  box-shadow: inset 0 1px 0 #99ecff46, 0 0 10px #2ccbff25;
+}
+
+.code-red-session-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.code-red-session-summary > div {
+  min-width: 0;
+  border: 1px solid #35404a;
+  border-radius: 0.375rem;
+  background: #141a22;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+}
+.code-red-session-summary > div > span {
+  display: block;
+}
+.code-red-session-summary > div > span:first-child {
+  margin-bottom: 0.125rem;
+  font-size: 0.75rem;
+}
+.code-red-session-summary > div > span:last-child {
+  font-weight: 600;
+}
+.code-red-session-summary > div:first-child {
+  grid-column: 1 / -1;
 }

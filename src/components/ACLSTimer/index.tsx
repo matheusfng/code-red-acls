@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useACLSTimer } from '@/hooks/useACLSTimer';
 import type { PCROutcome } from '@/hooks/useACLSTimer';
 import { useMedications } from '@/hooks/useMedications';
@@ -22,8 +22,19 @@ import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
 import { useFeedback } from '@/hooks/useFeedback';
 import { useTimeline } from '@/hooks/useTimeline';
-import { HeartPulse, MessageCircle } from 'lucide-react';
+import { ClipboardList, HeartPulse, History, MessageCircle, Siren, TestTubeDiagonal } from 'lucide-react';
+import { MaterialsTally } from './MaterialsTally';
+import { materialsCatalog } from '@/utils/materialCatalog';
 import { Button } from '@/components/ui/button';
+
+const pages = [
+  { id: 'command', label: 'Comando', Icon: Siren },
+  { id: 'timeline', label: 'Linha do Tempo', Icon: History },
+  { id: 'materials', label: 'Materiais', Icon: TestTubeDiagonal },
+  { id: 'reports', label: 'Relatórios', Icon: ClipboardList },
+] as const;
+
+type Page = (typeof pages)[number]['id'];
 
 export const ACLSTimer: React.FC = () => {
   const timer = useACLSTimer();
@@ -44,6 +55,21 @@ export const ACLSTimer: React.FC = () => {
   const [compressionsHeld, setCompressionsHeld] = useState(false);
   const [teamLeader, setTeamLeader] = useState('');
   const [sessionVersion, setSessionVersion] = useState(0);
+  const [materialCounts, setMaterialCounts] = useState<Record<string, number>>({});
+
+  const [page, setPage] = useState<Page>('command');
+  const pageHeading = useRef<HTMLHeadingElement>(null);
+  const focusPageHeading = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!focusPageHeading.current) return;
+    focusPageHeading.current = false;
+    pageHeading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [page]);
+
+  const showCycleNotice = page !== 'command' && timer.isRunning &&
+    timer.isCycleEndingCritical && !timer.showPulseCheck;
 
   // Metronome effect
   useEffect(() => {
@@ -106,6 +132,7 @@ export const ACLSTimer: React.FC = () => {
     setMetronomeActive(false);
     setCompressionsHeld(false);
     setTeamLeader('');
+    setMaterialCounts({});
     setSessionVersion(version => version + 1);
     timeline.clearEvents();
   };
@@ -140,6 +167,12 @@ export const ACLSTimer: React.FC = () => {
     setCompressionsHeld(false);
   };
 
+  const handleAdjustMaterial = (item: string, change: 1 | -1) => {
+    if (!timer.endTime || timer.isRunning || (change < 0 && !materialCounts[item])) return;
+    setMaterialCounts(previous => ({ ...previous, [item]: Math.max(0, (previous[item] ?? 0) + change) }));
+    if (aiReport.report) aiReport.clearReport();
+  };
+
   const handleGenerateReport = () => {
     const reportData = {
       arrestType,
@@ -152,6 +185,9 @@ export const ACLSTimer: React.FC = () => {
       medications: medications.medications,
       shockLog: medications.shockLog,
       checkedItems,
+      materials: Object.values(materialsCatalog).flat()
+        .filter(item => materialCounts[item.id] > 0)
+        .map(({ id, name, unit }) => ({ name, unit, count: materialCounts[id] })),
     };
     
     aiReport.generateReport(reportData, timer.formatTime);
@@ -174,20 +210,21 @@ export const ACLSTimer: React.FC = () => {
   const medicationCounts = medications.getMedicationCounts();
   const { defibrillations, cardioversions } = medications.getShockCounts();
 
+
   // Verificar se há dados suficientes para gerar relatório
   const hasReportData = timer.totalSeconds > 0 || medications.medications.length > 0 || medications.shockLog.length > 0;
 
   return (
     <>
-      <div className={`mx-auto min-h-screen w-full max-w-[440px] bg-background text-foreground md:max-w-3xl md:px-6 lg:max-w-[1280px] lg:px-8 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none safe-area-pb ${
+      <div className={`code-red-shell mx-auto min-h-screen w-full max-w-[440px] text-foreground md:max-w-4xl md:px-6 lg:max-w-[1280px] lg:px-8 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none ${
         timer.isCycleEndingWarning ? 'motion-safe:animate-pulse' : ''
       }`}>
-        <header className="mx-4 flex items-center gap-3 border-b border-border py-3 md:mx-0 md:py-4">
+        <header className="mx-4 flex items-center gap-3 border-b border-border py-2 md:mx-0">
           <div aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-card">
             <HeartPulse className="h-6 w-6 text-[#ff5b6e]" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span></h1>
+            <h1 className="code-red-brand text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span></h1>
           </div>
           <Button
             onClick={feedback.openDialog}
@@ -198,172 +235,223 @@ export const ACLSTimer: React.FC = () => {
           >
             <MessageCircle className="h-4 w-4" />
           </Button>
+          <nav className="code-red-nav" aria-label="Navegação do Code Red">
+            {pages.map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={page === id ? 'page' : undefined}
+                onClick={() => {
+                  if (page === id) return;
+                  focusPageHeading.current = true;
+                  setPage(id);
+                }}
+              >
+                <Icon aria-hidden="true" size={21} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
         </header>
 
-        <div className="contents md:flex md:flex-col md:gap-4 md:py-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6 lg:py-6">
-          <div className="contents md:grid md:grid-cols-12 md:items-start md:gap-4 lg:col-span-7 lg:flex lg:flex-col lg:items-stretch lg:rounded-xl lg:border lg:border-border lg:p-5">
-            <div className="flex flex-col gap-3 px-4 py-3 md:col-span-5 md:min-w-0 md:p-0 lg:gap-4 md:[&_.rounded-full.relative]:size-[216px] lg:[&_.rounded-full.relative]:size-[240px] md:[&_.relative>svg]:size-[204px] lg:[&_.relative>svg]:size-[228px]">
-              {!arrestType && (
-                <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
-              )}
-              {arrestType && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2">
-                  <span className="inline-flex items-center gap-2 text-sm font-medium">
-                    <HeartPulse aria-hidden="true" className="h-4 w-4 text-[#ff5b6e]" />
-                    TIPO DE PARADA:
-                  </span>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#ff5b6e] bg-[#381b23] px-3 py-1 text-xs font-semibold text-[#ffd9df]">
-                    <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5b6e]" />
-                    {arrestType}
-                  </span>
-                </div>
-              )}
-              <PulseCheckAlert open={timer.showPulseCheck} pulseCheckSeconds={timer.pulseCheckSeconds} />
-              {timer.isRunning && (
-                <div className="rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-2" role="status">
-                  <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">
-                    {lastDoseTimes['Epinefrina'] !== undefined
-                      ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min (registre no botão ADRENA)`
-                      : 'Adrenalina: nenhuma dose registrada · padrão 1 mg a cada 3 a 5 min'}
-                  </span>
-                </div>
-              )}              <TimerDisplay
-                totalSeconds={timer.totalSeconds}
-                currentCycle={timer.currentCycle}
-                completedCycles={timer.completedCycles}
-                remainingCycleTime={timer.getRemainingCycleTime()}
-                formatTime={timer.formatTime}
-                isCycleEndingWarning={timer.isCycleEndingWarning}
-                isCycleEndingCritical={timer.isCycleEndingCritical}
-                metronomeActive={metronomeActive}
-                heartBeat={heartBeat}
-                compressionGuide={timer.isRunning && !timer.showPulseCheck}
-              />
-            </div>
-
-            {/* Control Panel - Professional */}
-            <div className="px-4 mb-4 md:col-span-7 md:m-0 md:min-w-0 md:p-0">
-              <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
-                <ControlButtons
-                  isRunning={timer.isRunning}
-                  canStop={timer.startTime !== null && timer.endTime === null}
-                  showPulseCheck={timer.showPulseCheck}
-                  metronomeActive={metronomeActive}
-                  epinephrineCount={medications.getEpinephrineCount()}
-                  epinephrineCountdownText={timer.formatTime(epinephrineCountdown)}
-                  defibrillationCount={defibrillations}
-                  cardioversionCount={cardioversions}
-                  isEpinephrineUrgent={isEpinephrineUrgent}
-                  isCycleEndingCritical={timer.isCycleEndingCritical}
-                  onStart={handleStart}
-                  onPause={timer.pauseTimer}
-                  onStop={handleStop}
-                  onReset={handleReset}
-                  onPulseCheck={timer.startPulseCheck}
-                  onEpinephrine={() => handleAddMedication('Epinefrina')}
-                  onDefibrillation={() => handleAddShock('Desfibrilação')}
-                  onCardioversion={() => handleAddShock('Cardioversão')}
-                  onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
-                  compressionsHeld={compressionsHeld}
-                  onToggleCompressions={handleToggleCompressions}
-                />
-              </div>
-            </div>
-
-            {/* Via aerea e procedimentos */}
-            <div className="px-4 mb-4 md:col-span-full md:m-0 md:p-0">
-              <AirwayProceduresPanel
-                key={sessionVersion}
-                isRunning={timer.isRunning}
-                teamLeader={teamLeader}
-                onLogAirway={(label) => timeline.addEvent('airway', `Via aérea: ${label}`, timer.totalSeconds, timer.currentCycle)}
-                onLogProcedure={(label) => timeline.addEvent('procedure', `Procedimento: ${label}`, timer.totalSeconds, timer.currentCycle)}
-                onSetTeamLeader={(name) => {
-                  setTeamLeader(name);
-                  timeline.addEvent('team', `Líder da equipe: ${name}`, timer.totalSeconds, timer.currentCycle);
-                }}
-              />
-            </div>
-
-            {/* Medication Panel */}
-            <div className="px-4 mb-4 md:col-span-full md:m-0 md:p-0">
-              <MedicationPanel
-                isRunning={timer.isRunning}
-                medicationCounts={medicationCounts}
-                lastDoseTimes={lastDoseTimes}
-                totalSeconds={timer.totalSeconds}
-                formatTime={timer.formatTime}
-                onAddMedication={handleAddMedication}
-              />
-            </div>
+        <div className="code-red-pulse">
+          <div className="sr-only" role="status">
+            {showCycleNotice ? 'Fim do ciclo próximo' : null}
           </div>
-          <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4 lg:col-span-5">
-            {/* Action Log */}
-            {(medications.medications.length > 0 || medications.shockLog.length > 0 || timeline.events.length > 0) && (
-              <div className="px-4 mb-4 md:m-0 md:px-0">
-                <ActionLog
-                  medications={medications.medications}
-                  shockLog={medications.shockLog}
-                  events={timeline.events}
-                  formatTime={timer.formatTime}
-                />
-              </div>
-            )}
-
-            {/* Checklist */}
-            <div className="px-4 mb-4 md:m-0 md:px-0">
-              <ChecklistPanel
-                checkedItems={checkedItems}
-                onToggleCheck={toggleCheck}
-              />
+          {showCycleNotice && (
+            <div className="flex items-center justify-between gap-2 rounded-md border border-[#ff5b6e] bg-[#311d25] px-3 py-2 text-sm font-semibold text-[#ffd9df]">
+              <span>Restante do ciclo</span>
+              <span role="timer" aria-label="Restante do ciclo" aria-live="off" className="font-mono tabular-nums">
+                {timer.formatTime(timer.getRemainingCycleTime())}
+              </span>
             </div>
-
-            {/* Revisao do atendimento (apos encerrar) */}
-            {timer.endTime && hasReportData && (
-              <div className="px-4 mb-4 md:m-0 md:px-0">
-                <DebriefPanel
-                  findings={reviewSession({
-                    arrestType,
-                    totalSeconds: timer.totalSeconds,
-                    medications: medications.medications,
-                    shockLog: medications.shockLog,
-                    events: timeline.events,
-                  })}
-                />
-              </div>
-            )}
-
-            {/* Session Summary */}
-            <div className="px-4 mb-4 md:m-0 md:px-0">
-              <SessionSummary
-                arrestType={arrestType}
-                startTime={timer.startTime}
-                endTime={timer.endTime}
-                totalSeconds={timer.totalSeconds}
-                completedCycles={timer.completedCycles}
-                epinephrineCount={medications.getEpinephrineCount()}
-                totalShocks={defibrillations + cardioversions}
-                formatTime={timer.formatTime}
-              />
-            </div>
-
-            {/* Report Actions */}
-            <div className="px-4 mb-6 md:m-0 md:px-0">
-              <ReportActions
-                hasData={hasReportData}
-                hasReport={!!aiReport.report}
-                hasGeneratedReport={!!aiReport.generatedAt}
-                isGenerating={aiReport.isGenerating}
-                onGenerateReport={handleGenerateReport}
-                onShowReport={() => aiReport.setShowReportPanel(true)}
-                onCopy={aiReport.copyToClipboard}
-                onDownload={aiReport.downloadReport}
-                reportPreview={aiReport.report}
-              />
-            </div>
-          </div>
+          )}
+          <PulseCheckAlert open={timer.showPulseCheck} pulseCheckSeconds={timer.pulseCheckSeconds} />
         </div>
 
+        <main data-page={page} className="code-red-view">
+          <h2 ref={pageHeading} tabIndex={-1} className={page === 'command' ? 'sr-only' : 'code-red-page-heading'}>
+            {pages.find(({ id }) => id === page)?.label}
+          </h2>
+          <div className="acls-workspace">
+            <div hidden={page !== 'command'} className="code-red-command contents">
+              <div className="contents md:flex md:min-w-0 md:flex-col md:gap-2">
+                <div className="code-red-command-top flex min-w-0 flex-col gap-2 px-4 py-2 md:p-0">
+                  {!arrestType && (
+                    <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
+                  )}
+                  {arrestType && (
+                    <div className="code-red-rhythm flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-1.5">
+                      <span className="inline-flex items-center gap-2 text-sm font-medium">
+                        <HeartPulse aria-hidden="true" className="h-4 w-4 text-[#ff5b6e]" />
+                        TIPO DE PARADA:
+                      </span>
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[#ff5b6e] bg-[#381b23] px-3 py-0.5 text-xs font-semibold text-[#ffd9df]">
+                        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5b6e]" />
+                        {arrestType}
+                      </span>
+                    </div>
+                  )}
+                  {timer.isRunning && (
+                    <div className="rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-1.5" role="status">
+                      <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">
+                        {lastDoseTimes['Epinefrina'] !== undefined
+                          ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min (registre no botão ADRENA)`
+                          : 'Adrenalina: nenhuma dose registrada · padrão 1 mg a cada 3 a 5 min'}
+                      </span>
+                    </div>
+                  )}
+                  <TimerDisplay
+                    totalSeconds={timer.totalSeconds}
+                    currentCycle={timer.currentCycle}
+                    completedCycles={timer.completedCycles}
+                    remainingCycleTime={timer.getRemainingCycleTime()}
+                    formatTime={timer.formatTime}
+                    isCycleEndingWarning={timer.isCycleEndingWarning}
+                    isCycleEndingCritical={timer.isCycleEndingCritical}
+                    metronomeActive={metronomeActive}
+                    heartBeat={heartBeat}
+                    compressionGuide={timer.isRunning && !timer.showPulseCheck}
+                  />
+                </div>
+
+                {/* Control Panel - Professional */}
+                <div className="px-4 mb-4 md:m-0 md:min-w-0 md:p-0">
+                  <div className="acls-glass rounded-xl p-2.5">
+                    <ControlButtons
+                      isRunning={timer.isRunning}
+                      canStop={timer.startTime !== null && timer.endTime === null}
+                      showPulseCheck={timer.showPulseCheck}
+                      metronomeActive={metronomeActive}
+                      epinephrineCount={medications.getEpinephrineCount()}
+                      epinephrineCountdownText={timer.formatTime(epinephrineCountdown)}
+                      defibrillationCount={defibrillations}
+                      cardioversionCount={cardioversions}
+                      isEpinephrineUrgent={isEpinephrineUrgent}
+                      isCycleEndingCritical={timer.isCycleEndingCritical}
+                      onStart={handleStart}
+                      onPause={timer.pauseTimer}
+                      onStop={handleStop}
+                      onReset={handleReset}
+                      onPulseCheck={timer.startPulseCheck}
+                      onEpinephrine={() => handleAddMedication('Epinefrina')}
+                      onDefibrillation={() => handleAddShock('Desfibrilação')}
+                      onCardioversion={() => handleAddShock('Cardioversão')}
+                      onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
+                      compressionsHeld={compressionsHeld}
+                      onToggleCompressions={handleToggleCompressions}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4">
+                {/* Via aerea e procedimentos */}
+                <div className="px-4 mb-4 md:m-0 md:p-0">
+                  <AirwayProceduresPanel
+                    key={sessionVersion}
+                    isRunning={timer.isRunning}
+                    teamLeader={teamLeader}
+                    onLogAirway={(label) => timeline.addEvent('airway', `Via aérea: ${label}`, timer.totalSeconds, timer.currentCycle)}
+                    onLogProcedure={(label) => timeline.addEvent('procedure', `Procedimento: ${label}`, timer.totalSeconds, timer.currentCycle)}
+                    onSetTeamLeader={(name) => {
+                      setTeamLeader(name);
+                      timeline.addEvent('team', `Líder da equipe: ${name}`, timer.totalSeconds, timer.currentCycle);
+                    }}
+                  />
+                </div>
+
+                {/* Medication Panel */}
+                <div className="px-4 mb-4 md:m-0 md:p-0">
+                  <MedicationPanel
+                    isRunning={timer.isRunning}
+                    medicationCounts={medicationCounts}
+                    lastDoseTimes={lastDoseTimes}
+                    totalSeconds={timer.totalSeconds}
+                    formatTime={timer.formatTime}
+                    onAddMedication={handleAddMedication}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="contents">
+              <section className="code-red-section" aria-label="Eventos e checklist" hidden={page !== 'timeline'}>
+                <div className="px-4 md:px-0">
+                  <ActionLog
+                    medications={medications.medications}
+                    shockLog={medications.shockLog}
+                    events={timeline.events}
+                    showEmpty
+                    formatTime={timer.formatTime}
+                  />
+                </div>
+
+                {/* Checklist */}
+                <div className="px-4 md:px-0">
+                  <ChecklistPanel
+                    checkedItems={checkedItems}
+                    onToggleCheck={toggleCheck}
+                  />
+                </div>
+              </section>
+
+              <section className="code-red-section" aria-label="Resumo e ações de relatório" hidden={page !== 'reports'}>
+                {/* Revisao do atendimento (apos encerrar) */}
+                {timer.endTime && hasReportData && (
+                  <div className="px-4 md:px-0">
+                    <DebriefPanel
+                      findings={reviewSession({
+                        arrestType,
+                        totalSeconds: timer.totalSeconds,
+                        medications: medications.medications,
+                        shockLog: medications.shockLog,
+                        events: timeline.events,
+                      })}
+                    />
+                  </div>
+                )}
+
+                {/* Session Summary */}
+                <div className="px-4 md:px-0" hidden={!timer.startTime && !timer.endTime && timer.totalSeconds === 0}>
+                  <SessionSummary
+                    arrestType={arrestType}
+                    startTime={timer.startTime}
+                    endTime={timer.endTime}
+                    totalSeconds={timer.totalSeconds}
+                    completedCycles={timer.completedCycles}
+                    epinephrineCount={medications.getEpinephrineCount()}
+                    totalShocks={defibrillations + cardioversions}
+                    formatTime={timer.formatTime}
+                  />
+                </div>
+
+                {/* Report Actions */}
+                <div className="px-4 md:px-0">
+                  <ReportActions
+                    hasData={hasReportData}
+                    hasReport={!!aiReport.report}
+                    hasGeneratedReport={!!aiReport.generatedAt}
+                    isGenerating={aiReport.isGenerating}
+                    onGenerateReport={handleGenerateReport}
+                    onShowReport={() => aiReport.setShowReportPanel(true)}
+                    onCopy={aiReport.copyToClipboard}
+                    onDownload={aiReport.downloadReport}
+                    reportPreview={aiReport.report}
+                  />
+                </div>
+              </section>
+            </div>
+
+            <div hidden={page !== 'materials'}>
+              <MaterialsTally
+                key={sessionVersion}
+                editable={!!timer.endTime && !timer.isRunning}
+                counts={materialCounts}
+                onAdjust={handleAdjustMaterial}
+              />
+            </div>
+          </div>
+        </main>
       </div>
 
       {/* Report Modal */}
