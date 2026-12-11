@@ -42,8 +42,8 @@ test('FV com choques e drogas: contagens batem com o registro (inclui amiodarona
     ],
   }, fmt, t0);
   noInvented(r, 'FV com choque');
-  assert.ok(r.includes('Epinefrina 2x'));
-  assert.ok(r.includes('Amiodarona 1x'));
+  assert.ok(r.includes('Epinefrina: 2 registros'));
+  assert.ok(r.includes('Amiodarona: 1 registro'));
   assert.ok(r.includes('Amiodarona em 05:00'));
   assert.ok(r.includes('desfibrilação 2x, cardioversão 0x'));
 });
@@ -77,6 +77,32 @@ test('Checklist marcado aparece sem prefixo', () => {
   const r = buildPCRReport({ ...base, checkedItems: { '5 Hs-Hipóxia': true, '5 Ts-Trombose': false } }, fmt, t0);
   assert.ok(r.includes('- Hipóxia'));
   assert.ok(!r.includes('Trombose'));
+});
+
+test('Materiais não são somados a toques de medicação nem viram volume administrado', () => {
+  const r = buildPCRReport({
+    ...base, completedCycles: 4,
+    medications: ['Epinefrina', 'Bicarbonato', 'Epinefrina', 'Epinefrina']
+      .map((name, i) => ({ name, time: at(i * 40), totalTime: i * 40 })),
+    materials: [
+      { name: 'Soro fisiológico 250 mL', count: 2, unit: 'bolsa' },
+      { name: 'Soro fisiológico 500 mL', count: 1, unit: 'bolsa' },
+      { name: 'Epinefrina (adrenalina)', count: 4, unit: 'ampola' },
+      { name: 'Bicarbonato', count: 1, unit: 'kit' },
+      { name: 'Bicarbonato', count: 2, unit: 'ampola' },
+      { name: 'Cálcio', count: 0, unit: 'unidade' },
+      { name: 'Ignorar', count: -1, unit: 'unidade' },
+    ],
+  }, fmt, t0);
+  const [medications, materials] = r.split('MATERIAIS ANOTADOS MANUALMENTE');
+  assert.match(medications, /Epinefrina: 3 registros; Bicarbonato: 1 registro/);
+  assert.match(materials, /Soro fisiológico 250 mL: 2 bolsas/);
+  assert.match(materials, /Soro fisiológico 500 mL: 1 bolsa/);
+  assert.match(materials, /Epinefrina \(adrenalina\): 4 ampolas/);
+  assert.match(materials, /Bicarbonato: 1 kit/);
+  assert.match(materials, /Bicarbonato: 2 ampolas/);
+  assert.doesNotMatch(medications, /(?:ampola|kit|4 registros)/);
+  assert.doesNotMatch(r, /(?:1000 mL|Ignorar:|Cálcio:)/);
 });
 
 console.log(`\n${passed} testes passaram`);

@@ -66,7 +66,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
   };
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="flex h-[94dvh] w-[calc(100%-1rem)] max-w-[440px] flex-col gap-3 overflow-hidden rounded-lg border-slate-700 bg-[#10141b] p-4 text-slate-100 md:max-w-3xl md:p-6 lg:max-w-5xl motion-reduce:animate-none [&>button]:rounded-full [&>button]:border [&>button]:border-slate-700 [&>button]:p-2">
+      <DialogContent className="acls-report flex h-[94dvh] w-[calc(100%-1rem)] max-w-[440px] flex-col gap-3 overflow-hidden rounded-lg border-slate-700 bg-[#10141b] p-4 text-slate-100 md:max-w-3xl md:p-6 lg:max-w-5xl motion-reduce:animate-none [&>button]:rounded-full [&>button]:border [&>button]:border-slate-700 [&>button]:p-2">
         <DialogHeader className="shrink-0 border-b border-slate-700 pb-3 pr-10">
           <DialogTitle className="flex items-center gap-3 text-left text-lg font-semibold tracking-tight">
             <FileText className="h-9 w-9 shrink-0 rounded-md border border-slate-700 bg-slate-800 p-2 text-[#ff5b6e]" />
@@ -92,12 +92,12 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
               )}
               {/* Report Content */}
               <div className="min-h-24 flex-1 overflow-y-auto rounded-lg">
-                <Card className="rounded-lg border-slate-700 bg-[#191f28] text-slate-100 shadow-none">
+                <Card className="acls-glass rounded-lg text-slate-100">
                   <CardHeader className="border-b border-slate-700 px-4 py-3">
                     <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-tight"><FileText aria-hidden="true" className="h-4 w-4 shrink-0" /> Evolução Médica</CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 md:p-4">
-                    <pre className="whitespace-pre-wrap break-words rounded-md border border-slate-700 bg-[#10141b] p-4 font-sans text-sm leading-relaxed text-slate-300">
+                    <pre className="acls-report-copy whitespace-pre-wrap break-words rounded-md border border-slate-700 bg-[#10141b] p-4 font-sans text-sm leading-relaxed text-slate-300">
                       {report}
                     </pre>
                   </CardContent>

@@ -28,23 +28,23 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
 }) => {
   // O pulso do contêiner da tela é substituído pelo pulso do contorno do cronômetro.
   return (
-    <div className="flex flex-col gap-3 text-[#f5f7fb] [.motion-safe\:animate-pulse:has(&)]:!animate-none">
-      <div className="grid grid-cols-2 divide-x divide-[#36404c] rounded-lg border border-[#36404c] bg-[#141a22]">
-        <div className="p-4">
+    <div className="code-red-timer-display flex flex-col gap-2 text-[#f5f7fb] [.motion-safe\:animate-pulse:has(&)]:!animate-none">
+      <div className="code-red-clock-stats grid grid-cols-2 divide-x divide-[#36404c] rounded-lg acls-glass">
+        <div className="px-3 py-2">
           <p className="text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Tempo Total</p>
-          <div className={`mt-1 font-mono text-3xl font-semibold leading-tight tabular-nums ${
+          <div className={`font-mono text-2xl font-semibold leading-tight tabular-nums ${
             isCycleEndingCritical ? 'text-emergency' : 'text-foreground'
           }`}>
             {formatTime(totalSeconds)}
           </div>
         </div>
-        <div className="flex flex-wrap items-baseline content-center justify-between gap-x-2 p-4">
+        <div className="flex flex-wrap items-baseline content-center justify-between gap-x-2 px-3 py-2">
           <span className="text-xl font-semibold text-[#2ccbff]">Ciclo {currentCycle}</span>
           <span className="text-xs text-[#b9c2cf]">{completedCycles} completos</span>
         </div>
       </div>
 
-      <div className={`relative my-1 flex h-[200px] w-[200px] items-center justify-center self-center rounded-full border bg-[#141a22] transition-colors duration-300 md:h-[216px] md:w-[216px] lg:h-[240px] lg:w-[240px] ${
+      <div className={`acls-dial relative flex aspect-square w-[208px] max-w-full items-center justify-center self-center rounded-full border transition-colors duration-300 md:w-[200px] ${
         isCycleEndingCritical ? 'border-[#ff5b6e] text-[#ff5b6e]'
           : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
       }`}>
@@ -53,10 +53,11 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             isCycleEndingCritical ? 'motion-safe:animate-alert-blink' : 'motion-safe:animate-pulse'
           }`} />
         )}
-        <svg className="h-48 w-48 -rotate-90 md:h-[204px] md:w-[204px] lg:h-[228px] lg:w-[228px]" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
+        <svg className="size-[95%] -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
           <circle cx="96" cy="96" r="84" stroke="#303945" />
+          <circle cx="96" cy="96" r="73" className="acls-dial-inner" />
           <circle cx="96" cy="96" r="84" stroke="currentColor" strokeLinecap="round"
-            className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
+            className="acls-dial-progress motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
             pathLength="120" strokeDasharray="120" strokeDashoffset={120 - Math.min(120, Math.max(0, remainingCycleTime))} />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
@@ -64,10 +65,10 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             compressionGuide ? 'cpr-heart text-[#ff5b6e]'
               : metronomeActive ? 'text-[#ff5b6e]/70' : 'text-[#677382]'
           }`} />
-          <span className={`text-5xl font-semibold leading-tight tracking-tight tabular-nums transition-colors duration-300 ${
+          <span className={`acls-dial-time font-semibold tracking-tight tabular-nums transition-colors duration-300 ${
             isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'text-[#f5f7fb]'
           }`}>{formatTime(remainingCycleTime)}</span>
-          <p className="text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Restante do Ciclo</p>
+          <p className="code-red-dial-caption text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Restante do Ciclo</p>
         </div>
       </div>
     </div>

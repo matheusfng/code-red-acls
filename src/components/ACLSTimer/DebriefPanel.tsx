@@ -11,9 +11,9 @@ interface DebriefPanelProps {
 // Educativa; nao e decisao clinica.
 export const DebriefPanel: React.FC<DebriefPanelProps> = ({ findings }) => {
   return (
-    <Card className="rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
+    <Card className="acls-glass rounded-lg text-slate-100">
       <CardHeader className="p-4 pb-2">
-        <CardTitle className="text-lg font-semibold tracking-tight">Revisão do Atendimento</CardTitle>
+        <CardTitle className="text-xl font-semibold leading-tight tracking-tight">Revisão do Atendimento</CardTitle>
         <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-slate-400">
           <CircleAlert aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           Revisão educativa feita a partir dos registros desta sessão. Interprete junto com o contexto clínico do caso.
