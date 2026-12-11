@@ -18,7 +18,7 @@ export async function shareReport(report: string) {
 
   try {
     await navigator.clipboard.writeText(text);
-    toast({ title: 'Relatório copiado', description: 'O relatório foi copiado para a área de transferência.' });
+    toast({ title: 'Relatório copiado para a área de transferência' });
   } catch {
     toast({ title: 'Erro ao compartilhar', description: 'Não foi possível copiar o relatório.', variant: 'destructive' });
   }
@@ -105,23 +105,23 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="grid shrink-0 grid-cols-2 gap-2 md:grid-cols-4">
+              <div className="code-red-report-tools grid shrink-0 grid-cols-2 gap-2 md:grid-cols-4">
                 <Button
                   onClick={onCopy}
                   variant="outline"
                   size="sm"
                   className="min-h-12 border-transparent bg-[#2ccbff] font-semibold text-slate-950 hover:bg-sky-300 hover:text-slate-950"
                 >
-                  <Copy className="w-4 h-4 mr-2" />
+                  <Copy className="w-4 h-4" />
                   Copiar
                 </Button>
                 <Button
                   onClick={onDownload}
                   variant="outline"
                   size="sm"
-                  className="min-h-12 border-[#ff5b6e] bg-[#191f28] text-[#ff8997] hover:bg-slate-800 hover:text-rose-200"
+                  className="min-h-12 border-primary bg-slate-900 text-primary hover:bg-slate-800 hover:text-primary"
                 >
-                  <Download className="w-4 h-4 mr-2" />
+                  <Download className="w-4 h-4" />
                   Download
                 </Button>
                 <Button
@@ -132,7 +132,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   size="sm"
                   className="min-h-12 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white"
                 >
-                  <Share2 className="w-4 h-4 mr-2" />
+                  <Share2 className="w-4 h-4" />
                   Compartilhar
                 </Button>
                 <Button
@@ -141,7 +141,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                   size="sm"
                   className="min-h-12 border-slate-600 bg-[#191f28] text-slate-200 hover:bg-slate-800 hover:text-white"
                 >
-                  <Mail className="w-4 h-4 mr-2" />
+                  <Mail className="w-4 h-4" />
                   Copiar para e-mail
                 </Button>
                 <Button

@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
   },
+  build: { emptyOutDir: true },
   plugins: [
     react(),
     codeRedOffline(),

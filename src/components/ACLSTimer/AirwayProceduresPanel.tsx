@@ -65,7 +65,7 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
   };
 
   return (
-    <Card className="rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
+    <Card className="acls-glass code-red-airway">
       <CardHeader className="p-4 pb-3">
         <CardTitle className="text-lg font-semibold tracking-tight">Via Aérea e Procedimentos</CardTitle>
       </CardHeader>
@@ -76,14 +76,14 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
         ].map(group => (
           <div key={group.title} className="mb-4 last:mb-0">
             <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">{group.title}</div>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {group.list.map(label => (
                 <Button
                   key={label}
                   onClick={() => logAction(label, group.onLog)}
                   variant="outline"
                   disabled={!isRunning}
-                  className="relative h-10 rounded-md border-slate-700 bg-[#181d24] px-3 text-sm font-medium text-slate-100 hover:bg-slate-800 hover:text-white motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
+                  className="code-red-key relative h-auto min-h-11 whitespace-normal px-2 text-sm font-medium leading-snug last:odd:col-span-2"
                 >
                   {label}
                   {registered[label] > 0 && <span className="absolute inset-0 inline-flex items-center justify-center gap-1 rounded-md bg-[#181d24] text-[#7fd08a]" role="status"><Check aria-hidden="true" className="h-4 w-4" /> Registrado{registered[label] > 1 ? ` (${registered[label]})` : ''}</span>}
@@ -102,13 +102,13 @@ export const AirwayProceduresPanel: React.FC<AirwayProceduresPanelProps> = ({
               onChange={e => setLeader(e.target.value)}
               placeholder="Líder da equipe"
               aria-label="Líder da equipe"
-              className="h-10 min-w-0 flex-1 rounded-md border border-slate-700 bg-[#181d24] px-3 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#2CCBFF]"
+              className="h-11 min-w-0 flex-1 rounded-md border border-[#586e89] bg-[#080e18] px-3 text-base text-slate-100 placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-[#2CCBFF]"
             />
             <Button
               onClick={registerLeader}
               variant="outline"
               disabled={!isRunning || !leader.trim()}
-              className="h-10 rounded-md border-slate-700 bg-[#181d24] px-3 text-sm font-medium text-slate-100 hover:bg-slate-800 hover:text-white"
+              className="code-red-key h-11 px-3 text-sm font-semibold"
             >
               Registrar
             </Button>

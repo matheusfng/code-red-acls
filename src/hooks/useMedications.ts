@@ -22,10 +22,10 @@ export interface Shock {
   cycle: number;
 }
 
-export const useMedications = (currentTime: number, isRunning: boolean, nextSequence: () => number) => {
-  const [medications, setMedications] = useState<Medication[]>([]);
-  const [shockLog, setShockLog] = useState<Shock[]>([]);
-  const [lastEpinephrine, setLastEpinephrine] = useState<number | null>(null);
+export const useMedications = (currentTime: number, isRunning: boolean, nextSequence: () => number, restored?: { medications: Medication[]; shockLog: Shock[] }) => {
+  const [medications, setMedications] = useState<Medication[]>(() => restored?.medications ?? []);
+  const [shockLog, setShockLog] = useState<Shock[]>(() => restored?.shockLog ?? []);
+  const [lastEpinephrine, setLastEpinephrine] = useState<number | null>(() => restored?.medications.filter(med => med.name === 'Epinefrina').at(-1)?.totalTime ?? null);
   const lastOverdueAlert = useRef<number | null>(null);
   const lastMedicationAt = useRef(new Map<string, number>());
   const lastShockAt = useRef(new Map<Shock['type'], number>());
@@ -127,6 +127,7 @@ export const useMedications = (currentTime: number, isRunning: boolean, nextSequ
     lastEpinephrine,
     addMedication,
     addShock,
+    epinephrineReminderSeconds: EPINEPHRINE_REMINDER_SECONDS,
     getEpinephrineCountdown,
     getEpinephrineCount,
     getMedicationCounts,

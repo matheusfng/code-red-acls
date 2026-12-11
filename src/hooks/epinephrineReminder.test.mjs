@@ -14,7 +14,7 @@ let stateIndex = 0, refIndex = 0, sequence = 0, clockMs = 0;
 const app = {
   useState(initial) {
     const i = stateIndex++;
-    if (!(i in state)) state[i] = initial;
+    if (!(i in state)) state[i] = typeof initial === 'function' ? initial() : initial;
     return [state[i], (next) => { state[i] = typeof next === 'function' ? next(state[i]) : next; }];
   },
   useRef(initial) { return refs[refIndex++] ?? (refs[refIndex - 1] = { current: initial }); },

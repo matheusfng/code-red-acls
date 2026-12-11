@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import type { RhythmChange } from '../utils/rhythm';
 
 export type TimelineKind =
   | 'compress_hold'
@@ -7,7 +8,8 @@ export type TimelineKind =
   | 'airway'
   | 'procedure'
   | 'team'
-  | 'outcome';
+  | 'outcome'
+  | 'suspension';
 
 export interface TimelineEvent {
   id: string;
@@ -15,20 +17,21 @@ export interface TimelineEvent {
   kind: TimelineKind;
   label: string;
   detail?: string;
+  rhythmChange?: RhythmChange;
   time: Date;
   totalTime: number;
-  cycle: number;
+  cycle?: number;
 }
 
 // Linha do tempo do atendimento: eventos clinicos registrados no aparelho,
 // com carimbo de tempo relativo (desde o inicio) e numero do ciclo.
-export const useTimeline = (nextSequence: () => number) => {
-  const [events, setEvents] = useState<TimelineEvent[]>([]);
+export const useTimeline = (nextSequence: () => number, restored?: TimelineEvent[]) => {
+  const [events, setEvents] = useState<TimelineEvent[]>(() => restored ?? []);
   const seq = useRef(0);
   const lastActionAt = useRef(new Map<string, number>());
 
   const addEvent = useCallback(
-    (kind: TimelineKind, label: string, totalTime: number, cycle: number, detail?: string) => {
+    (kind: TimelineKind, label: string, totalTime: number, cycle: number | undefined, detail?: string, rhythmChange?: RhythmChange) => {
       if (kind === 'airway' || kind === 'procedure') {
         const key = `${kind}:${label}`;
         const now = performance.now();
@@ -43,6 +46,7 @@ export const useTimeline = (nextSequence: () => number) => {
         kind,
         label,
         detail,
+        rhythmChange,
         time: new Date(),
         totalTime,
         cycle,

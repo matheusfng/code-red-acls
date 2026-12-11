@@ -37,7 +37,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
   onAddMedication,
 }) => {
   return (
-    <Card className="rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
+    <Card className="acls-glass code-red-medications">
       <CardHeader className="p-4 pb-3">
         <CardTitle className="text-lg font-semibold tracking-tight">Medicações Rápidas</CardTitle>
       </CardHeader>
@@ -55,9 +55,9 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                   onClick={() => onAddMedication(label)}
                   variant="outline"
                   disabled={!isRunning}
-                  className="h-auto min-h-14 min-w-0 justify-start gap-2 rounded-md border-slate-700 bg-[#181d24] px-2.5 py-3 text-left text-slate-100 hover:bg-slate-800 hover:text-white motion-safe:transition-transform motion-safe:active:scale-95 motion-reduce:transition-none"
+                  className="code-red-key h-auto min-h-14 min-w-0 justify-start gap-1.5 md:gap-2 px-2 py-3 text-left"
                 >
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0 text-cyan-300">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0 text-[#c6acff]">
                     <rect x="5" y="5" width="14" height="15" rx="3" />
                     <path d="M8 3h8M12 9v7m-3.5-3.5h7" />
                   </svg>
@@ -69,7 +69,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                       const interval = MEDICATIONS[key].interval;
                       const wait = interval !== null && interval !== undefined ? interval - since : 0;
                       return (
-                        <div className="mt-1 text-[11px] leading-snug text-slate-400 whitespace-normal">
+                        <div className="mt-1 text-xs leading-snug text-slate-300 whitespace-normal">
                           Última há {formatTime(since)}
                           {wait > 0 && <span className="text-[#f2b23e]"> · aguarde {formatTime(wait)}</span>}
                         </div>

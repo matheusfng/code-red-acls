@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { observeBrowserSuspension } from './browserSuspension.ts';
+const doc = new EventTarget(), win = new EventTarget(), entries = [];
+let clock = 0, running = false;
+const reset = observeBrowserSuspension(doc, win, () => running, (...args) => entries.push(args), () => clock);
+const page = (name, persisted) => win.dispatchEvent(Object.assign(new Event(name), { persisted }));
+const event = name => doc.dispatchEvent(new Event(name));
+event('freeze'); clock = 1; event('resume'); assert.deepEqual(entries, []);
+running = true; event('visibilitychange'); clock = 2; event('visibilitychange'); page('pagehide', false); page('pageshow', false); assert.deepEqual(entries, []);
+clock = 10; event('freeze'); clock = 30; page('pagehide', true); clock = 250020; event('resume'); page('pageshow', true);
+assert.deepEqual(entries, [[10, 250020]]);
+clock = 300000; page('pagehide', true); clock = 300500; page('pageshow', true); assert.deepEqual(entries.at(-1), [300000, 300500]);
+clock = 320000; event('freeze'); clock = 200; event('resume'); assert.equal(entries.length, 2);
+reset(); event('freeze'); event('resume'); assert.equal(entries.length, 2);
+console.log('ok - suspensão do navegador registrada uma vez, sem supor suspensão só por aba oculta');

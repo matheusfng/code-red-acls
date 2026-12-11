@@ -8,6 +8,7 @@ interface ActionLogProps {
   shockLog: Shock[];
   events: TimelineEvent[];
   showEmpty?: boolean;
+  compact?: boolean;
   formatTime: (seconds: number) => string;
 }
 
@@ -35,6 +36,7 @@ const dotColor: Record<Item['kind'], string> = {
   procedure: 'bg-[#5ec9a7]',
   team: 'bg-[#8fa3b8]',
   outcome: 'bg-[#7fd08a]',
+  suspension: 'bg-[#e8c377]',
 };
 
 // Linha do tempo do atendimento. Cada item: tempo desde o inicio, hora do
@@ -45,6 +47,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
   shockLog,
   events,
   showEmpty = false,
+  compact = false,
   formatTime,
 }) => {
   const [endId, setEndId] = useState<string | null>(null);
@@ -136,7 +139,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
       setEndId(null);
     } else {
       following.current = false;
-      if (endId === null && items.length) setEndId(items[items.length - 1].id);
+      if (!compact && endId === null && items.length) setEndId(items[items.length - 1].id);
     }
   };
 
@@ -156,30 +159,30 @@ export const ActionLog: React.FC<ActionLogProps> = ({
   if (!hasItems && !showEmpty) return null;
 
   return (
-    <Card className="acls-glass text-[#f5f7fb]">
+    <Card className="acls-glass code-red-events">
       <CardHeader className="p-4 pb-2">
-        <CardTitle className="text-xl font-semibold leading-tight">{showEmpty ? 'Eventos registrados' : 'Linha do Tempo'}</CardTitle>
+        <CardTitle className="text-xl font-semibold leading-tight">{showEmpty && !compact ? 'Eventos registrados' : 'Linha do Tempo'}</CardTitle>
       </CardHeader>
       <CardContent className="p-4 pt-0">
-        {start > 0 && <button type="button" onClick={showPrevious} className="mb-2 text-sm text-[#80d6ee] underline">Ver anteriores ({start})</button>}
-        {!hasItems && <p className="text-sm text-muted-foreground">Nenhum evento registrado.</p>}
-        <div hidden={!hasItems} ref={viewportRef} onScroll={handleScroll} className="code-red-event-viewport overflow-y-auto">
+        {!compact && start > 0 && <button type="button" onClick={showPrevious} className="mb-2 text-sm text-[#80d6ee] underline">Ver anteriores ({start})</button>}
+        {!hasItems && <p className="code-red-empty text-sm text-muted-foreground">Nenhum evento registrado.</p>}
+        <div hidden={!hasItems} ref={viewportRef} onScroll={handleScroll} tabIndex={hasItems ? 0 : undefined} aria-label={compact ? "Eventos recentes em ordem cronológica" : "Histórico completo em ordem cronológica"} role="region" className="code-red-event-viewport overflow-y-auto">
           <ol className="acls-event-track relative space-y-2 pl-5 pr-1">
             {visibleItems.map((item) => (
               <li
                 key={item.id}
                 data-kind={item.kind}
-                className="code-red-event relative flex items-center gap-2 rounded-md border border-[#373e48] bg-[#191d23] p-2.5 motion-safe:animate-fade-in"
+                className="code-red-event relative flex items-center gap-3 rounded-md border p-2.5 md:p-3 motion-safe:animate-fade-in"
               >
-                <div className="flex shrink-0 flex-col font-mono tabular-nums">
+                <div className="code-red-event-time flex shrink-0 flex-col font-mono tabular-nums">
                   <span className="text-sm">{formatTime(item.totalTime)}</span>
                   <span className="text-xs text-[#bac2ce]">{item.time.toLocaleTimeString('pt-BR', { hour12: false })}</span>
                   {item.cycle !== undefined && (
-                    <span className="text-xs uppercase tracking-wide text-[#8fa3b8]">Ciclo {item.cycle}</span>
+                    <span className="text-xs uppercase tracking-wide text-[#aebed3]">Ciclo {item.cycle}</span>
                   )}
                 </div>
                 <span aria-hidden="true" className={`acls-event-marker absolute top-1/2 size-2 -translate-y-1/2 rounded-full ${dotColor[item.kind]}`} />
-                <span className="min-w-0 break-words text-sm font-medium leading-5">
+                <span className="min-w-0 break-words text-sm font-semibold leading-5">
                   {item.label}
                   {item.detail && <span className="block text-xs font-normal text-[#bac2ce]">{item.detail}</span>}
                 </span>
@@ -187,7 +190,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
             ))}
           </ol>
         </div>
-        {end < items.length && <button type="button" onClick={showNext} className="mt-2 text-sm text-[#80d6ee] underline">Ver mais recentes ({items.length - end})</button>}
+        {!compact && end < items.length && <button type="button" onClick={showNext} className="mt-2 text-sm text-[#80d6ee] underline">Ver mais recentes ({items.length - end})</button>}
       </CardContent>
     </Card>
   );

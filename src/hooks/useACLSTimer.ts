@@ -18,10 +18,10 @@ export interface ACLSTimerState {
   outcomeTime: Date | null;
 }
 
-export const useACLSTimer = () => {
+export const useACLSTimer = (restored?: ACLSTimerState) => {
   const { playAlert, cancelPendingBeeps } = useAudio();
   
-  const [state, setState] = useState<ACLSTimerState>({
+  const [state, setState] = useState<ACLSTimerState>(() => restored ?? ({
     isRunning: false,
     totalSeconds: 0,
     cycleSeconds: 0,
@@ -33,12 +33,12 @@ export const useACLSTimer = () => {
     pulseCheckSeconds: 5,
     outcome: 'EM_ANDAMENTO',
     outcomeTime: null,
-  });
+  }));
 
-  const lastPhaseTick = useRef(0);
-  const elapsedMs = useRef(0);
-  const runningSince = useRef<number | null>(null);
-  const sessionOpen = useRef(false);
+  const lastPhaseTick = useRef((restored?.totalSeconds ?? 0) * 1000);
+  const elapsedMs = useRef(lastPhaseTick.current);
+  const runningSince = useRef<number | null>(restored?.isRunning ? performance.now() : null);
+  const sessionOpen = useRef(!!restored?.startTime && !restored.endTime);
 
   const elapsedNow = () => elapsedMs.current + (runningSince.current === null
     ? 0 : performance.now() - runningSince.current);
@@ -150,6 +150,9 @@ export const useACLSTimer = () => {
     }
   }, [state, playAlert]);
 
+  const getElapsedSeconds = useCallback(() => Math.floor((elapsedMs.current + (runningSince.current === null
+    ? 0 : performance.now() - runningSince.current)) / 1000), []);
+
   const formatTime = useCallback((seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -170,6 +173,7 @@ export const useACLSTimer = () => {
     stopTimer,
     resetTimer,
     startPulseCheck,
+    getElapsedSeconds,
     formatTime,
     getRemainingCycleTime,
     isCycleEndingWarning,

@@ -14,7 +14,6 @@ interface ControlButtonsProps {
   defibrillationCount: number;
   cardioversionCount: number;
   isEpinephrineUrgent: boolean;
-  isCycleEndingCritical: boolean;
   onStart: () => void;
   onPause: () => void;
   onStop: (outcome?: PCROutcome) => void;
@@ -52,7 +51,6 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   defibrillationCount,
   cardioversionCount,
   isEpinephrineUrgent,
-  isCycleEndingCritical,
   onStart,
   onPause,
   onStop,
@@ -105,7 +103,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={withHapticFeedback(isRunning ? onPause : onStart)}
           variant={isRunning ? "secondary" : "default"}
           size="lg"
-          disabled={showPulseCheck}
+          disabled={showPulseCheck && (import.meta.env.MODE !== 'simulacao' || isRunning)}
           className={`${buttonLayout} ${isRunning ? 'acls-control--pause' : 'acls-control--primary'}`}
         >
           {isRunning ? (
@@ -116,7 +114,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           ) : (
             <>
               <Play className="w-5 h-5 md:w-6 md:h-6" />
-              INICIAR
+              {canStop && import.meta.env.MODE === 'simulacao' ? 'RETOMAR' : 'INICIAR'}
             </>
           )}
         </Button>
@@ -129,11 +127,8 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
             disabled={!isRunning}
             className={`${buttonLayout} acls-control--adrenaline relative w-full`}
           >
-            {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
-              <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 ${
-                isCycleEndingCritical ? 'shadow-[0_0_24px_rgba(239,68,68,0.8)] motion-safe:animate-alert-blink'
-                  : 'shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency'
-              }`} />
+            {isRunning && isEpinephrineUrgent && (
+              <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 shadow-[0_0_20px_rgba(239,68,68,0.6)] motion-safe:animate-pulse-emergency`} />
             )}
             <Syringe aria-hidden="true" className="h-5 w-5 shrink-0" />
             <div className="leading-tight">
@@ -141,16 +136,14 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
             </div>
           </Button>
           <div className={`code-red-epi-reminder flex min-h-10 flex-wrap items-center justify-between gap-1 rounded-md border px-2 py-1 text-center motion-safe:transition-colors ${
-            isEpinephrineUrgent || isCycleEndingCritical ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
+            isEpinephrineUrgent ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
           }`}>
             <p className="text-xs font-semibold text-foreground">Lembrete</p>
             <span role="timer" aria-label="Lembrete de adrenalina" aria-live="off" className={`relative shrink-0 rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
-              isEpinephrineUrgent || isCycleEndingCritical ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
+              isEpinephrineUrgent ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
             }`}>
               {epinephrineCountdownText}
-              {isCycleEndingCritical && (
-                <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-[inherit] ring-1 ring-emergency motion-safe:animate-alert-blink motion-reduce:opacity-60" />
-              )}
+
             </span>
           </div>
         </div>

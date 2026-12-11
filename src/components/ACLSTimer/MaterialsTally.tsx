@@ -40,23 +40,23 @@ export function MaterialsTally({ editable, counts, onAdjust }: MaterialsTallyPro
           </button>
         ))}
       </div>
-      <ul className="space-y-2" aria-label={category.label}>
+      <ul className="code-red-items" aria-label={category.label}>
         {category.items.map(item => {
           const count = counts[item.id] ?? 0;
           const label = item.unit === 'ampola' || item.unit === 'kit' ? `${item.name} (${item.unit})` : item.name;
           const volume = item.name.match(/^(.*) (\d+ mL)$/);
           return (
-            <li key={item.id} data-counted={count > 0 || undefined} className="acls-glass flex items-center justify-between gap-2 rounded-lg px-3 py-2">
-              <span className="min-w-0 text-sm font-medium">
+            <li key={item.id} data-counted={count > 0 || undefined} className="flex items-center justify-between gap-2 rounded-md border px-3 py-2">
+              <span className="min-w-0 break-words text-sm font-semibold">
                 {volume ? <>{volume[1]}{' '}<span className="block whitespace-nowrap text-xs text-muted-foreground">{volume[2]}</span></> : item.name}
                 {item.unit !== 'unidade' && <span className="block text-xs text-muted-foreground">{item.unit === 'ampola' ? 'Ampola' : item.unit === 'kit' ? 'Kit' : 'Bolsa'}</span>}
               </span>
               <div className="flex shrink-0 items-center gap-2">
-                <Button type="button" variant="outline" size="icon" className="h-11 w-11" aria-label={`Diminuir ${label}`} disabled={!editable || count === 0} onClick={() => onAdjust(item.id, -1)}>
+                <Button type="button" variant="outline" size="icon" className="code-red-key h-11 w-11" aria-label={`Diminuir ${label}`} disabled={!editable || count === 0} onClick={() => onAdjust(item.id, -1)}>
                   <Minus size={16} aria-hidden="true" />
                 </Button>
-                <span className="min-w-6 text-center font-mono tabular-nums" aria-live="polite">{count}</span>
-                <Button type="button" variant="outline" size="icon" className="h-11 w-11" aria-label={`Aumentar ${label}`} disabled={!editable} onClick={() => onAdjust(item.id, 1)}>
+                <span className="min-w-6 text-center font-mono text-lg font-semibold tabular-nums" aria-live="polite">{count}</span>
+                <Button type="button" variant="outline" size="icon" className="code-red-key h-11 w-11" aria-label={`Aumentar ${label}`} disabled={!editable} onClick={() => onAdjust(item.id, 1)}>
                   <Plus size={16} aria-hidden="true" />
                 </Button>
               </div>
@@ -65,7 +65,7 @@ export function MaterialsTally({ editable, counts, onAdjust }: MaterialsTallyPro
         })}
       </ul>
       <details className="acls-glass rounded-lg">
-        <summary className="cursor-pointer px-3 py-3 text-sm font-semibold">
+        <summary className="cursor-pointer px-4 py-4 text-sm font-semibold">
           Revisar contagem · <span aria-live="polite">{total} {total === 1 ? 'item' : 'itens'}</span>
         </summary>
         {selected.length ? (

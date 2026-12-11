@@ -105,4 +105,28 @@ test('Materiais não são somados a toques de medicação nem viram volume admin
   assert.doesNotMatch(r, /(?:1000 mL|Ignorar:|Cálcio:)/);
 });
 
+test('Ritmos manuais mantêm início e ordem das duas transições', () => {
+  const draft = buildPCRReport({ ...base, arrestType: 'Assistolia', rhythmChanges: [
+    { previous: 'Assistolia', next: 'FV/TV sem pulso', totalTime: 30, time: at(30), cycle: 1 },
+    { previous: 'FV/TV sem pulso', next: 'Assistolia', totalTime: 130, time: at(130), cycle: 2 },
+  ] }, fmt, t0);
+  assert.match(draft, /Ritmo\/tipo selecionado: Assistolia/);
+  assert.match(draft, /Assistolia → FV\/TV sem pulso em 00:30 .*ciclo 1/);
+  assert.match(draft, /FV\/TV sem pulso → Assistolia em 02:10 .*ciclo 2/);
+  assert.ok(draft.indexOf('em 00:30') < draft.indexOf('em 02:10'));
+  assert.doesNotMatch(buildPCRReport(base, fmt, t0), /→/);
+});
+
+test('Troca informa estado real da checagem, sem inferir compressões', () => {
+  const draft = buildPCRReport({ ...base, rhythmChanges: [
+    { previous: 'Assistolia', next: 'AESP', pulseCheck: false, totalTime: 5, cycle: 1, time: at(5) },
+    { previous: 'AESP', next: 'Bradicardia severa', pulseCheck: true, totalTime: 9, cycle: 1, time: at(9) },
+    { previous: 'Bradicardia severa', next: 'Assistolia', totalTime: 15, cycle: 1, time: at(15) },
+  ] }, fmt, t0);
+  const rows = draft.split('\n').filter(line => line.includes(' → '));
+  assert.match(rows[0], /em 00:05 .*fora da checagem de pulso$/);
+  assert.match(rows[1], /em 00:09 .*durante a checagem de pulso$/);
+  assert.doesNotMatch(rows[2], /checagem/);
+});
+
 console.log(`\n${passed} testes passaram`);

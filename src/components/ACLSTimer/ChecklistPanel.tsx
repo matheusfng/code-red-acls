@@ -62,7 +62,7 @@ export const ChecklistPanel: React.FC<ChecklistPanelProps> = ({
     .map(category => category.category);
 
   return (
-    <Card className="rounded-xl border-slate-700 bg-[#191e26] text-[#f5f7fb]">
+    <Card className="acls-glass code-red-checklist">
       <CardHeader className="space-y-1 p-4">
         <CardTitle className="text-xl font-semibold leading-tight">Checklist - 5 Hs e 5 Ts da PCR</CardTitle>
         <p className="text-sm leading-5 text-slate-300">
@@ -81,12 +81,12 @@ export const ChecklistPanel: React.FC<ChecklistPanelProps> = ({
             
             return (
               <AccordionItem key={catIndex} value={category.category} className="border-0">
-                <AccordionTrigger className="rounded-sm py-2 text-slate-300 hover:no-underline focus-visible:ring-2 focus-visible:ring-cyan-300">
+                <AccordionTrigger className="code-red-key min-h-11 px-3 py-2 hover:no-underline focus-visible:ring-2 focus-visible:ring-cyan-300">
                   <div className="flex items-center justify-between w-full mr-3">
                     <span className="text-xs font-semibold uppercase tracking-wide">
                       {category.category}
                     </span>
-                    <div className={`rounded px-2 py-1 text-xs font-medium tabular-nums transition-colors duration-300 ${
+                    <div className={`rounded px-2 py-1 text-xs font-medium tabular-nums transition-colors duration-150 ${
                       checkedCount > 0 
                         ? 'bg-cyan-950 text-cyan-200' 
                         : 'bg-slate-700 text-slate-200'
@@ -95,7 +95,7 @@ export const ChecklistPanel: React.FC<ChecklistPanelProps> = ({
                     </div>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="pb-0">
+                <AccordionContent className="pt-2 pb-0">
                   <div className="space-y-1">
                     {category.items.map((item, itemIndex) => {
                       const itemKey = `${category.category}-${item.name}`;

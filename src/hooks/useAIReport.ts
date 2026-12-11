@@ -6,12 +6,13 @@ import type { ReportData } from '@/utils/pcrReport';
 
 export type { PCROutcome, ReportData } from '@/utils/pcrReport';
 
-export const useAIReport = () => {
+export const useAIReport = (reportSource: string) => {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [generated, setGenerated] = useState<{ report: string; generatedAt: Date } | null>(null);
+  const [generated, setGenerated] = useState<{ report: string; generatedAt: Date; source: string } | null>(null);
   const [generationError, setGenerationError] = useState('');
-  const report = generated?.report ?? generationError;
-  const generatedAt = generated?.generatedAt ?? null;
+  const isStale = generated !== null && generated.source !== reportSource;
+  const report = isStale ? '' : generated?.report ?? generationError;
+  const generatedAt = isStale ? null : generated?.generatedAt ?? null;
   const [showReportPanel, setShowReportPanel] = useState(false);
 
   const generateReport = useCallback((data: ReportData, formatTime: (seconds: number) => string) => {
@@ -21,7 +22,7 @@ export const useAIReport = () => {
     try {
       const now = new Date();
       const report = buildPCRReport(data, formatTime, now);
-      setGenerated({ report, generatedAt: now });
+      setGenerated({ report, generatedAt: now, source: reportSource });
       
     } catch (error) {
       console.error('Erro ao gerar relatório:', error);
@@ -35,7 +36,7 @@ export const useAIReport = () => {
     } finally {
       setIsGenerating(false);
     }
-  }, []);
+  }, [reportSource]);
 
   const downloadReport = useCallback(() => {
     if (!report) return;
@@ -53,8 +54,7 @@ export const useAIReport = () => {
       URL.revokeObjectURL(url);
       
       toast({
-        title: "Download concluído",
-        description: "Relatório salvo com sucesso",
+        title: "Download do relatório iniciado",
       });
     } catch (error) {
       toast({
@@ -116,6 +116,7 @@ export const useAIReport = () => {
 
   return {
     isGenerating,
+    isStale,
     report,
     generatedAt,
     showReportPanel,

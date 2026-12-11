@@ -1,3 +1,4 @@
+import { formatRhythmChange, type RhythmChange } from './rhythm.ts';
 import { formatMaterialQuantity, type MaterialUnit } from './materialCatalog.ts';
 
 // Monta o rascunho da evolução da PCR usando SOMENTE o que foi registrado no app.
@@ -7,6 +8,7 @@ export type PCROutcome = 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
 
 export interface ReportData {
   arrestType: string;
+  rhythmChanges?: ReadonlyArray<RhythmChange & { totalTime: number; cycle: number; time: Date }>;
   startTime: Date | null;
   endTime: Date | null;
   totalSeconds: number;
@@ -55,6 +57,17 @@ export function buildPCRReport(
   lines.push(`- Tempo total registrado: ${formatTime(data.totalSeconds)}`);
   lines.push(`- Ciclos de 2 minutos completos: ${data.completedCycles}`);
   lines.push('');
+
+  if (data.rhythmChanges?.length) {
+    lines.push('REGISTROS MANUAIS DE RITMO');
+    for (const change of data.rhythmChanges) {
+      const clock = change.time.toLocaleTimeString('pt-BR', { hour12: false });
+      const context = change.pulseCheck === undefined ? '' :
+        change.pulseCheck ? ' · durante a checagem de pulso' : ' · fora da checagem de pulso';
+      lines.push(`- Ritmo: ${formatRhythmChange(change)} em ${formatTime(change.totalTime)} (${clock}, ciclo ${change.cycle})${context}`);
+    }
+    lines.push('');
+  }
 
   lines.push('MEDICAÇÕES REGISTRADAS');
   if (data.medications.length === 0) {

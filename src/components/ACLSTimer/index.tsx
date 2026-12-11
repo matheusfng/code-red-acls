@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useACLSTimer } from '@/hooks/useACLSTimer';
 import type { PCROutcome } from '@/hooks/useACLSTimer';
 import { useMedications } from '@/hooks/useMedications';
@@ -13,7 +13,8 @@ import { MedicationPanel } from './MedicationPanel';
 import { AirwayProceduresPanel } from './AirwayProceduresPanel';
 import { ActionLog } from './ActionLog';
 import { ChecklistPanel } from './ChecklistPanel';
-import { ArrestTypeSelector } from './ArrestTypeSelector';
+import { ArrestTypeSelector, CurrentRhythm } from './ArrestTypeSelector';
+import { createRhythmChange, formatRhythmChange, getRhythmHistory, type Rhythm } from '@/utils/rhythm';
 import { SessionSummary } from './SessionSummary';
 import { DebriefPanel } from './DebriefPanel';
 import { reviewSession } from '@/utils/debrief';
@@ -22,10 +23,13 @@ import { ReportPanel } from './ReportPanel';
 import { FeedbackDialog } from './FeedbackDialog';
 import { useFeedback } from '@/hooks/useFeedback';
 import { useTimeline } from '@/hooks/useTimeline';
+import { observeBrowserSuspension } from '@/utils/browserSuspension';
 import { ClipboardList, HeartPulse, History, MessageCircle, Siren, TestTubeDiagonal } from 'lucide-react';
 import { MaterialsTally } from './MaterialsTally';
 import { materialsCatalog } from '@/utils/materialCatalog';
 import { Button } from '@/components/ui/button';
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { clearSimulationSnapshot, readSimulationSnapshot, recoveryEnabled, saveSimulationSnapshot, type SimulationSnapshot } from '@/utils/simulationRecovery';
 
 const pages = [
   { id: 'command', label: 'Comando', Icon: Siren },
@@ -37,27 +41,88 @@ const pages = [
 type Page = (typeof pages)[number]['id'];
 
 export const ACLSTimer: React.FC = () => {
-  const timer = useACLSTimer();
-  const sequence = useRef(0);
+  const [snapshot] = useState(readSimulationSnapshot);
+  const [choice, setChoice] = useState<'recover' | 'end' | null>(null);
+  const recoveryTitle = useRef<HTMLHeadingElement>(null);
+  if (snapshot && !choice) return (
+    <AlertDialog open>
+      <AlertDialogContent className="max-w-[min(92vw,30rem)] rounded-xl bg-[#101b2b] motion-reduce:!animate-none"
+        onOpenAutoFocus={event => { event.preventDefault(); recoveryTitle.current?.focus(); }}>
+        <AlertDialogHeader className="text-left">
+          <AlertDialogTitle ref={recoveryTitle} tabIndex={-1} className="outline-none">Recuperar treino interrompido?</AlertDialogTitle>
+          <AlertDialogDescription className="text-slate-300">
+            Última gravação às {snapshot.savedAt.toLocaleTimeString('pt-BR')}, com {Math.floor(snapshot.timer.totalSeconds / 60)} min e {snapshot.timer.totalSeconds % 60} s registrados. Nenhum relógio está rodando. Você pode recuperar em pausa ou encerrar e revisar os registros. O tempo em que a página ficou fechada não é somado.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="gap-2 sm:space-x-0">
+          <Button variant="outline" onClick={() => { clearSimulationSnapshot(); setChoice('end'); }}>Encerrar treino</Button>
+          <Button onClick={() => setChoice('recover')}>Recuperar em pausa</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+  return <TimerSession restored={snapshot ?? undefined} ended={choice === 'end'} />;
+};
+
+const TimerSession: React.FC<{ restored?: SimulationSnapshot; ended: boolean }> = ({ restored, ended }) => {
+  const timer = useACLSTimer(restored ? {
+    ...restored.timer,
+    isRunning: false,
+    endTime: ended ? restored.savedAt : null,
+    showPulseCheck: ended ? false : restored.timer.showPulseCheck,
+  } : undefined);
+  const maxSequence = useMemo(() => [
+    ...(restored?.events ?? []), ...(restored?.medications ?? []), ...(restored?.shockLog ?? []),
+  ].reduce((max, row) => Math.max(max, row.sequence), 0), [restored]);
+  const sequence = useRef(maxSequence);
   const nextSequence = useCallback(() => ++sequence.current, []);
-  const medications = useMedications(timer.totalSeconds, timer.isRunning, nextSequence);
+  const medications = useMedications(timer.totalSeconds, timer.isRunning, nextSequence, restored);
   const { playAlert, playMetronome } = useAudio();
   useWakeLock(true);
-  const aiReport = useAIReport();
   const feedback = useFeedback();
   
-  const [arrestType, setArrestType] = useState('');
-  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
+  const [initialRhythm, setInitialRhythm] = useState<Rhythm | ''>(restored?.initialRhythm ?? '');
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>(restored?.checkedItems ?? {});
   const lastCheckAt = useRef(new Map<string, number>());
   const [metronomeActive, setMetronomeActive] = useState(false);
   const [heartBeat, setHeartBeat] = useState(false);
-  const timeline = useTimeline(nextSequence);
-  const [compressionsHeld, setCompressionsHeld] = useState(false);
+  const timeline = useTimeline(nextSequence, restored?.events);
+  const rhythms = useMemo(() => getRhythmHistory(initialRhythm, timeline.events), [initialRhythm, timeline.events]);
+  const [compressionsHeld, setCompressionsHeld] = useState(!ended && (restored?.compressionsHeld ?? false));
   const [teamLeader, setTeamLeader] = useState('');
   const [sessionVersion, setSessionVersion] = useState(0);
   const [materialCounts, setMaterialCounts] = useState<Record<string, number>>({});
 
-  const [page, setPage] = useState<Page>('command');
+  const [recoveryUnavailable, setRecoveryUnavailable] = useState(false);
+  const { startTime, endTime, totalSeconds, cycleSeconds, currentCycle, completedCycles, showPulseCheck,
+    pulseCheckSeconds, outcome, outcomeTime, isRunning } = timer;
+  useLayoutEffect(() => {
+    if (!recoveryEnabled) return;
+    if (!startTime || endTime) {
+      clearSimulationSnapshot();
+      return;
+    }
+    setRecoveryUnavailable(!saveSimulationSnapshot({
+      timer: { startTime, endTime, totalSeconds, cycleSeconds, currentCycle, completedCycles, showPulseCheck,
+        pulseCheckSeconds, outcome, outcomeTime, isRunning },
+      events: timeline.events, medications: medications.medications, shockLog: medications.shockLog,
+      initialRhythm, checkedItems, compressionsHeld, savedAt: new Date(),
+    }));
+  }, [startTime, endTime, totalSeconds, cycleSeconds, currentCycle, completedCycles, showPulseCheck,
+    pulseCheckSeconds, outcome, outcomeTime, isRunning, timeline.events, medications.medications,
+    medications.shockLog, initialRhythm, checkedItems, compressionsHeld]);
+
+  // Elapsed seconds are a timestamped snapshot; data changes invalidate export.
+  const reportSource = useMemo(() => JSON.stringify({
+    initialRhythm, rhythmChanges: rhythms.changes,
+    startTime: timer.startTime, endTime: timer.endTime, completedCycles: timer.completedCycles,
+    outcome: timer.outcome, outcomeTime: timer.outcomeTime,
+    medications: medications.medications, shockLog: medications.shockLog, checkedItems, materialCounts,
+  }), [initialRhythm, rhythms.changes, timer.startTime, timer.endTime, timer.completedCycles,
+    timer.outcome, timer.outcomeTime, medications.medications, medications.shockLog, checkedItems, materialCounts]);
+  const aiReport = useAIReport(reportSource);
+
+  const [page, setPage] = useState<Page>(ended ? 'reports' : 'command');
   const pageHeading = useRef<HTMLHeadingElement>(null);
   const focusPageHeading = useRef(false);
 
@@ -89,19 +154,38 @@ export const ACLSTimer: React.FC = () => {
     }
   }, [metronomeActive, timer.isRunning, timer.showPulseCheck, playMetronome]);
 
+  const skipSuspendedPhase = useRef(false);
+  const recordSuspension = useRef({ timer, addEvent: timeline.addEvent });
+  useLayoutEffect(() => { recordSuspension.current = { timer, addEvent: timeline.addEvent }; }, [timer, timeline.addEvent]);
+  useEffect(() => observeBrowserSuspension(document, window,
+    () => recordSuspension.current.timer.isRunning,
+    (start, end) => {
+      const { timer, addEvent } = recordSuspension.current;
+      const seconds = Math.floor((end - start) / 1000);
+      const clock = (time: number) => new Date(time).toLocaleTimeString('pt-BR', { hour12: false });
+      addEvent('suspension', 'App voltou da suspensão', timer.getElapsedSeconds(), undefined,
+        `Das ${clock(start)} às ${clock(end)} (${seconds ? timer.formatTime(seconds) : 'menos de 1 s'}). O app não verificou o que ocorreu nesse intervalo.`);
+    }, Date.now, () => { skipSuspendedPhase.current = true; }
+  ), []);
+
   // Carimbos automaticos da linha do tempo: pausa/retomada nas checagens de pulso
-  const prevPulseCheck = useRef(false);
+  const prevPulseCheck = useRef(!ended && (restored?.timer.showPulseCheck ?? false));
+  const prevPhaseSecond = useRef(timer.totalSeconds);
   useEffect(() => {
     const was = prevPulseCheck.current;
+    const passed = timer.totalSeconds - prevPhaseSecond.current;
+    prevPhaseSecond.current = timer.totalSeconds;
     prevPulseCheck.current = timer.showPulseCheck;
-    if (!timer.isRunning) return;
+    const skipped = skipSuspendedPhase.current && passed > 1;
+    if (passed !== 0 || !timer.isRunning) skipSuspendedPhase.current = false;
+    if (!timer.isRunning || skipped) return;
     if (timer.showPulseCheck && !was) {
       timeline.addEvent('compress_hold', 'Compressões pausadas', timer.totalSeconds, timer.currentCycle, 'checagem de pulso');
     } else if (!timer.showPulseCheck && was) {
       timeline.addEvent('compress_resume', 'Compressões retomadas', timer.totalSeconds, timer.currentCycle);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timer.showPulseCheck, timer.isRunning]);
+  }, [timer.showPulseCheck, timer.isRunning, timer.totalSeconds]);
 
   const epinephrineCountdown = medications.getEpinephrineCountdown(timer.totalSeconds);
 
@@ -123,10 +207,11 @@ export const ACLSTimer: React.FC = () => {
   };
 
   const handleReset = () => {
+    skipSuspendedPhase.current = false;
     timer.resetTimer();
     medications.clearAll();
     aiReport.clearReport();
-    setArrestType('');
+    setInitialRhythm('');
     setCheckedItems({});
     lastCheckAt.current.clear();
     setMetronomeActive(false);
@@ -138,17 +223,26 @@ export const ACLSTimer: React.FC = () => {
   };
 
   const handleStart = () => {
+    if (recoveryEnabled && timer.startTime && !timer.endTime && !timer.isRunning) {
+      timer.pauseTimer();
+      return;
+    }
     if (timer.endTime) handleReset();
     timer.startTimer();
   };
 
-  const handleSelectArrestType = (type: string) => {
-    const wasRunning = timer.isRunning;
-    if (!timer.isRunning) handleStart();
-    setArrestType(type);
-    if (wasRunning) {
-      timeline.addEvent('rhythm', `Ritmo: ${type}`, timer.totalSeconds, timer.currentCycle, timer.showPulseCheck ? 'na checagem de pulso' : undefined);
-    }
+  const handleSelectArrestType = (type: Rhythm) => {
+    if (timer.isRunning) return;
+    handleStart();
+    setInitialRhythm(type);
+  };
+
+  const handleRhythmChange = (next: Rhythm) => {
+    if (!timer.isRunning || timer.endTime) return;
+    const change = createRhythmChange(rhythms.current, next, timer.showPulseCheck);
+    if (!change) return;
+    timeline.addEvent('rhythm', `Ritmo: ${formatRhythmChange(change)}`, timer.totalSeconds, timer.currentCycle,
+      change.pulseCheck ? 'durante a checagem de pulso' : 'fora da checagem de pulso', change);
   };
 
   const handleToggleCompressions = () => {
@@ -170,12 +264,12 @@ export const ACLSTimer: React.FC = () => {
   const handleAdjustMaterial = (item: string, change: 1 | -1) => {
     if (!timer.endTime || timer.isRunning || (change < 0 && !materialCounts[item])) return;
     setMaterialCounts(previous => ({ ...previous, [item]: Math.max(0, (previous[item] ?? 0) + change) }));
-    if (aiReport.report) aiReport.clearReport();
   };
 
   const handleGenerateReport = () => {
     const reportData = {
-      arrestType,
+      arrestType: rhythms.initial,
+      rhythmChanges: rhythms.changes,
       startTime: timer.startTime,
       endTime: timer.endTime,
       totalSeconds: timer.totalSeconds,
@@ -206,31 +300,33 @@ export const ACLSTimer: React.FC = () => {
     lastDoseTimes[med.name] = Math.max(lastDoseTimes[med.name] ?? 0, med.totalTime);
   }
 
+  const remainingCycleTime = timer.getRemainingCycleTime();
   const isEpinephrineUrgent = medications.isEpinephrineUrgent(timer.totalSeconds);
   const medicationCounts = medications.getMedicationCounts();
   const { defibrillations, cardioversions } = medications.getShockCounts();
 
 
   // Verificar se há dados suficientes para gerar relatório
-  const hasReportData = timer.totalSeconds > 0 || medications.medications.length > 0 || medications.shockLog.length > 0;
+  const hasReportData = timer.totalSeconds > 0 || medications.medications.length > 0 || medications.shockLog.length > 0 || rhythms.changes.length > 0;
 
   return (
     <>
-      <div className={`code-red-shell mx-auto min-h-screen w-full max-w-[440px] text-foreground md:max-w-4xl md:px-6 lg:max-w-[1280px] lg:px-8 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none ${
+      <div className={`code-red-shell mx-auto min-h-screen w-full max-w-[440px] text-foreground md:max-w-4xl md:px-6 lg:max-w-[1400px] lg:px-8 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none ${
         timer.isCycleEndingWarning ? 'motion-safe:animate-pulse' : ''
       }`}>
-        <header className="mx-4 flex items-center gap-3 border-b border-border py-2 md:mx-0">
-          <div aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-card">
+        <header className="code-red-header mx-4 flex items-center gap-3 border-b border-border py-2 md:mx-0">
+          <div aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-[#783142] bg-[#30131f]">
             <HeartPulse className="h-6 w-6 text-[#ff5b6e]" />
           </div>
           <div className="min-w-0 flex-1">
+            {recoveryEnabled && <p className="text-[.67rem] font-semibold uppercase tracking-wider text-[#80d6ee]">Prévia de simulação</p>}
             <h1 className="code-red-brand text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span></h1>
           </div>
           <Button
             onClick={feedback.openDialog}
             variant="ghost"
             size="icon"
-            className="h-9 w-9 shrink-0 rounded-full border border-border bg-card text-muted-foreground"
+            className="code-red-key h-10 w-10 shrink-0 rounded-md"
             aria-label="Enviar feedback"
           >
             <MessageCircle className="h-4 w-4" />
@@ -266,34 +362,32 @@ export const ACLSTimer: React.FC = () => {
               </span>
             </div>
           )}
-          <PulseCheckAlert open={timer.showPulseCheck} pulseCheckSeconds={timer.pulseCheckSeconds} />
+          <PulseCheckAlert open={timer.showPulseCheck && (!recoveryEnabled || timer.isRunning)} pulseCheckSeconds={timer.pulseCheckSeconds} />
         </div>
 
-        <main data-page={page} className="code-red-view">
-          <h2 ref={pageHeading} tabIndex={-1} className={page === 'command' ? 'sr-only' : 'code-red-page-heading'}>
+        {recoveryUnavailable && <p className="mx-4 rounded-md bg-[#2b2010] px-3 py-2 text-xs text-[#f2d9a4]" role="status">
+          Recuperação indisponível nesta aba. Não recarregue a página.
+        </p>}
+        <main data-page={page} data-pulse-active={timer.showPulseCheck || undefined} className="code-red-view">
+          <h2 ref={pageHeading} tabIndex={-1} className={page === 'command' ? 'sr-only md:not-sr-only md:mb-2 md:mt-2 md:text-2xl md:font-semibold' : 'code-red-page-heading'}>
             {pages.find(({ id }) => id === page)?.label}
           </h2>
           <div className="acls-workspace">
             <div hidden={page !== 'command'} className="code-red-command contents">
-              <div className="contents md:flex md:min-w-0 md:flex-col md:gap-2">
+              <div className="code-red-primary contents md:flex md:min-w-0 md:flex-col md:gap-2">
                 <div className="code-red-command-top flex min-w-0 flex-col gap-2 px-4 py-2 md:p-0">
-                  {!arrestType && (
+                  {!rhythms.current && !timer.isRunning ? (
                     <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
-                  )}
-                  {arrestType && (
-                    <div className="code-red-rhythm flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-1.5">
-                      <span className="inline-flex items-center gap-2 text-sm font-medium">
-                        <HeartPulse aria-hidden="true" className="h-4 w-4 text-[#ff5b6e]" />
-                        TIPO DE PARADA:
-                      </span>
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#ff5b6e] bg-[#381b23] px-3 py-0.5 text-xs font-semibold text-[#ffd9df]">
-                        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5b6e]" />
-                        {arrestType}
-                      </span>
-                    </div>
+                  ) : (
+                    <CurrentRhythm
+                      current={rhythms.current}
+                      disabled={!timer.isRunning || !!timer.endTime}
+                      animateTrace={page === 'command' && timer.isRunning && !timer.endTime && !timer.showPulseCheck && !compressionsHeld}
+                      onChange={handleRhythmChange}
+                    />
                   )}
                   {timer.isRunning && (
-                    <div className="rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-1.5" role="status">
+                    <div className="code-red-dose-status rounded-md border border-[#815d24] bg-[#2b2010] px-3 py-1.5" role="status">
                       <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">
                         {lastDoseTimes['Epinefrina'] !== undefined
                           ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min (registre no botão ADRENA)`
@@ -305,7 +399,11 @@ export const ACLSTimer: React.FC = () => {
                     totalSeconds={timer.totalSeconds}
                     currentCycle={timer.currentCycle}
                     completedCycles={timer.completedCycles}
-                    remainingCycleTime={timer.getRemainingCycleTime()}
+                    remainingCycleTime={remainingCycleTime}
+                    cycleDuration={timer.cycleSeconds + remainingCycleTime}
+                    epinephrineCountdown={epinephrineCountdown}
+                    epinephrineReminderSeconds={medications.epinephrineReminderSeconds}
+                    isEpinephrineUrgent={isEpinephrineUrgent}
                     formatTime={timer.formatTime}
                     isCycleEndingWarning={timer.isCycleEndingWarning}
                     isCycleEndingCritical={timer.isCycleEndingCritical}
@@ -316,8 +414,8 @@ export const ACLSTimer: React.FC = () => {
                 </div>
 
                 {/* Control Panel - Professional */}
-                <div className="px-4 mb-4 md:m-0 md:min-w-0 md:p-0">
-                  <div className="acls-glass rounded-xl p-2.5">
+                <div className="code-red-control-panel px-4 mb-4 md:m-0 md:min-w-0 md:p-0">
+                  <div className="acls-glass code-red-controls p-2.5">
                     <ControlButtons
                       isRunning={timer.isRunning}
                       canStop={timer.startTime !== null && timer.endTime === null}
@@ -328,7 +426,6 @@ export const ACLSTimer: React.FC = () => {
                       defibrillationCount={defibrillations}
                       cardioversionCount={cardioversions}
                       isEpinephrineUrgent={isEpinephrineUrgent}
-                      isCycleEndingCritical={timer.isCycleEndingCritical}
                       onStart={handleStart}
                       onPause={timer.pauseTimer}
                       onStop={handleStop}
@@ -345,7 +442,17 @@ export const ACLSTimer: React.FC = () => {
                 </div>
               </div>
 
-              <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4">
+              <aside className="code-red-glance hidden min-w-0 md:block" aria-label="Linha do Tempo resumida">
+                <ActionLog
+                  compact
+                  showEmpty
+                  medications={medications.medications}
+                  shockLog={medications.shockLog}
+                  events={timeline.events}
+                  formatTime={timer.formatTime}
+                />
+              </aside>
+              <div className="contents md:flex md:min-w-0 md:flex-col md:gap-2">
                 {/* Via aerea e procedimentos */}
                 <div className="px-4 mb-4 md:m-0 md:p-0">
                   <AirwayProceduresPanel
@@ -375,7 +482,7 @@ export const ACLSTimer: React.FC = () => {
               </div>
             </div>
             <div className="contents">
-              <section className="code-red-section" aria-label="Eventos e checklist" hidden={page !== 'timeline'}>
+              <section className="code-red-section code-red-log" aria-label="Eventos e checklist" hidden={page !== 'timeline'}>
                 <div className="px-4 md:px-0">
                   <ActionLog
                     medications={medications.medications}
@@ -395,13 +502,13 @@ export const ACLSTimer: React.FC = () => {
                 </div>
               </section>
 
-              <section className="code-red-section" aria-label="Resumo e ações de relatório" hidden={page !== 'reports'}>
+              <section className="code-red-section code-red-reports" aria-label="Resumo e ações de relatório" hidden={page !== 'reports'}>
                 {/* Revisao do atendimento (apos encerrar) */}
                 {timer.endTime && hasReportData && (
                   <div className="px-4 md:px-0">
                     <DebriefPanel
                       findings={reviewSession({
-                        arrestType,
+                        arrestType: rhythms.initial,
                         totalSeconds: timer.totalSeconds,
                         medications: medications.medications,
                         shockLog: medications.shockLog,
@@ -414,7 +521,7 @@ export const ACLSTimer: React.FC = () => {
                 {/* Session Summary */}
                 <div className="px-4 md:px-0" hidden={!timer.startTime && !timer.endTime && timer.totalSeconds === 0}>
                   <SessionSummary
-                    arrestType={arrestType}
+                    arrestType={rhythms.initial}
                     startTime={timer.startTime}
                     endTime={timer.endTime}
                     totalSeconds={timer.totalSeconds}
@@ -431,6 +538,7 @@ export const ACLSTimer: React.FC = () => {
                     hasData={hasReportData}
                     hasReport={!!aiReport.report}
                     hasGeneratedReport={!!aiReport.generatedAt}
+                    stale={aiReport.isStale}
                     isGenerating={aiReport.isGenerating}
                     onGenerateReport={handleGenerateReport}
                     onShowReport={() => aiReport.setShowReportPanel(true)}
@@ -456,7 +564,7 @@ export const ACLSTimer: React.FC = () => {
 
       {/* Report Modal */}
       <ReportPanel
-        isOpen={aiReport.showReportPanel}
+        isOpen={aiReport.showReportPanel && !aiReport.isStale}
         onClose={() => aiReport.setShowReportPanel(false)}
         report={aiReport.report}
         generatedAt={aiReport.generatedAt}

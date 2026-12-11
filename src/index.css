@@ -134,7 +134,8 @@
 
   :where(a[href], button, input, select, textarea, summary, [role="button"]) {
     transition-property: color, background-color, border-color, box-shadow, opacity;
-    transition-duration: 150ms;
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
   }
 
   /* Professional scrollbar */
@@ -198,7 +199,7 @@
   
   /* Hover scale for interactive elements */
   .hover-scale {
-    transition: transform 0.2s ease-out;
+    transition: transform 80ms ease-out;
   }
   
   .hover-scale:hover {
@@ -207,7 +208,7 @@
   
   /* Enhanced button states */
   .btn-enhanced {
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 80ms ease-out;
   }
   
   .btn-enhanced:hover {
@@ -266,179 +267,224 @@
 }
 
 body {
-  background:
-    radial-gradient(ellipse at 50% 0%, rgb(38 58 72 / 24%), transparent 48rem),
-    #090b0e;
+  background: #05070b;
+}
+
+.code-red-shell,
+.acls-report {
+  --panel-edge: #30405a;
+  --panel: linear-gradient(155deg, #152035, #0e1625 65%);
+  --rim: inset 0 1px 0 rgb(207 230 255 / 9%);
+  --cyan: #68e2ff;
+  font-variant-numeric: tabular-nums;
 }
 
 .acls-glass {
-  border: 1px solid #35404a;
-  background: linear-gradient(165deg, #1c252e, #10151b 72%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 9%), 0 8px 22px rgb(0 0 0 / 24%);
+  border: 1px solid var(--panel-edge);
+  border-radius: 1rem;
+  background: var(--panel);
+  box-shadow: var(--rim), 0 5px 14px rgb(0 0 0 / 20%);
 }
 
+.code-red-brand,
+.code-red-page-heading,
+.acls-glass > div > h3 {
+  font-family: "Wix Madefor Display", "Instrument Sans", sans-serif;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.code-red-key,
+.acls-control {
+  --tint: 151 181 222;
+  --ink: #f1f6ff;
+  --fill: 17%;
+  --edge: 56%;
+  --base: #0e1727;
+  border: 1px solid rgb(var(--tint) / var(--edge));
+  border-radius: 0.6875rem;
+  background: linear-gradient(rgb(var(--tint) / var(--fill)), rgb(var(--tint) / 5%)), var(--base);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 13%), 0 2px 0 #060a11;
+  transition-property: background-color, border-color, box-shadow, color;
+}
+
+.code-red-selector .code-red-key {
+  --tint: 80 211 255;
+  --ink: #b4efff;
+  --edge: 63%;
+}
+
+.code-red-medications .code-red-key {
+  --tint: 187 154 255;
+  --ink: #f1eaff;
+  --base: #15152a;
+}
+
+.code-red-medications h3 {
+  color: #d4bfff;
+}
+
+.code-red-medications .text-slate-400,
+.code-red-airway .text-slate-400 {
+  color: #afbed4;
+}
+
+.acls-control {
+  min-height: 3rem;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  --fill: 22%;
+}
+
+.acls-control > svg,
+.code-red-items button > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke-width: 2.25;
+}
+
+.acls-control--primary {
+  --tint: 126 237 255;
+  --base: #21c6f5;
+  --ink: #031e2d;
+  --fill: 66%;
+  --edge: 100%;
+}
+
+.acls-control--pause {
+  --tint: 182 158 244;
+  --ink: #f6efff;
+  --fill: 32%;
+  --edge: 78%;
+}
+
+.acls-control--adrenaline {
+  --tint: 255 186 68;
+  --ink: #fff1d4;
+  --base: #251907;
+  --fill: 28%;
+  --edge: 85%;
+}
+
+.acls-control--shock {
+  --tint: 255 91 110;
+  --ink: #fff3f5;
+  --base: #390c1b;
+  --fill: 35%;
+  --edge: 90%;
+}
+
+.acls-control--cardioversion {
+  --tint: 225 140 218;
+  --ink: #ffeafd;
+  --base: #221226;
+  --fill: 26%;
+  --edge: 72%;
+}
+
+.acls-control[aria-pressed="true"] {
+  border-color: rgb(var(--tint));
+  box-shadow: inset 0 0 0 1px rgb(var(--tint)), inset 0 3px 6px #05070b42;
+}
+
+.code-red-key:disabled,
+.acls-control:disabled {
+  opacity: 1;
+  --base: #101725;
+  --fill: 6%;
+  --edge: 27%;
+  --ink: #a5b3c9;
+  box-shadow: none;
+}
+
+.code-red-key:disabled > svg,
+.acls-control:disabled > svg {
+  color: #8594ac;
+}
+
+.code-red-medications .code-red-key:disabled .text-slate-300 {
+  color: #a5b3c9;
+}
+
+/* Keep the ring and digits driven by the existing cycle state colors. */
 .acls-dial {
-  background: radial-gradient(ellipse at 50% 15%, #233643 0%, #141f29 45%, #0b1118 78%);
-  box-shadow: inset 0 1px 0 rgb(192 235 255 / 40%), inset 0 -2px 5px #080c11, 0 10px 24px rgb(0 0 0 / 40%);
+  --diameter: clamp(12rem, 24svh, 13.5rem);
+  width: var(--diameter);
+  background: radial-gradient(circle, #12243a, #0a1221 50%, #192c42 51%, #08111c 60%, #1d3246 70%);
+  box-shadow: inset 0 2px 2px #bfeaff26, inset 0 -3px 4px #050911, 0 6px 12px #0005;
 }
 
-.acls-dial-inner {
-  stroke: currentColor;
-  stroke-width: 1;
-  opacity: 0.2;
+.code-red-rhythm {
+  container-type: inline-size;
 }
 
-.acls-dial-progress {
-  filter: drop-shadow(0 0 2px currentColor);
+.code-red-trace {
+  display: none;
+}
+
+@container (min-width: 21rem) {
+  .code-red-trace {
+    display: block;
+    flex: 0 0 6.25rem;
+    line-height: 1.1;
+  }
+
+  .code-red-trace svg {
+    height: 1rem;
+  }
+}
+
+@container (min-width: 25rem) {
+  .code-red-trace {
+    flex: 0 0 11.5rem;
+  }
+
+  .code-red-trace svg {
+    height: 1.5rem;
+  }
+}
+
+@keyframes trace-scroll {
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trace-running {
+    animation: trace-scroll 4s linear infinite;
+  }
 }
 
 .acls-dial-time {
   font-family: "Source Code Pro", monospace;
-  font-size: 48px;
+  font-size: calc(var(--diameter) * 0.212);
+  font-weight: 700;
   line-height: 1;
 }
 
-.acls-control {
-  --control-tint: 158 177 196;
-  --control-text: #edf2f7;
-  --control-fill: 24%;
-  --control-edge: 46%;
-  --control-rim: 65%;
-  --control-glow: 6%;
-  --control-highlight: 21%;
-  border: 1px solid rgb(var(--control-tint) / var(--control-edge));
-  border-top-color: rgb(var(--control-tint) / var(--control-rim));
-  background: linear-gradient(180deg, rgb(var(--control-tint) / var(--control-fill)), rgb(var(--control-tint) / 5%)), #10151b;
-  color: var(--control-text);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / var(--control-highlight)),
-    0 2px 0 #080b0f,
-    0 0 12px rgb(var(--control-tint) / var(--control-glow));
-  transition: background-color 80ms ease-out, border-color 80ms ease-out, box-shadow 80ms ease-out, transform 80ms ease-out;
+.code-red-dial-caption {
+  max-width: 6rem;
+  text-align: center;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
-.acls-control--primary,
-.acls-control--adrenaline,
-.acls-control--shock {
-  --control-edge: 72%;
-  --control-rim: 95%;
-  --control-glow: 24%;
-  --control-highlight: 32%;
+.code-red-clock-stats,
+.code-red-rhythm {
+  border-radius: 0.75rem;
 }
 
-.acls-control--primary {
-  --control-tint: 44 203 255;
-  --control-text: #e3f9ff;
-  --control-fill: 38%;
+.code-red-epi-reminder {
+  gap: 0.25rem;
+  padding-inline: 0.375rem;
 }
 
-.acls-control--pause {
-  --control-tint: 182 158 244;
-  --control-text: #f2eaff;
-  --control-fill: 29%;
-  --control-edge: 58%;
-  --control-rim: 80%;
-  --control-glow: 15%;
+.code-red-epi-reminder > [role='timer'] {
+  padding-inline: 0.375rem;
 }
 
-.acls-control--adrenaline {
-  --control-tint: 255 179 65;
-  --control-text: #fff1d4;
-  --control-fill: 33%;
-}
-
-.acls-control--shock {
-  --control-tint: 255 91 110;
-  --control-text: #ffe8ed;
-  --control-fill: 37%;
-}
-
-.acls-control--cardioversion {
-  --control-tint: 211 137 210;
-  --control-text: #fce8fa;
-  --control-fill: 28%;
-  --control-edge: 56%;
-  --control-rim: 78%;
-  --control-glow: 14%;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .acls-control:enabled:hover:not(:active) {
-    background-color: #1a222b;
-    border-color: rgb(var(--control-tint) / 90%);
-    color: var(--control-text);
-  }
-}
-
-.acls-control[aria-pressed="true"] {
-  border-color: rgb(var(--control-tint) / 100%);
-}
-
-.acls-control:focus-visible {
-  outline: 2px solid #a5efff;
-  outline-offset: 2px;
-}
-
-.acls-control:disabled {
-  opacity: 0.5;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 7%);
-}
-
-.acls-control:enabled:active {
-  --control-fill: 10%;
-  color: var(--control-text);
-  background-color: #080b0f;
-  border-color: rgb(var(--control-tint) / 70%);
-  box-shadow: inset 0 3px 9px rgb(0 0 0 / 80%), inset 0 -1px 0 rgb(var(--control-tint) / 19%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .acls-control:enabled:active {
-    transform: scale(0.95);
-  }
-}
-
-.acls-event-track::before {
-  position: absolute;
-  inset-block: 0;
-  left: 4px;
-  width: 2px;
-  background: #516375;
-  content: "";
-}
-
-.acls-event-marker {
-  left: -20px;
-  box-shadow: 0 0 0 3px #17212a;
-}
-
-/* Workspace tracks sit outside Tailwind layers. DOM order follows the columns. */
-@media (min-width: 768px) {
-  .acls-workspace {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 1rem;
-    padding-block: 0.75rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .acls-workspace {
-    gap: 1.25rem;
-    padding-block: 0.5rem;
-  }
-}
-
-/* Scope the screen treatment to this report; preserve the existing print surface. */
-@media screen {
-  .acls-report pre.acls-report-copy.whitespace-pre-wrap {
-    background: #0d131a;
-    color: #e2ebf4;
-  }
-}
-
-/* Code Red navigation and mounted page views */
+/* The same navigation is a dock, a tablet bar, then a rail. */
 .code-red-shell [hidden] {
   display: none !important;
 }
@@ -446,49 +492,47 @@ body {
 .code-red-shell {
   --code-red-nav-height: 66px;
   --code-red-nav-inset: max(0.5rem, env(safe-area-inset-bottom));
+  padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-.code-red-nav {
+.code-red-nav,
+.code-red-categories {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid #364550;
-  border-radius: 999px;
-  background: #191f27;
-  box-shadow: 0 4px 16px #070b11a6;
+  border: 1px solid var(--panel-edge);
+  border-radius: 1.125rem;
+  background: #0e1624;
+  box-shadow: var(--rim), 0 4px 16px #02040999;
+}
+
+.code-red-nav {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.code-red-categories {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .code-red-nav button,
 .code-red-categories button {
   display: flex;
   min-width: 0;
+  min-height: 3.5rem;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   gap: 0.25rem;
+  padding: 0.125rem;
   border: 1px solid transparent;
-  color: #c4cdd8;
-  line-height: 1.1;
-  touch-action: manipulation;
-}
-
-.code-red-nav button {
-  min-height: 3.25rem;
-  padding-inline: 0.125rem;
-  border-radius: 999px;
+  border-radius: 0.8125rem;
+  color: #c1cde1;
   font-size: 0.75rem;
-  line-height: 0.875rem;
   font-weight: 600;
+  line-height: 0.875rem;
   text-align: center;
-}
-
-.code-red-nav button > span,
-.code-red-categories button > span {
-  display: grid;
-  min-height: 1.75rem;
-  place-items: center;
+  touch-action: manipulation;
 }
 
 .code-red-nav button > svg,
@@ -497,19 +541,12 @@ body {
 }
 
 .code-red-nav button[aria-current='page'],
-.code-red-categories button[aria-pressed='true'] {
-  border-color: #458999;
-  background: linear-gradient(160deg, #214958, #102c37);
-  color: #91efff;
-  box-shadow: inset 0 1px 0 #99ecff46, 0 0 10px #2ccbff25;
-}
-
-.code-red-nav button:focus-visible,
-.code-red-categories button:focus-visible,
-.code-red-materials summary:focus-visible,
-.code-red-page-heading:focus-visible {
-  outline: 2px solid #91efff;
-  outline-offset: 2px;
+.code-red-categories button[aria-pressed='true'],
+.code-red-checklist button[aria-expanded='true'] {
+  border-color: #359cb9;
+  background: linear-gradient(165deg, #17485f, #0b283c);
+  color: #99efff;
+  box-shadow: inset 0 1px 0 #99ecff40;
 }
 
 .code-red-pulse {
@@ -520,55 +557,259 @@ body {
 }
 
 .code-red-page-heading {
-  font-family: "Wix Madefor Display", "Instrument Sans", sans-serif;
-  margin: 0.75rem 1rem 0;
-  font-size: 1.375rem;
-  font-weight: 700;
+  margin: 1rem 1rem 0;
+  font-size: 1.5rem;
   line-height: 1.25;
 }
 
 .code-red-view:not([data-page='command']) .acls-workspace {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: min(100%, 48rem);
-  margin-inline: auto;
+  display: block;
   padding-block: 0.75rem;
 }
 
 .code-red-section,
-.code-red-materials {
-  display: flex;
-  flex-direction: column;
+.code-red-materials,
+.code-red-items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+  align-items: start;
 }
 
 .code-red-materials {
   margin-inline: 1rem;
 }
 
-.code-red-categories {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.25rem;
+/* Event history and checklist */
+.code-red-event-viewport {
+  max-height: clamp(21rem, 47dvh, 26rem);
+  scrollbar-gutter: stable;
 }
 
-.code-red-categories button {
-  min-height: 3.75rem;
-  padding-inline: 0.125rem;
-  border-color: #364550;
-  border-radius: 0.5rem;
-  background: #191f27;
-  font-size: 0.75rem;
-  line-height: 0.875rem;
+.acls-event-track::before {
+  position: absolute;
+  inset-block: 0;
+  left: 5px;
+  width: 1px;
+  background: #405672;
+  content: "";
+}
+
+.acls-event-marker {
+  left: -20px;
+  box-shadow: 0 0 0 3px #0f1828;
+}
+
+.code-red-event {
+  --event-accent: #8fa3b8;
+  background: #101b2b;
+  border-color: color-mix(in srgb, var(--event-accent) 40%, #263549);
+  background-image: linear-gradient(115deg, color-mix(in srgb, var(--event-accent) 14%, transparent), transparent 90%);
+  box-shadow: var(--rim);
+  animation-duration: 160ms;
+}
+
+.code-red-event[data-kind='shock'] { --event-accent: #ff5b6e; }
+.code-red-event[data-kind='medication'] { --event-accent: #80d6ee; }
+.code-red-event[data-kind='compress_hold'],
+.code-red-event[data-kind='compress_resume'] { --event-accent: #f2b23e; }
+.code-red-event[data-kind='rhythm'] { --event-accent: #b48cff; }
+.code-red-event[data-kind='airway'],
+.code-red-event[data-kind='procedure'] { --event-accent: #5ec9a7; }
+.code-red-event[data-kind='outcome'] { --event-accent: #7fd08a; }
+
+.code-red-event-time {
+  padding-right: 0.625rem;
+  border-right: 1px solid #ffffff26;
+}
+
+.code-red-event-time > span:first-child {
+  color: color-mix(in srgb, var(--event-accent) 72%, white);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.code-red-empty {
+  border: 1px dashed #40516b;
+  border-radius: 0.75rem;
+  padding: 1.5rem 0.75rem;
   text-align: center;
+  background: #0a1120;
 }
 
-.code-red-categories button[aria-pressed='true'] {
-  border-color: #458999;
-  background: linear-gradient(160deg, #214958, #102c37);
+.code-red-events button {
+  min-height: 2.75rem;
+  text-underline-offset: 0.2em;
 }
 
+.code-red-checklist label:has(:checked) {
+  background: #0c2536;
+  border-color: #397c98;
+}
+
+/* Material selection and counts */
+.code-red-items {
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.code-red-items > li {
+  background: var(--panel);
+  border-color: var(--panel-edge);
+  box-shadow: var(--rim);
+}
+
+.code-red-items > li[data-counted] {
+  border-color: #347b99;
+  background: linear-gradient(110deg, #10293b, #0e1828);
+}
+
+.code-red-items [data-counted] [aria-live],
+.code-red-materials summary [aria-live] {
+  color: var(--cyan);
+}
+
+.code-red-items button:last-child {
+  --tint: 75 216 255;
+  --edge: 70%;
+  --ink: #a4efff;
+}
+
+/* Session review and draft */
+.code-red-session-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.code-red-session-summary > div {
+  min-width: 0;
+  border: 1px solid var(--panel-edge);
+  border-radius: 0.625rem;
+  background: #0a1220;
+  padding: 0.625rem;
+}
+
+.code-red-session-summary > div:first-child {
+  grid-column: 1 / -1;
+}
+
+.code-red-session-summary > div > span {
+  display: block;
+}
+
+.code-red-session-summary > div > span:first-child {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  color: #b9c9e0;
+}
+
+.code-red-session-summary > div > span:last-child {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.code-red-session-summary .font-mono {
+  color: var(--cyan);
+}
+
+.code-red-report-actions [role="status"],
+.acls-report div[role="status"] {
+  border-color: #735522;
+  background: #271f12;
+  color: #ffdc9d;
+}
+
+:is(.code-red-report-actions, .acls-report) div[role="status"] p + p {
+  color: #f0e2c9;
+}
+
+@media screen {
+  .acls-report {
+    background: #0c1320;
+    border-color: #415571;
+  }
+
+  .acls-report pre.acls-report-copy {
+    background: #080e18;
+    color: #e2ebf4;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+
+  .acls-report .code-red-report-tools button {
+    white-space: normal;
+    height: auto;
+    gap: 0.375rem;
+    padding: 0.5rem;
+  }
+}
+
+.code-red-report-actions button,
+.acls-report .code-red-report-tools button {
+  box-shadow: inset 0 1px 0 #fff3, 0 2px 0 #040711;
+  transition-property: background-color, box-shadow, border-color;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a[href], button, input, select, textarea, summary, [role="button"], .code-red-checklist label) {
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+.code-red-report-actions button:disabled,
+.acls-report .code-red-report-tools button:disabled {
+  background: #203046;
+  color: #adbed3;
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px #394960;
+}
+
+/* Feedback stays inside the target, including when motion is reduced. */
+.code-red-key:enabled:hover,
+.acls-control:enabled:hover {
+  background-color: var(--base);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.code-red-key, .acls-control):enabled:hover {
+    background-color: color-mix(in srgb, var(--base) 88%, rgb(var(--tint)));
+    border-color: rgb(var(--tint));
+  }
+
+  :is(.code-red-nav, .code-red-categories) button:hover,
+  .code-red-checklist label:hover {
+    border-color: #7098b8;
+    background-color: #1c2d43;
+  }
+
+  .code-red-materials summary:hover,
+  .code-red-events button:hover {
+    color: var(--cyan);
+  }
+}
+
+:is(.code-red-key, .acls-control):enabled:active,
+:is(.code-red-nav, .code-red-categories, .code-red-report-actions, .code-red-report-tools) button:enabled:active,
+.code-red-materials summary:active {
+  box-shadow: inset 0 3px 7px #0009, inset 0 0 0 1px #bce6ff94;
+  transition-duration: 80ms;
+}
+
+.code-red-shell :is(button, summary, input:not([type="checkbox"]), .code-red-page-heading):focus-visible,
+.acls-report button:focus-visible {
+  outline: 2px solid #a5efff;
+  outline-offset: 2px;
+}
+
+.acls-report .code-red-report-tools button:focus-visible {
+  outline-offset: -4px;
+  outline-color: currentColor;
+}
+
+/* Keep the dock clear of the home indicator and the last scrollable row. */
 @media (max-width: 767px) {
   html:has(.code-red-shell) {
     scroll-padding-bottom: calc(66px + max(0.5rem, env(safe-area-inset-bottom)));
@@ -589,22 +830,35 @@ body {
     min-height: var(--code-red-nav-height);
   }
 
-  .code-red-view[data-page='command'] .acls-control {
-    height: 48px;
+  .code-red-nav button > span {
+    display: grid;
+    min-height: 1.75rem;
+    place-items: center;
   }
 
-  .code-red-view[data-page='command'] .acls-dial {
-    width: 188px;
+  .code-red-header {
+    padding-block: 0.375rem;
   }
 
-  .code-red-view[data-page='command'] .acls-dial-time {
-    font-size: 43px;
+  .code-red-command-top {
+    gap: 0.375rem;
+  }
+
+  .code-red-clock-stats > div {
+    gap: 0.25rem;
   }
 }
 
 @media (min-width: 768px) {
   .code-red-nav {
-    flex: 0 1 28rem;
+    flex: 0 1 30rem;
+  }
+
+  .code-red-nav button,
+  .code-red-categories button {
+    min-height: 3.25rem;
+    font-size: 0.8125rem;
+    line-height: 1rem;
   }
 
   .code-red-pulse,
@@ -613,31 +867,93 @@ body {
   }
 
   .code-red-page-heading {
-    width: min(100%, 48rem);
-    margin-inline: auto;
+    margin-inline: 0;
+    font-size: 1.75rem;
+  }
+
+  .acls-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+
+  .acls-dial {
+    --diameter: clamp(12.5rem, 27svh, 17rem);
+  }
+
+  .code-red-categories button {
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+
+  .code-red-report-tools {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-/* Keep the primary controls in view on short landscape tablet screens. */
-@media (min-width: 768px) and (max-height: 800px) and (orientation: landscape) {
-  .code-red-view[data-page='command'] .acls-dial {
-    width: 168px;
+@media (max-width: 767px) and (max-height: 860px) {
+  .code-red-command-top,
+  .code-red-command-top + div {
+    padding-inline: 0.5rem;
   }
 
-  .code-red-view[data-page='command'] .acls-dial-time {
-    font-size: 40px;
+  .code-red-command-top .code-red-selector > div,
+  .code-red-command-top > [role="status"],
+  .code-red-controls {
+    padding: 0.25rem;
   }
 
-  .code-red-dial-caption {
-    max-width: 6.25rem;
-    text-align: center;
+  .code-red-command-top .code-red-selector .grid,
+  .code-red-controls > .grid,
+  .code-red-controls > .grid > .flex {
+    gap: 0.25rem;
+  }
+
+  .code-red-controls > .mb-2 {
+    margin-bottom: 0.25rem;
+  }
+
+  .code-red-controls .acls-control {
+    min-height: 44px;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
+
+  .code-red-command-top .code-red-timer-display {
+    gap: 0.25rem;
+  }
+
+  .code-red-ring-tags {
     line-height: 1.1;
   }
+
+  .code-red-ring-tags > div {
+    padding-inline-start: 0.25rem;
+  }
 }
 
-/* Reserve room for the fixed navigation while keeping the action targets 48px. */
-@media (max-width: 767px) and (max-height: 760px) {
-  .code-red-view[data-page='command'] .code-red-command-top {
+@media (max-width: 767px) and (max-height: 740px) {
+  .code-red-command-top .acls-dial {
+    --diameter: min(8.5rem, 46vw);
+  }
+
+  .code-red-command-top .code-red-selector .code-red-key {
+    padding: 0.125rem 0.25rem;
+    line-height: 1.15;
+  }
+
+  .code-red-command-top .code-red-selector h3 {
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+}
+
+/* A short screen uses the space beside the dial for elapsed time and cycle. */
+@media (max-width: 767px) and (max-height: 860px),
+       (min-width: 768px) and (max-height: 800px) and (orientation: landscape) {
+  .code-red-command-top {
     gap: 0.25rem;
     padding-block: 0.25rem;
   }
@@ -659,36 +975,42 @@ body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    gap: 0.5rem;
   }
 
-  .code-red-timer-display > .code-red-clock-stats {
-    display: flex;
+  .code-red-ring-tags {
+    grid-column: 1 / -1;
+  }
+
+  .code-red-clock-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .code-red-clock-stats > div {
     flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
 
   .code-red-clock-stats > div + div {
     border-inline-start: 0;
-    border-top: 1px solid #36404c;
+    border-top: 1px solid #334259;
   }
 
-  .code-red-view[data-page='command'] .acls-dial {
-    width: 144px;
-  }
-
-  .code-red-view[data-page='command'] .acls-dial-time {
-    font-size: 34px;
-    line-height: 1;
+  .acls-dial {
+    --diameter: min(clamp(9rem, 21svh, 11rem), 49vw);
   }
 
   .code-red-dial-caption {
     max-width: 5rem;
-    text-align: center;
-    line-height: 1.1;
+    font-size: 0.6875rem;
+  }
+
+  .acls-dial > div {
+    gap: 0;
   }
 
   .code-red-epi-reminder {
-    flex-wrap: nowrap;
-    gap: 0.25rem;
     padding-inline: 0.25rem;
   }
 
@@ -697,78 +1019,367 @@ body {
   }
 }
 
-@media (min-width: 768px) {
-  .code-red-nav button {
-    font-size: 0.8125rem;
-    line-height: 1rem;
+@media (min-width: 960px) {
+  .code-red-section,
+  .code-red-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  .code-red-log {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .code-red-reports > div:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .code-red-reports > div[hidden] + div:last-child {
+    width: min(100%, 38rem);
+    justify-self: center;
+  }
+
+  .code-red-materials {
+    gap: 1rem;
+  }
+
+  .code-red-items > li {
+    min-height: 4.5rem;
+    padding-inline: 1rem;
   }
 }
 
-.code-red-event-viewport {
-  max-height: clamp(21rem, 47dvh, 26rem);
-  scrollbar-gutter: stable;
+/* The header spans both rows so the existing sticky alert sits above main. */
+@media (min-width: 1200px) {
+  .code-red-shell {
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.5rem;
+    padding-block: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .code-red-header {
+    grid-row: 1 / 3;
+    flex-wrap: wrap;
+    align-content: start;
+    align-self: start;
+    gap: 0.625rem;
+    padding: 0 1rem 0 0;
+    border-bottom: none;
+    border-right: 1px solid var(--panel-edge);
+  }
+
+  .code-red-nav {
+    flex: 0 0 100%;
+    grid-template-columns: 1fr;
+    margin-top: 0.75rem;
+  }
+
+  .code-red-nav button {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding-inline: 0.875rem;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  .code-red-page-heading {
+    margin-top: 0;
+  }
+
+  .acls-workspace {
+    padding-top: 0;
+    gap: 1.25rem;
+  }
+
+  .acls-control {
+    min-height: 3.25rem;
+  }
 }
 
-.code-red-brand {
-  font-family: "Wix Madefor Display", "Instrument Sans", sans-serif;
+/* Keep the recording choices nonmodal so pulse alerts remain visible to all. */
+.code-red-rhythm { flex-wrap: wrap; }
+.code-red-rhythm-options { flex-basis: 100%; padding-bottom: .5rem; }
+@container (max-width: 20.99rem) {
+  .code-red-trace { display: flex; order: 2; align-items: center; gap: .25rem; flex: 0 0 100%; font-size: .625rem; line-height: 1; padding-bottom: .1875rem; }
+  .code-red-trace svg { height: .625rem; width: 3.75rem; }
+  .code-red-rhythm-options { order: 3; }
 }
 
-/* One static inner ring, not a second progress indicator. */
-.acls-dial .acls-dial-inner {
-  opacity: 0.36;
+@media (min-width: 768px) {
+  .code-red-view[data-page='command'] .acls-workspace {
+    grid-template-rows: auto 1fr;
+    gap: 0.5rem 0.875rem;
+    padding-top: 0;
+  }
+
+  .code-red-primary {
+    grid-row: 1 / 3;
+  }
+
+  .code-red-glance .code-red-event-viewport {
+    max-height: 8rem;
+  }
+
+  .code-red-glance .code-red-event {
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem;
+  }
+
+  .code-red-glance .code-red-empty {
+    padding-block: 0.5rem;
+  }
+
+  :is(.code-red-glance .code-red-events, .code-red-airway, .code-red-medications) > div {
+    padding: 0.625rem 0.75rem;
+  }
+
+  :is(.code-red-glance .code-red-events, .code-red-airway, .code-red-medications) > div + div {
+    padding-top: 0;
+  }
+
+  :is(.code-red-airway, .code-red-medications) .mb-4,
+  .code-red-glance .code-red-events > div:first-child {
+    margin-bottom: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .code-red-airway .mt-4 {
+    margin-top: 0;
+  }
+
+  .code-red-controls .acls-control {
+    gap: 0.375rem;
+    padding-inline: 0.375rem;
+    white-space: normal;
+  }
 }
 
-.code-red-event {
-  --event-accent: #8fa3b8;
-  border-color: color-mix(in srgb, var(--event-accent) 34%, #373e48);
-  background: linear-gradient(110deg, color-mix(in srgb, var(--event-accent) 10%, #191d23), #191d23 85%);
+@media (min-width: 1360px) {
+  .code-red-view[data-page='command'] .acls-workspace {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1.08fr) minmax(0, 0.86fr);
+    grid-template-rows: auto;
+  }
+
+  .code-red-primary {
+    grid-row: 1;
+  }
+
+  .code-red-glance {
+    grid-area: 1 / 3;
+  }
+
+  .code-red-glance .code-red-event-viewport {
+    max-height: 78dvh;
+  }
 }
 
-.code-red-event[data-kind='shock'] { --event-accent: #ff5b6e; }
-.code-red-event[data-kind='medication'] { --event-accent: #80d6ee; }
-.code-red-event[data-kind='compress_hold'],
-.code-red-event[data-kind='compress_resume'] { --event-accent: #f2b23e; }
-.code-red-event[data-kind='rhythm'] { --event-accent: #b48cff; }
-.code-red-event[data-kind='airway'],
-.code-red-event[data-kind='procedure'] { --event-accent: #5ec9a7; }
-.code-red-event[data-kind='outcome'] { --event-accent: #7fd08a; }
-
-.code-red-event > .acls-event-marker {
-  box-shadow: 0 0 0 3px #17212a, 0 0 9px var(--event-accent);
+/* On mobile, keep the rhythm/record control together and the disclaimer on its own line. */
+@media (max-width: 767px) {
+  .code-red-rhythm .code-red-trace {
+    display: flex;
+    order: 2;
+    align-items: center;
+    flex: 0 0 100%;
+    gap: .3rem;
+    font-size: .6875rem;
+    line-height: 1.1;
+    padding-bottom: .25rem;
+  }
+  .code-red-rhythm .code-red-trace svg { width: 4.25rem; height: .75rem; }
+  .code-red-rhythm-options { order: 3; }
 }
 
-.code-red-categories button[aria-pressed='true'],
-.code-red-materials li[data-counted] button:enabled {
-  color: #d9faff;
-  border-color: #458999;
-  background: linear-gradient(160deg, #214958, #102c37);
-  box-shadow: inset 0 1px 0 #99ecff46, 0 0 10px #2ccbff25;
+/* Reserve the compact tablet history footprint before any event is recorded. */
+@media (min-width: 768px) and (max-width: 1359px) {
+  .code-red-glance :is(.code-red-event-viewport, .code-red-empty) { height: 8rem; }
 }
 
-.code-red-session-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.375rem;
+.code-red-event-viewport:focus-visible {
+  outline: 2px solid #a5efff;
+  outline-offset: -2px;
 }
-.code-red-session-summary > div {
-  min-width: 0;
-  border: 1px solid #35404a;
-  border-radius: 0.375rem;
-  background: #141a22;
-  padding: 0.375rem 0.5rem;
-  font-size: 0.8125rem;
-  line-height: 1rem;
+
+@media (max-width: 767px) and (max-height: 690px) {
+  .code-red-command-top .acls-dial { --diameter: min(6.9rem, 40vw); }
 }
-.code-red-session-summary > div > span {
-  display: block;
+
+@media (max-width: 767px) and (max-height: 690px) {
+  .code-red-controls { padding: .25rem; }
+  .code-red-epi-reminder { min-height: 1.5rem; padding-block: 0; }
+  .code-red-epi-reminder > [role='timer'] { padding-block: 0; }
+  .code-red-rhythm .code-red-trace { padding-bottom: .125rem; }
 }
-.code-red-session-summary > div > span:first-child {
-  margin-bottom: 0.125rem;
-  font-size: 0.75rem;
+
+@media (max-width: 767px) and (max-height: 690px) {
+  .code-red-command-top { gap: .125rem; }
+  .code-red-controls .grid, .code-red-controls .grid > .flex { gap: .1875rem; }
 }
-.code-red-session-summary > div > span:last-child {
-  font-weight: 600;
+
+/* The countdown is the focal point; elapsed time and cycle remain available. */
+.acls-dial-time {
+  font-size: calc(var(--diameter) * .251);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -.038em;
+  white-space: nowrap;
+  display: inline-block;
+  min-inline-size: 5ch;
+  text-align: center;
 }
-.code-red-session-summary > div:first-child {
-  grid-column: 1 / -1;
+.acls-dial-time--normal {
+  color: #fafefd;
+  text-shadow: 0 0 .10em #79efffa6, 0 0 .30em #22cdec80;
+}
+.code-red-clock-stats > div { padding-block: .25rem; }
+.code-red-clock-stats > div:first-child > div { font-size: .9375rem; }
+.code-red-clock-stats > div:nth-child(2) > span:first-child { font-size: .8125rem; }
+.code-red-clock-stats > div:nth-child(2) > span:nth-child(2) { font-size: .6875rem; }
+@media (max-width: 767px) and (max-height: 740px) {
+  .acls-dial-time { font-size: calc(var(--diameter) * .241); }
+  .code-red-dial-caption { font-size: .625rem; }
+}
+@media (forced-colors: active) {
+  .acls-dial-time--normal { text-shadow: none; }
+}
+
+/* Put the stopwatch first, with elapsed time and the ring key as metadata. */
+.code-red-clock-stats {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.code-red-clock-stats > div {
+  padding-inline: .375rem;
+}
+.code-red-clock-stats > div + div { border-color: #253347; }
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1359px) {
+  .code-red-command-top .code-red-timer-display {
+    display: grid;
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    align-items: stretch;
+    column-gap: .5rem;
+    row-gap: 0;
+  }
+  .code-red-timer-display .acls-dial {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-self: center;
+    --diameter: 11rem;
+    width: min(11rem, 100%);
+  }
+  .code-red-timer-display .code-red-clock-stats {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: 1fr;
+    align-self: end;
+  }
+  .code-red-timer-display .code-red-clock-stats > div {
+    align-items: baseline;
+    justify-content: flex-start;
+    flex-direction: row;
+    column-gap: .375rem;
+    padding-block: .125rem;
+  }
+  .code-red-timer-display .code-red-clock-stats > div + div { border: 0; }
+  .code-red-timer-display .code-red-ring-tags {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: 1fr;
+    align-self: start;
+    margin-top: .25rem;
+  }
+  .code-red-timer-display .code-red-ring-tags > div { margin-inline-start: .375rem; }
+}
+@media (min-width: 768px) and (max-width: 1359px) {
+  .code-red-timer-display .acls-dial { --diameter: 11.625rem; width: min(var(--diameter), 100%); }
+}
+@media (max-width: 767px) and (max-height: 740px) {
+  .code-red-timer-display .acls-dial { --diameter: 8.625rem; width: min(var(--diameter), 100%); }
+}
+@media (max-width: 767px) and (max-height: 690px) {
+  .code-red-timer-display .acls-dial { --diameter: 8.625rem; width: min(var(--diameter), 100%); }
+}
+
+@media (max-width: 767px) {
+  .code-red-command-top .code-red-timer-display { grid-template-rows: auto auto; }
+  .code-red-timer-display .code-red-clock-stats > div { padding-block: 0; }
+  .code-red-timer-display .code-red-ring-tags { font-size: .6875rem; }
+}
+
+/* Keep the pulse instruction and the existing commands on the same short screen. */
+@media (max-width: 767px) {
+  .code-red-pulse-active .code-red-pulse-content {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: .0625rem .5rem; padding: .25rem .5rem;
+  }
+  .code-red-pulse-active h2 { text-align: left; font-size: .9375rem; }
+  .code-red-pulse-active p { text-align: left; font-size: .6875rem; }
+  .code-red-pulse-active .code-red-pulse-seconds {
+    grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: 1.5rem;
+  }
+  .code-red-pulse-active p:last-child { grid-column: 2; grid-row: 3; font-size: .625rem; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-timer-display {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; row-gap: .125rem;
+  }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-timer-display .acls-dial { display: none; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-clock-stats,
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-ring-tags { grid-column: 1; grid-template-columns: 1fr 1fr; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-ring-tags { margin-top: 0; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-command-top [role='status'] { padding-block: .125rem; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-rhythm-options { padding-bottom: .125rem; gap: .125rem; }
+}
+
+@media (max-width: 767px) {
+  .code-red-pulse-active > div { animation: none; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls {
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .1875rem;
+  }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls > .grid { display: contents; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls > .grid > :is(button, .flex) { grid-column: span 2; min-width: 0; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls .acls-control { font-size: .75rem !important; white-space: normal; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls > .grid > .col-span-2 { grid-column: span 2; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls > .grid:last-of-type > button { grid-column: span 2; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-epi-reminder { min-height: 1.25rem; padding-block: 0; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-epi-reminder > [role='timer'] { padding-block: 0; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-rhythm-options .code-red-key { padding-block: .125rem; }
+}
+
+@media (max-width: 767px) {
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-primary { display: flex; flex-direction: column; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-command-top { display: contents; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-command-top .code-red-rhythm { margin: .125rem .5rem; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-control-panel { order: 1; margin-bottom: .25rem; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-dose-status { order: 2; margin: .125rem .5rem; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-timer-display { order: 3; margin: .125rem .5rem; }
+}
+
+@media (min-width: 768px) {
+  .code-red-pulse-active > div { animation: none; }
+  .code-red-pulse-active .code-red-pulse-content {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto max-content;
+    padding: .25rem .75rem; gap: 0 .5rem; text-align: left;
+  }
+  .code-red-pulse-active h2, .code-red-pulse-active p { font-size: .875rem; }
+  .code-red-pulse-active .code-red-pulse-seconds { grid-column: 2; grid-row: 1 / span 2; margin: 0; font-size: 1.5rem; }
+  .code-red-pulse-active p:not(:last-child) { grid-column: 1; }
+  .code-red-pulse-active p:last-child { grid-column: 3; grid-row: 1 / span 2; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-timer-display .acls-dial { display: none; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-timer-display {
+    grid-template-columns: 1fr 1fr; grid-template-rows: auto;
+  }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-clock-stats { grid-column: 1; grid-row: 1; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-ring-tags { grid-column: 2; grid-row: 1; align-self: center; margin-top: 0; }
+}
+
+@media (min-width: 768px) {
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem;
+  }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls > .grid { display: contents; }
+  .code-red-view:is([data-pulse-active], :has(.code-red-rhythm-options:not([hidden]))) .code-red-controls > .grid > .col-span-2 { grid-column: span 1; }
 }

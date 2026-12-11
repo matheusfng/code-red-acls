@@ -35,7 +35,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
       <CardContent className="code-red-session-summary px-4 pb-4">
         {arrestType && (
           <div className="text-sm">
-            <span className="text-muted-foreground"><HeartPulse aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Tipo:</span>{' '}
+            <span className="text-muted-foreground"><HeartPulse aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Ritmo inicial:</span>{' '}
             <span className="text-foreground font-medium">{arrestType}</span>
           </div>
         )}

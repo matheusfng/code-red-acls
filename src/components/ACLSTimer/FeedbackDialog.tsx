@@ -56,7 +56,6 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
                 id="nome"
                 value={formData.nome}
                 onChange={(e) => setFormData(prev => ({ ...prev, nome: e.target.value }))}
-                placeholder="Seu nome"
               />
             </div>
 
@@ -68,12 +67,14 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
                 value={formData.email}
                 onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                 placeholder="seu@email.com"
+                aria-describedby="feedback-email-note"
               />
             </div>
           </div>
+          <p id="feedback-email-note" className="text-xs leading-snug text-muted-foreground">O campo de e-mail só acompanha a opção por e-mail.</p>
 
           <div className="space-y-2">
-            <Label htmlFor="tipo-feedback" className="text-base font-medium">Tipo de Feedback</Label>
+            <Label htmlFor="tipo-feedback" className="text-base font-medium">Tipo</Label>
             <Select value={formData.tipo} onValueChange={(value: FeedbackData['tipo']) =>
               setFormData(prev => ({ ...prev, tipo: value }))
             }>
@@ -102,15 +103,15 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
           </div>
 
           <p className="text-xs leading-snug text-muted-foreground">
-            O feedback vira uma issue pública no GitHub do projeto. Não inclua dados de paciente.
+            No GitHub, o nome e a mensagem ficam públicos se você publicar. Não inclua dados de paciente nem escreva seu e-mail na mensagem pública.
           </p>
 
           <div className="flex flex-col gap-2 pt-2">
             <Button type="submit" className="w-full" disabled={!valid}>
-              Enviar pelo GitHub
+              Abrir no GitHub
             </Button>
             <Button type="button" variant="outline" onClick={handleEmail} className="w-full" disabled={!valid}>
-              Prefiro enviar por e-mail
+              Abrir no app de e-mail
             </Button>
             <Button type="button" variant="ghost" onClick={handleClose} className="w-full">
               Cancelar

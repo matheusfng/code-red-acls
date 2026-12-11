@@ -6,6 +6,10 @@ interface TimerDisplayProps {
   currentCycle: number;
   completedCycles: number;
   remainingCycleTime: number;
+  cycleDuration: number;
+  epinephrineCountdown: number;
+  epinephrineReminderSeconds: number;
+  isEpinephrineUrgent: boolean;
   formatTime: (seconds: number) => string;
   isCycleEndingWarning: boolean;
   isCycleEndingCritical: boolean;
@@ -19,6 +23,10 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
   currentCycle,
   completedCycles,
   remainingCycleTime,
+  cycleDuration,
+  epinephrineCountdown,
+  epinephrineReminderSeconds,
+  isEpinephrineUrgent,
   formatTime,
   isCycleEndingWarning,
   isCycleEndingCritical,
@@ -26,27 +34,40 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
   heartBeat,
   compressionGuide,
 }) => {
-  // O pulso do contêiner da tela é substituído pelo pulso do contorno do cronômetro.
+  const rings = [
+    {
+      label: 'Ciclo de compressões', position: 'Externo', radius: 89,
+      remaining: remainingCycleTime, duration: cycleDuration,
+      color: isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'text-[#3cd9ff]',
+      signal: isCycleEndingCritical ? 'crítico' : isCycleEndingWarning ? 'atenção' : '',
+    },
+    {
+      label: 'Lembrete de adrenalina', position: 'Interno', radius: 78,
+      remaining: epinephrineCountdown, duration: epinephrineReminderSeconds,
+      color: isEpinephrineUrgent ? 'text-[#ff5b6e]' : 'text-[#c4a3ff]',
+      signal: isEpinephrineUrgent ? 'urgente' : '',
+    },
+  ];
   return (
-    <div className="code-red-timer-display flex flex-col gap-2 text-[#f5f7fb] [.motion-safe\:animate-pulse:has(&)]:!animate-none">
-      <div className="code-red-clock-stats grid grid-cols-2 divide-x divide-[#36404c] rounded-lg acls-glass">
-        <div className="px-3 py-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Tempo Total</p>
-          <div className={`font-mono text-2xl font-semibold leading-tight tabular-nums ${
+    <div className="code-red-timer-display flex flex-col gap-1 text-[#f5f7fb] [.motion-safe\:animate-pulse:has(&)]:!animate-none">
+      <div className="code-red-clock-stats grid grid-cols-2 divide-x divide-[#334259] acls-glass">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 px-2.5 py-1.5 md:px-4">
+          <p className="text-xs font-medium uppercase tracking-wide text-[#bfccdd]">Tempo Total</p>
+          <div className={`font-mono text-xl md:text-2xl font-semibold leading-tight tabular-nums ${
             isCycleEndingCritical ? 'text-emergency' : 'text-foreground'
           }`}>
             {formatTime(totalSeconds)}
           </div>
         </div>
-        <div className="flex flex-wrap items-baseline content-center justify-between gap-x-2 px-3 py-2">
-          <span className="text-xl font-semibold text-[#2ccbff]">Ciclo {currentCycle}</span>
-          <span className="text-xs text-[#b9c2cf]">{completedCycles} completos</span>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 px-2.5 py-1.5 md:px-4">
+          <span className="text-lg md:text-xl font-semibold text-[#58dbff]">Ciclo {currentCycle}</span>
+          <span className="text-xs text-[#bfccdd]">{completedCycles} completos</span>
         </div>
       </div>
 
-      <div className={`acls-dial relative flex aspect-square w-[208px] max-w-full items-center justify-center self-center rounded-full border transition-colors duration-300 md:w-[200px] ${
+      <div className={`acls-dial relative flex aspect-square max-w-full items-center justify-center self-center rounded-full border transition-colors duration-150 ${
         isCycleEndingCritical ? 'border-[#ff5b6e] text-[#ff5b6e]'
-          : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
+          : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#39738c] text-[#3cd9ff]'
       }`}>
         {(isCycleEndingWarning || isCycleEndingCritical) && (
           <span aria-hidden="true" className={`pointer-events-none absolute -inset-px rounded-[inherit] border-2 border-current shadow-[0_0_12px_currentColor] motion-reduce:opacity-60 ${
@@ -54,22 +75,37 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
           }`} />
         )}
         <svg className="size-[95%] -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
-          <circle cx="96" cy="96" r="84" stroke="#303945" />
-          <circle cx="96" cy="96" r="73" className="acls-dial-inner" />
-          <circle cx="96" cy="96" r="84" stroke="currentColor" strokeLinecap="round"
-            className="acls-dial-progress motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
-            pathLength="120" strokeDasharray="120" strokeDashoffset={120 - Math.min(120, Math.max(0, remainingCycleTime))} />
+          {rings.map(({ label, radius, remaining, duration, color }) => (
+            <g key={label} className={color}>
+              <circle cx="96" cy="96" r={radius} stroke="#243449" />
+              <circle cx="96" cy="96" r={radius} stroke="currentColor" strokeLinecap="round"
+                className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
+                pathLength={duration} strokeDasharray={duration}
+                strokeDashoffset={duration - Math.max(0, Math.min(duration, remaining))} />
+            </g>
+          ))}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
           <Heart aria-hidden="true" fill="currentColor" data-testid="cpr-heart" className={`h-6 w-6 ${
             compressionGuide ? 'cpr-heart text-[#ff5b6e]'
               : metronomeActive ? 'text-[#ff5b6e]/70' : 'text-[#677382]'
           }`} />
-          <span className={`acls-dial-time font-semibold tracking-tight tabular-nums transition-colors duration-300 ${
-            isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'text-[#f5f7fb]'
+          <span className={`acls-dial-time transition-colors duration-150 ${
+            isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'acls-dial-time--normal'
           }`}>{formatTime(remainingCycleTime)}</span>
-          <p className="code-red-dial-caption text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Restante do Ciclo</p>
+          <p className="code-red-dial-caption text-xs font-medium uppercase tracking-wide text-[#bfccdd]">Restante do Ciclo</p>
         </div>
+      </div>
+      <div className="code-red-ring-tags grid grid-cols-2 gap-1 text-xs leading-tight">
+        {rings.map(({ label, position, remaining, duration, signal, color }) => (
+          <div key={label} role="progressbar" aria-label={label} aria-valuemin={0}
+            aria-valuemax={duration} aria-valuenow={Math.max(0, Math.min(duration, remaining))}
+            aria-valuetext={[formatTime(remaining), signal].filter(Boolean).join(' · ')}
+            className={`border-l-2 border-current pl-1.5 font-medium ${color}`}>
+            {label}
+            <span className="block tabular-nums">{position} · {formatTime(remaining)}{signal && ` · ${signal}`}</span>
+          </div>
+        ))}
       </div>
     </div>
   );
