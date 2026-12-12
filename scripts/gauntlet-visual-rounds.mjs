@@ -17,9 +17,11 @@ export async function auditVisualRounds(page, width, evidence) {
     await link.evaluate(e=>{e.disabled=true;});
     for(let i=0;i<plan.length;i++){
       const r=plan[i];
+      if(r.id==='17') await navigate('Linha do Tempo');
+      if(r.id==='18') await navigate('Comando');
       if(r.id==='19') await navigate('Materiais');
       if(r.id==='20') await navigate('Relatórios');
-      const target=page.locator(r.selector).first();
+      const target=page.locator(r.selector + (r.id==='17' ? ':visible' : '')).first();
       const measure=async()=>target.evaluate((e,p)=>({style:getComputedStyle(e).getPropertyValue(p.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())).trim(),width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}),r.property);
       const before=await measure();
       tags.push(await page.addStyleTag({content:pieces[i]}));
