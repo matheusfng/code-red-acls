@@ -164,7 +164,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
       <CardContent className="p-4 pt-0">
         {start > 0 && <button type="button" onClick={showPrevious} className="mb-2 text-sm text-[#80d6ee] underline">Ver anteriores ({start})</button>}
         {!hasItems && <p className="text-sm text-muted-foreground">Nenhum evento registrado.</p>}
-        <div hidden={!hasItems} ref={viewportRef} onScroll={handleScroll} className="code-red-event-viewport overflow-y-auto">
+        <div hidden={!hasItems} ref={viewportRef} onScroll={handleScroll} tabIndex={hasItems ? 0 : -1} role="region" aria-label="Histórico de eventos registrados" className="code-red-event-viewport overflow-y-auto">
           <ol className="acls-event-track relative space-y-2 pl-5 pr-1">
             {visibleItems.map((item) => (
               <li

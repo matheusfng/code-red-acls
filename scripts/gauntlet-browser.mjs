@@ -12,7 +12,7 @@ const browser = await chromium.launch();
 const results = [];
 try {
   for (const width of [390, 768, 1024, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : width === 1024 ? 768 : 900 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -55,6 +55,20 @@ try {
       await page.getByText('Abrindo o GitHub', { exact:true }).waitFor({ state:'hidden' });
       const medNamesFit = await page.getByTestId('medication-name').evaluateAll(nodes => nodes.every(e => e.getBoundingClientRect().height <= parseFloat(getComputedStyle(e).lineHeight) + 1));
       assert.equal(medNamesFit,true,'medication names must fit on one line');
+      if (width >= 1240) {
+        const history = page.locator('aside').getByRole('region',{name:'Histórico de eventos registrados'});
+        assert.equal(await history.getAttribute('tabindex'),'0');
+        await history.focus();
+        assert.equal(await history.evaluate(el=>el===document.activeElement),true,'event history keyboard focus');
+        const canScroll = await history.evaluate(el=>el.scrollHeight>el.clientHeight);
+        if (canScroll) {
+          await history.press('Home');
+          await page.waitForFunction(()=>document.activeElement.scrollTop===0);
+          await history.press('End');
+          await page.waitForFunction(()=>document.activeElement.scrollTop>0);
+        }
+        await history.blur();
+      }
       await page.evaluate(axe.source);
       const activeScan = await page.evaluate(async () => window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
       await writeFile(join(evidence,'axe-session-'+width+'.json'),JSON.stringify(activeScan.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,failureSummary:n.failureSummary}))})),null,2));

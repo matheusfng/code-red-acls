@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "current_round": 0,
+  "protocol": "GAUNTLET 500",
+  "round_budget": 30,
+  "internal_attempt_budget": 3,
+  "baseline": {
+    "commit": "08e493d9845f4fa907c8b706d55f215fa53bbbb2",
+    "ci_run": 48917083722,
+    "unit_tests": "passed",
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "browser_flows": "4/4",
+    "accessibility_violations": 1,
+    "dependency_audit": 0
+  },
+  "completed_improvements": [],
+  "saturated_areas": [],
+  "active_round": {
+    "number": 1,
+    "pillar": "DESIGN_UX",
+    "scope": "Acesso por teclado ao histórico de eventos",
+    "attempt": 1,
+    "status": "TESTING"
+  },
+  "limitations": [
+    "No six independent agent execution available; reviews are six analytical perspectives of one coordinator.",
+    "No clinical clearance; prior visual redesign not yet accepted.",
+    "100/500 cycles not executed."
+  ]
+}
