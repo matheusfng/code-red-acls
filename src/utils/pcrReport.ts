@@ -103,7 +103,10 @@ export function buildPCRReport(
   lines.push('OUTROS EVENTOS REGISTRADOS');
   const exportableKinds = new Set(['airway','procedure','rhythm','compress_hold','compress_resume']);
   const events = (data.events ?? []).filter(e => exportableKinds.has(e.kind)).slice().sort((a,b) => a.sequence - b.sequence);
-  const oneLine = (text: string) => text.replace(/[\r\n\u0000-\u001f\u007f]/g, ' ').trim();
+  const oneLine = (text: string) => Array.from(text, char => {
+    const code = char.charCodeAt(0);
+    return code < 32 || code === 127 ? ' ' : char;
+  }).join('').trim();
   if (events.length === 0) lines.push('- Nenhum outro evento clínico registrado.');
   for (const event of events) {
     lines.push(`- ${formatTime(event.totalTime)}: ${oneLine(event.label)}${event.detail ? ' (' + oneLine(event.detail) + ')' : ''}`);
