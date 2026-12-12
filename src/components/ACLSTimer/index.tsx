@@ -73,7 +73,7 @@ export const ACLSTimer: React.FC = () => {
 
   // Metronome effect
   useEffect(() => {
-    if (metronomeActive && timer.isRunning && !timer.showPulseCheck) {
+    if (metronomeActive && timer.isRunning && !timer.showPulseCheck && !compressionsHeld) {
       let heartbeatTimeout: ReturnType<typeof setTimeout>;
       const interval = setInterval(() => {
         setHeartBeat(true);
@@ -87,7 +87,7 @@ export const ACLSTimer: React.FC = () => {
         setHeartBeat(false);
       };
     }
-  }, [metronomeActive, timer.isRunning, timer.showPulseCheck, playMetronome]);
+  }, [metronomeActive, timer.isRunning, timer.showPulseCheck, compressionsHeld, playMetronome]);
 
   // Carimbos automaticos da linha do tempo: pausa/retomada nas checagens de pulso
   const prevPulseCheck = useRef(false);
@@ -172,6 +172,12 @@ export const ACLSTimer: React.FC = () => {
     setMaterialCounts(previous => ({ ...previous, [item]: Math.max(0, (previous[item] ?? 0) + change) }));
     if (aiReport.report) aiReport.clearReport();
   };
+
+  // An exported draft must not silently outlive changes to its source records.
+  const { clearReport } = aiReport;
+  useEffect(() => {
+    clearReport();
+  }, [clearReport, arrestType, medications.medications, medications.shockLog, checkedItems, materialCounts, timer.endTime, timer.outcome, timer.completedCycles]);
 
   const handleGenerateReport = () => {
     const reportData = {
@@ -311,7 +317,7 @@ export const ACLSTimer: React.FC = () => {
                     isCycleEndingCritical={timer.isCycleEndingCritical}
                     metronomeActive={metronomeActive}
                     heartBeat={heartBeat}
-                    compressionGuide={timer.isRunning && !timer.showPulseCheck}
+                    compressionGuide={timer.isRunning && !timer.showPulseCheck && !compressionsHeld}
                   />
                 </div>
 

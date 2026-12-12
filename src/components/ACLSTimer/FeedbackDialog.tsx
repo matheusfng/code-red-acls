@@ -20,7 +20,7 @@ const EMPTY: FeedbackData = { nome: '', email: '', tipo: 'Sugestão', mensagem: 
 export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: FeedbackDialogProps) => {
   const [formData, setFormData] = useState<FeedbackData>(EMPTY);
 
-  const valid = formData.mensagem.trim().length > 0;
+  const valid = formData.mensagem.trim().length > 0 && formData.mensagem.length <= 2000;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,6 +54,7 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
               <Label htmlFor="nome" className="text-base font-medium">Nome (opcional)</Label>
               <Input
                 id="nome"
+                maxLength={100}
                 value={formData.nome}
                 onChange={(e) => setFormData(prev => ({ ...prev, nome: e.target.value }))}
                 placeholder="Seu nome"
@@ -64,6 +65,7 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
               <Label htmlFor="email" className="text-base font-medium">Email (opcional)</Label>
               <Input
                 id="email"
+                maxLength={254}
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
@@ -97,12 +99,13 @@ export const FeedbackDialog = ({ isOpen, onClose, onSend, onSendEmail }: Feedbac
               onChange={(e) => setFormData(prev => ({ ...prev, mensagem: e.target.value }))}
               placeholder="Descreva sua sugestão, problema ou ideia..."
               rows={4}
+              maxLength={2000}
               required
             />
           </div>
 
           <p className="text-xs leading-snug text-muted-foreground">
-            O feedback vira uma issue pública no GitHub do projeto. Não inclua dados de paciente.
+            O GitHub publica a mensagem em uma issue pública, sem os campos de nome e e-mail. Esses campos são usados apenas no e-mail. Não inclua dados pessoais ou de pacientes na mensagem.
           </p>
 
           <div className="flex flex-col gap-2 pt-2">
