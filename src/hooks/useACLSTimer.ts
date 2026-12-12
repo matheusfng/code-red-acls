@@ -40,12 +40,21 @@ export const useACLSTimer = () => {
   const runningSince = useRef<number | null>(null);
   const sessionOpen = useRef(false);
 
-  const elapsedNow = () => elapsedMs.current + (runningSince.current === null
-    ? 0 : performance.now() - runningSince.current);
+  const elapsedNow = useCallback(() => elapsedMs.current + (runningSince.current === null
+    ? 0 : performance.now() - runningSince.current), []);
+
+  const getEventClock = () => {
+    const now = elapsedNow();
+    if (!sessionOpen.current) return state;
+    const totalSeconds = Math.floor(now / 1000);
+    const elapsed = Math.max(0, Math.floor((now - lastPhaseTick.current) / 1000));
+    return advancePhase(state, elapsed, totalSeconds);
+  };
 
   const startTimer = useCallback(() => {
+    if (runningSince.current !== null) return;
     sessionOpen.current = true;
-    runningSince.current ??= performance.now();
+    runningSince.current = performance.now();
     setState(prev => ({
       ...prev,
       isRunning: true,
@@ -56,6 +65,7 @@ export const useACLSTimer = () => {
   }, [playAlert]);
 
   const pauseTimer = useCallback(() => {
+    if (!sessionOpen.current) return;
     const running = runningSince.current !== null;
     elapsedMs.current = elapsedNow();
     runningSince.current = running ? null : performance.now();
@@ -64,7 +74,7 @@ export const useACLSTimer = () => {
     lastPhaseTick.current += elapsed * 1000;
     setState(prev => ({ ...(running ? advancePhase(prev, elapsed, totalSeconds) : prev), isRunning: !running, totalSeconds }));
     playAlert(running ? 'session-pause' : 'session-resume');
-  }, [playAlert]);
+  }, [playAlert, elapsedNow]);
 
   const stopTimer = useCallback((outcome?: PCROutcome) => {
     if (!sessionOpen.current) return false;
@@ -86,7 +96,7 @@ export const useACLSTimer = () => {
     }));
     playAlert('session-end');
     return true;
-  }, [cancelPendingBeeps, playAlert]);
+  }, [cancelPendingBeeps, playAlert, elapsedNow]);
 
   const resetTimer = useCallback(() => {
     sessionOpen.current = false;
@@ -110,11 +120,12 @@ export const useACLSTimer = () => {
   }, [cancelPendingBeeps]);
 
   const startPulseCheck = useCallback(() => {
+    if (!sessionOpen.current || runningSince.current === null) return;
     const now = elapsedNow();
-    const elapsed = Math.floor((now - lastPhaseTick.current) / 1000);
-    lastPhaseTick.current = now;
-    setState(prev => beginPulseCheck(prev, elapsed));
-  }, []);
+    const elapsed = Math.max(0, Math.floor((now - lastPhaseTick.current) / 1000));
+    lastPhaseTick.current += elapsed * 1000;
+    setState(prev => ({ ...beginPulseCheck(prev, elapsed), totalSeconds: Math.floor(now / 1000) }));
+  }, [elapsedNow]);
 
   useEffect(() => {
     if (!state.isRunning) return;
@@ -129,7 +140,7 @@ export const useACLSTimer = () => {
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [state.isRunning, state.showPulseCheck]);
+  }, [state.isRunning, state.showPulseCheck, elapsedNow]);
 
   const previousPhase = useRef(state);
   useLayoutEffect(() => {
@@ -165,6 +176,7 @@ export const useACLSTimer = () => {
 
   return {
     ...state,
+    getEventClock,
     startTimer,
     pauseTimer,
     stopTimer,

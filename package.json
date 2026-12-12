@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types src/utils/pcrReport.test.mjs && node --experimental-strip-types src/utils/debrief.test.mjs && node --experimental-strip-types src/hooks/aclsTimerPhase.test.mjs && node --experimental-strip-types src/hooks/epinephrineReminder.test.mjs && node src/sw-cleanup.test.mjs"
+    "test": "node --experimental-strip-types src/utils/pcrReport.test.mjs && node --experimental-strip-types src/utils/debrief.test.mjs && node --experimental-strip-types src/hooks/aclsTimerPhase.test.mjs && node --experimental-strip-types src/hooks/epinephrineReminder.test.mjs && node src/sw-cleanup.test.mjs && node --experimental-strip-types src/services/storageValidation.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.2",
@@ -95,5 +95,13 @@
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2"
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.6"
+    },
+    "@capacitor/cli": {
+      "tar": "^8.0.2"
+    }
   }
 }

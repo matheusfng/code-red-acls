@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 .gauntlet/
 .vercel/
+
+# Local secrets and compiler cache
+.env
+.env.*
+!.env.example
+*.tsbuildinfo

@@ -18,6 +18,9 @@ interface QuickMed { label: string; key: MedKey; }
 const ARREST_MEDICATIONS: QuickMed[] = [
   { label: 'Amiodarona', key: 'AMIODARONE' },
   { label: 'Lidocaína', key: 'LIDOCAINE' },
+ ];
+
+const SPECIAL_CIRCUMSTANCES_MEDICATIONS: QuickMed[] = [
   { label: 'Bicarbonato', key: 'BICARBONATE' },
   { label: 'Cálcio', key: 'CALCIUM' },
 ];
@@ -40,15 +43,17 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
     <Card className="rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
       <CardHeader className="p-4 pb-3">
         <CardTitle className="text-lg font-semibold tracking-tight">Medicações Rápidas</CardTitle>
+        <p className="text-xs text-slate-400">Toque para registrar uma administração já realizada, não para indicar tratamento.</p>
       </CardHeader>
       <CardContent className="px-4 pb-4">
         {[
-          { title: 'Parada cardíaca', list: ARREST_MEDICATIONS },
+          { title: 'FV/TV sem pulso refratária — alternativas', list: ARREST_MEDICATIONS },
+          { title: 'Circunstâncias especiais — não usar de rotina na PCR', list: SPECIAL_CIRCUMSTANCES_MEDICATIONS },
           { title: 'Fora da parada (bradicardia/taquicardia com pulso)', list: OUTSIDE_ARREST_MEDICATIONS },
         ].map(group => (
           <div key={group.title} className="mb-4 last:mb-0">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">{group.title}</div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-2">
               {group.list.map(({ label, key }) => (
                 <Button
                   key={label}
@@ -62,7 +67,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                     <path d="M8 3h8M12 9v7m-3.5-3.5h7" />
                   </svg>
                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <div className="font-semibold text-sm whitespace-normal">{label}</div>
+                    <div data-testid="medication-name" className="font-semibold text-sm whitespace-normal">{label}</div>
                     <div className="mt-0.5 text-xs leading-snug text-slate-300 whitespace-normal">{MEDICATIONS[key].dose}</div>
                     {lastDoseTimes[label] !== undefined && (() => {
                       const since = Math.max(0, totalSeconds - lastDoseTimes[label]);
@@ -71,7 +76,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                       return (
                         <div className="mt-1 text-[11px] leading-snug text-slate-400 whitespace-normal">
                           Última há {formatTime(since)}
-                          {wait > 0 && <span className="text-[#f2b23e]"> · aguarde {formatTime(wait)}</span>}
+                          {wait > 0 && <span className="text-[#f2b23e]"> · referência de intervalo: {formatTime(wait)}</span>}
                         </div>
                       );
                     })()}

@@ -106,3 +106,27 @@ test('Materiais não são somados a toques de medicação nem viram volume admin
 });
 
 console.log(`\n${passed} testes passaram`);
+
+test('rascunho parcial e distinção do tempo cronometrado', () => {
+  const r = buildPCRReport(base, fmt, t0);
+  assert.match(r, /Rascunho parcial/);
+  assert.match(r, /exclui pausas do cronômetro/);
+  assert.doesNotMatch(buildPCRReport({...base,endTime:at(600)},fmt,t0), /Rascunho parcial/);
+});
+
+test('exporta eventos registrados por sequência e não inclui nome do líder', () => {
+  const r = buildPCRReport({
+    ...base,
+    events: [
+      {kind:'procedure',label:'Procedimento: Acesso intraósseo',totalTime:30,sequence:3},
+      {kind:'team',label:'Líder: Pessoa Sintética',totalTime:15,sequence:2},
+      {kind:'airway',label:'Via aérea: Intubação orotraqueal',totalTime:10,sequence:1},
+      {kind:'compress_hold',label:'Alerta de checagem de pulso iniciado',detail:'automático; não confirma pausa real',totalTime:120,sequence:4},
+    ],
+  }, fmt, t0);
+  assert.match(r,/00:10: Via aérea: Intubação orotraqueal/);
+  assert.match(r,/00:30: Procedimento: Acesso intraósseo/);
+  assert.ok(r.indexOf('Intubação orotraqueal') < r.indexOf('Acesso intraósseo'));
+  assert.match(r,/não confirma pausa real/);
+  assert.doesNotMatch(r,/Pessoa Sintética/);
+});

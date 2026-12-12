@@ -25,6 +25,7 @@ export interface ReportData {
     cycle: number;
   }>;
   checkedItems: Record<string, boolean>;
+  events?: ReadonlyArray<{ kind: string; label: string; detail?: string; totalTime: number; sequence: number }>;
   materials?: ReadonlyArray<{ name: string; count: number; unit: MaterialUnit }>;
 }
 
@@ -49,10 +50,11 @@ export function buildPCRReport(
   lines.push(`Gerado em: ${formatDateTime(now)}`);
   lines.push('');
 
+  if (!data.endTime) lines.push('Rascunho parcial: corresponde aos registros no momento da geração, não à evolução em tempo real.');
   lines.push('INÍCIO');
   lines.push(`- Data/hora do início: ${data.startTime ? formatDateTime(data.startTime) : NAO_REGISTRADO}`);
   lines.push(`- Ritmo/tipo selecionado: ${data.arrestType || NAO_REGISTRADO}`);
-  lines.push(`- Tempo total registrado: ${formatTime(data.totalSeconds)}`);
+  lines.push(`- Tempo cronometrado (exclui pausas do cronômetro): ${formatTime(data.totalSeconds)}`);
   lines.push(`- Ciclos de 2 minutos completos: ${data.completedCycles}`);
   lines.push('');
 
@@ -98,6 +100,18 @@ export function buildPCRReport(
   }
   lines.push('');
 
+  lines.push('OUTROS EVENTOS REGISTRADOS');
+  const exportableKinds = new Set(['airway','procedure','rhythm','compress_hold','compress_resume']);
+  const events = (data.events ?? []).filter(e => exportableKinds.has(e.kind)).slice().sort((a,b) => a.sequence - b.sequence);
+  const oneLine = (text: string) => Array.from(text, char => {
+    const code = char.charCodeAt(0);
+    return code < 32 || code === 127 ? ' ' : char;
+  }).join('').trim();
+  if (events.length === 0) lines.push('- Nenhum outro evento clínico registrado.');
+  for (const event of events) {
+    lines.push(`- ${formatTime(event.totalTime)}: ${oneLine(event.label)}${event.detail ? ' (' + oneLine(event.detail) + ')' : ''}`);
+  }
+  lines.push('');
   lines.push('CAUSAS REVERSÍVEIS (5Hs/5Ts) MARCADAS');
   const checked = Object.entries(data.checkedItems || {})
     .filter(([, v]) => v)
@@ -121,7 +135,7 @@ export function buildPCRReport(
   lines.push('');
 
   lines.push('A COMPLETAR PELO MÉDICO');
-  lines.push('- Via aérea, acesso venoso/IO, ritmos nas checagens, condutas pós-PCR, comunicação à família.');
+  lines.push('- Conferir e completar, conforme aplicável: via aérea, acesso venoso/IO, ritmos nas checagens, condutas pós-PCR e comunicação à família.');
   lines.push('');
   lines.push('Médico responsável: ____________________  CRM: __________');
 

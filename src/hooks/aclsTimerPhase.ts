@@ -1,11 +1,11 @@
 import type { ACLSTimerState } from './useACLSTimer';
 
-export const beginPulseCheck = (prev: ACLSTimerState, elapsed: number): ACLSTimerState => ({
-  ...prev,
-  cycleSeconds: prev.isRunning && !prev.showPulseCheck ? prev.cycleSeconds + elapsed : prev.cycleSeconds,
-  showPulseCheck: true,
-  pulseCheckSeconds: 5,
-});
+export const beginPulseCheck = (prev: ACLSTimerState, elapsed: number): ACLSTimerState => {
+  if (!prev.isRunning) return prev;
+  const current = advancePhase(prev, elapsed, prev.totalSeconds + elapsed);
+  if (current.showPulseCheck) return current;
+  return { ...current, showPulseCheck: true, pulseCheckSeconds: 5 };
+};
 
 export const advancePhase = (prev: ACLSTimerState, elapsed: number, totalSeconds: number): ACLSTimerState => {
   let cycleElapsed = elapsed;

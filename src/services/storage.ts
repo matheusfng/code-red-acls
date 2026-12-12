@@ -1,4 +1,5 @@
 import { capacitorService } from './capacitor';
+import { parseSessionBackup } from './storageValidation';
 import type { SessionData, AppSettings, Medication, Shock } from '@/types';
 
 class StorageService {
@@ -181,21 +182,17 @@ class StorageService {
 
   async importData(jsonData: string): Promise<void> {
     try {
-      const data = JSON.parse(jsonData);
-      
-      if (data.sessions) {
-        await capacitorService.setItem(this.SESSIONS_KEY, JSON.stringify(data.sessions));
-      }
-      
-      if (data.settings) {
-        await this.saveSettings(data.settings);
-      }
-      
+      // Validate the entire backup before any writes; do not enable this legacy storage flow in the UI.
+      const data = parseSessionBackup(jsonData);
+      await capacitorService.setItem(this.SESSIONS_KEY, JSON.stringify(data.sessions));
+      await this.saveSettings(data.settings);
       if (data.currentSession) {
-        await this.saveCurrentSession(data.currentSession);
+        await capacitorService.setItem(this.CURRENT_SESSION_KEY, JSON.stringify(data.currentSession));
+      } else {
+        await capacitorService.removeItem(this.CURRENT_SESSION_KEY);
       }
     } catch (error) {
-      console.error('Failed to import data:', error);
+      console.error('Failed to import data');
       throw new Error('Falha ao importar dados');
     }
   }

@@ -73,7 +73,7 @@ export const ACLSTimer: React.FC = () => {
 
   // Metronome effect
   useEffect(() => {
-    if (metronomeActive && timer.isRunning && !timer.showPulseCheck) {
+    if (metronomeActive && timer.isRunning && !timer.showPulseCheck && !compressionsHeld) {
       let heartbeatTimeout: ReturnType<typeof setTimeout>;
       const interval = setInterval(() => {
         setHeartBeat(true);
@@ -87,7 +87,7 @@ export const ACLSTimer: React.FC = () => {
         setHeartBeat(false);
       };
     }
-  }, [metronomeActive, timer.isRunning, timer.showPulseCheck, playMetronome]);
+  }, [metronomeActive, timer.isRunning, timer.showPulseCheck, compressionsHeld, playMetronome]);
 
   // Carimbos automaticos da linha do tempo: pausa/retomada nas checagens de pulso
   const prevPulseCheck = useRef(false);
@@ -96,9 +96,9 @@ export const ACLSTimer: React.FC = () => {
     prevPulseCheck.current = timer.showPulseCheck;
     if (!timer.isRunning) return;
     if (timer.showPulseCheck && !was) {
-      timeline.addEvent('compress_hold', 'Compressões pausadas', timer.totalSeconds, timer.currentCycle, 'checagem de pulso');
+      timeline.addEvent('compress_hold', 'Alerta de checagem de pulso iniciado', timer.totalSeconds, timer.currentCycle, 'automático; não confirma pausa real');
     } else if (!timer.showPulseCheck && was) {
-      timeline.addEvent('compress_resume', 'Compressões retomadas', timer.totalSeconds, timer.currentCycle);
+      timeline.addEvent('compress_resume', 'Alerta de checagem de pulso encerrado', timer.totalSeconds, timer.currentCycle, 'automático; não confirma retomada real');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timer.showPulseCheck, timer.isRunning]);
@@ -115,11 +115,14 @@ export const ACLSTimer: React.FC = () => {
   }, [timer.totalSeconds, timer.isRunning, epinephrineCountdown, playAlert]);
 
   const handleAddMedication = (name: string) => {
-    medications.addMedication(name, timer.totalSeconds);
+    if (!timer.isRunning) return;
+    medications.addMedication(name, timer.getEventClock().totalSeconds);
   };
 
   const handleAddShock = (type: 'Desfibrilação' | 'Cardioversão') => {
-    medications.addShock(type, timer.totalSeconds, timer.currentCycle);
+    if (!timer.isRunning) return;
+    const clock = timer.getEventClock();
+    medications.addShock(type, clock.totalSeconds, clock.currentCycle);
   };
 
   const handleReset = () => {
@@ -139,6 +142,7 @@ export const ACLSTimer: React.FC = () => {
 
   const handleStart = () => {
     if (timer.endTime) handleReset();
+    feedback.dismissFeedbackNotice();
     timer.startTimer();
   };
 
@@ -155,15 +159,17 @@ export const ACLSTimer: React.FC = () => {
     if (!timer.isRunning) return;
     const next = !compressionsHeld;
     setCompressionsHeld(next);
-    timeline.addEvent(next ? 'compress_hold' : 'compress_resume', next ? 'Compressões pausadas' : 'Compressões retomadas', timer.totalSeconds, timer.currentCycle, 'registro manual');
+    const clock = timer.getEventClock();
+    timeline.addEvent(next ? 'compress_hold' : 'compress_resume', next ? 'Compressões pausadas' : 'Compressões retomadas', clock.totalSeconds, clock.currentCycle, 'registro manual');
   };
 
   const handleStop = (outcome?: PCROutcome) => {
+    const clock = timer.getEventClock();
     if (!timer.stopTimer(outcome)) return;
     medications.cancelPendingBeeps();
-    if (outcome === 'RCE') timeline.addEvent('outcome', 'Desfecho: retorno da circulação espontânea (RCE)', timer.totalSeconds, timer.currentCycle);
-    if (outcome === 'OBITO') timeline.addEvent('outcome', 'Desfecho: óbito', timer.totalSeconds, timer.currentCycle);
-    timeline.addEvent('outcome', 'Atendimento encerrado', timer.totalSeconds, timer.currentCycle);
+    if (outcome === 'RCE') timeline.addEvent('outcome', 'Desfecho: retorno da circulação espontânea (RCE)', clock.totalSeconds, clock.currentCycle);
+    if (outcome === 'OBITO') timeline.addEvent('outcome', 'Desfecho: óbito', clock.totalSeconds, clock.currentCycle);
+    timeline.addEvent('outcome', 'Atendimento encerrado', clock.totalSeconds, clock.currentCycle);
     setCompressionsHeld(false);
   };
 
@@ -173,17 +179,33 @@ export const ACLSTimer: React.FC = () => {
     if (aiReport.report) aiReport.clearReport();
   };
 
+  // Clinical data intentionally remains in memory. Protect against accidental navigation.
+  useEffect(() => {
+    if (!timer.startTime) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [timer.startTime]);
+
+  // An exported draft must not silently outlive changes to its source records.
+  const { clearReport } = aiReport;
+  useEffect(() => {
+    clearReport();
+  }, [clearReport, arrestType, medications.medications, medications.shockLog, timeline.events, checkedItems, materialCounts, timer.endTime, timer.outcome, timer.completedCycles, timer.isRunning]);
+
   const handleGenerateReport = () => {
+    const clock = timer.getEventClock();
     const reportData = {
       arrestType,
       startTime: timer.startTime,
       endTime: timer.endTime,
-      totalSeconds: timer.totalSeconds,
-      completedCycles: timer.completedCycles,
+      totalSeconds: clock.totalSeconds,
+      completedCycles: clock.completedCycles,
       outcome: timer.outcome,
       outcomeTime: timer.outcomeTime,
       medications: medications.medications,
       shockLog: medications.shockLog,
+      events: timeline.events,
       checkedItems,
       materials: Object.values(materialsCatalog).flat()
         .filter(item => materialCounts[item.id] > 0)
@@ -212,7 +234,7 @@ export const ACLSTimer: React.FC = () => {
 
 
   // Verificar se há dados suficientes para gerar relatório
-  const hasReportData = timer.totalSeconds > 0 || medications.medications.length > 0 || medications.shockLog.length > 0;
+  const hasReportData = timer.startTime !== null || medications.medications.length > 0 || medications.shockLog.length > 0;
 
   return (
     <>
@@ -228,6 +250,7 @@ export const ACLSTimer: React.FC = () => {
           </div>
           <Button
             onClick={feedback.openDialog}
+            disabled={!!timer.startTime && !timer.endTime}
             variant="ghost"
             size="icon"
             className="h-9 w-9 shrink-0 rounded-full border border-border bg-card text-muted-foreground"
@@ -254,6 +277,7 @@ export const ACLSTimer: React.FC = () => {
           </nav>
         </header>
 
+        {timer.startTime && <p className="mx-4 my-1 text-xs text-muted-foreground md:mx-0">Registros apenas nesta página. Não recarregue nem feche antes de exportar.</p>}
         <div className="code-red-pulse">
           <div className="sr-only" role="status">
             {showCycleNotice ? 'Fim do ciclo próximo' : null}
@@ -311,7 +335,7 @@ export const ACLSTimer: React.FC = () => {
                     isCycleEndingCritical={timer.isCycleEndingCritical}
                     metronomeActive={metronomeActive}
                     heartBeat={heartBeat}
-                    compressionGuide={timer.isRunning && !timer.showPulseCheck}
+                    compressionGuide={timer.isRunning && !timer.showPulseCheck && !compressionsHeld}
                   />
                 </div>
 
@@ -352,8 +376,16 @@ export const ACLSTimer: React.FC = () => {
                     key={sessionVersion}
                     isRunning={timer.isRunning}
                     teamLeader={teamLeader}
-                    onLogAirway={(label) => timeline.addEvent('airway', `Via aérea: ${label}`, timer.totalSeconds, timer.currentCycle)}
-                    onLogProcedure={(label) => timeline.addEvent('procedure', `Procedimento: ${label}`, timer.totalSeconds, timer.currentCycle)}
+                    onLogAirway={(label) => {
+                      if (!timer.isRunning) return;
+                      const clock = timer.getEventClock();
+                      timeline.addEvent('airway', `Via aérea: ${label}`, clock.totalSeconds, clock.currentCycle);
+                    }}
+                    onLogProcedure={(label) => {
+                      if (!timer.isRunning) return;
+                      const clock = timer.getEventClock();
+                      timeline.addEvent('procedure', `Procedimento: ${label}`, clock.totalSeconds, clock.currentCycle);
+                    }}
                     onSetTeamLeader={(name) => {
                       setTeamLeader(name);
                       timeline.addEvent('team', `Líder da equipe: ${name}`, timer.totalSeconds, timer.currentCycle);

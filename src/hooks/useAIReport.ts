@@ -9,24 +9,21 @@ export type { PCROutcome, ReportData } from '@/utils/pcrReport';
 export const useAIReport = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generated, setGenerated] = useState<{ report: string; generatedAt: Date } | null>(null);
-  const [generationError, setGenerationError] = useState('');
-  const report = generated?.report ?? generationError;
+  const report = generated?.report ?? '';
   const generatedAt = generated?.generatedAt ?? null;
   const [showReportPanel, setShowReportPanel] = useState(false);
 
   const generateReport = useCallback((data: ReportData, formatTime: (seconds: number) => string) => {
     setIsGenerating(true);
-    setGenerationError('');
     
     try {
       const now = new Date();
       const report = buildPCRReport(data, formatTime, now);
       setGenerated({ report, generatedAt: now });
       
-    } catch (error) {
-      console.error('Erro ao gerar relatório:', error);
+    } catch {
+      console.error('Erro ao gerar relatório');
       setGenerated(null);
-      setGenerationError('Erro ao gerar evolução médica. Tente novamente.');
       toast({
         title: "Erro",
         description: "Falha ao gerar relatório médico",
@@ -110,7 +107,6 @@ export const useAIReport = () => {
 
   const clearReport = useCallback(() => {
     setGenerated(null);
-    setGenerationError('');
     setShowReportPanel(false);
   }, []);
 

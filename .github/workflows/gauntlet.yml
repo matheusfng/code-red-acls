@@ -1,0 +1,55 @@
+name: Gauntlet verification
+on:
+  push:
+    branches: [hardening/sanitizacao-code-red]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Record dependency audit JSON
+        run: |
+          mkdir -p gauntlet-evidence
+          npm audit --json > gauntlet-evidence/audit.json || true
+      - run: npm test
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npx tsc --noEmit -p tsconfig.node.json
+      - run: npm run lint
+      - run: npm run build
+      - name: Install isolated browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/gauntlet" --no-audit --no-fund playwright@1.55.0 axe-core@4.10.3
+          "$RUNNER_TEMP/gauntlet/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser regression
+        env:
+          GAUNTLET_DEPS: ${{ runner.temp }}/gauntlet
+        run: |
+          mkdir -p gauntlet-evidence
+          npm run preview -- --host 127.0.0.1 --port 4173 > gauntlet-evidence/server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/gauntlet-browser.mjs
+      - name: Dependency audit (all dependencies)
+        if: ${{ always() }}
+        run: npm audit --audit-level=moderate
+      - name: Capacitor Android scaffold and sync (disposable checkout)
+        run: |
+          npx cap --version
+          npx cap add android
+          npx cap sync android
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: gauntlet-evidence
+          path: gauntlet-evidence/

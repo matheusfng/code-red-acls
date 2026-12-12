@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 interface ArrestTypeSelectorProps {
   onSelectArrestType: (type: string) => void;
 }
-const ARREST_TYPES = ['FV/TV sem pulso', 'Assistolia', 'AESP', 'Bradicardia severa'];
+const ARREST_TYPES = ['FV/TV sem pulso', 'Assistolia', 'AESP'];
 export const ArrestTypeSelector: React.FC<ArrestTypeSelectorProps> = ({
   onSelectArrestType
 }) => {

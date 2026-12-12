@@ -15,3 +15,19 @@ assert.equal(120 - resumed.cycleSeconds, 120);
 const delayed = advancePhase(checking, 7, 126);
 assert.deepEqual(delayed, { ...initial, totalSeconds: 126, cycleSeconds: 2 });
 console.log('ok - retomada apos checagem manual de pulso');
+
+// A delayed click at the automatic boundary must not extend a pulse check.
+const boundary = beginPulseCheck(initial, 2);
+assert.equal(boundary.completedCycles, 1);
+assert.equal(boundary.currentCycle, 2);
+assert.equal(boundary.pulseCheckSeconds, 4);
+assert.deepEqual(beginPulseCheck(boundary, 0), boundary);
+const paused = {...initial, isRunning:false};
+assert.deepEqual(beginPulseCheck(paused, 0), paused);
+for (let n = 0; n <= 1250; n++) {
+  const start = {...initial, totalSeconds:0, cycleSeconds:0};
+  let step = start;
+  for (let j = 1; j <= n; j++) step = advancePhase(step, 1, j);
+  assert.deepEqual(advancePhase(start, n, n), step, `elapsed ${n}`);
+}
+console.log('ok - 1251 cenários temporais, limite e checagem repetida');

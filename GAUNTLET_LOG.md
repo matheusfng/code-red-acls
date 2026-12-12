@@ -53,3 +53,21 @@ Verificações da branch: build, TypeScript e testes passaram; lint sem erros (o
 **Revisão de escopo pós-R2:** removidos a exportação PDF do atendimento e os campos editáveis de paciente, médico e CRM. O rascunho em texto continua disponível para copiar, baixar, compartilhar e copiar para e-mail. Segurança e Engenharia aprovaram a remoção em revisão focada. Em Chromium (390 e 1440 px), o TXT baixado corresponde à prévia e as APIs simuladas de compartilhamento e cópia recebem o texto esperado. Nenhuma coleta foi adicionada. jsPDF e fontes Noto foram mantidos no repositório, sem uso no bundle web, para possível uso posterior.
 
 **Atalho do WhatsApp:** a ação copia o rascunho e, após confirmação, apresenta um link fixo para o WhatsApp Web. O texto não entra na URL; não há navegação ou envio automático. Segurança e Engenharia aprovaram após corrigir a exibição de confirmação antiga durante nova tentativa. O teste no Chromium (390 e 1440 px) verificou o texto copiado, a espera e os caminhos de sucesso e falha do fallback.
+
+
+## Hardening 10X — retomada 11/12/2026
+
+| Módulo | Ciclo | Design | AppSec | Engenharia | Assistencial | Evidência |
+|---|---:|---|---|---|---|---|
+| Timer e relatórios | 1 | REPROVADO | REPROVADO | REPROVADO | REPROVADO | Commit a951101: teste temporal isolado aprovado (1251 cenários); aceite integral ainda não obtido. |
+| CI e regressão | 2 | REPROVADO | REPROVADO | REPROVADO | REPROVADO | Run 48914318580: npm ci, cinco suítes, TypeScript app/node, lint (0 erros, 8 avisos), build passaram. Browser não rodou: Ubuntu 26.04 incompatível com Playwright 1.55. npm audit: 6 moderadas e 1 alta, incluindo dependências de build/CLI. |
+
+Ciclo 3: fixar Ubuntu 24.04 e gerar candidato de lockfile sem --force. Não confundir um candidato com correção integrada. Main preservada, PR 18 em rascunho. Aceite clínico exige simulação e revisão humana; aviso de navegação não recupera dados de sessão.
+
+Ciclo 3 — run 48914501632: instalação, cinco suítes, TypeScript, lint (avisos existentes), build e browser passaram em 390/768/1440px; axe sem violações na tela inicial. Audit ainda reprovado (7 achados). Candidato não forçado do mesmo run: 3 achados restantes (2 moderados/1 alto). Ciclo 4: incorporar os 47 deltas do lockfile gerado, reexecutar todos os testes, avaliar overrides de parser/tar em ambiente descartável antes de adotar. Sem aceite global ou clínico.
+
+Ciclo 4 — run 48914728870: lockfile reparado confirmado por npm ci; suites, typecheck, lint, build e browser (390/768/1440 px) aprovados nos cenários executados; npm audit reduziu de 7 para 3 achados. Candidato isolado com overrides de parser 6.1.6 e tar 8.1.7: audit zero. Ainda não é aprovação da versão integrada. Rodada seguinte: aplicar deltas reais e validar CLI nativa, feedback sem sobreposição, agrupamento clínico e schema estrito do backup inativo.
+
+Ciclo 5 — run 48915089673 (fa6d1c7): CI integral verde; npm audit zero; cap add/sync Android passou; browser passou nos três tamanhos e axe inicial sem violações. Inspeção visual real detectou nomes de medicação divididos a 768px, logo o crítico de design não aprova ainda. Ciclo focado seguinte: grid adaptativo, teste de nomes em uma linha, axe em sessão ativa, offline real, exportação TXT comparada à prévia e inclusão explícita dos eventos de via aérea/procedimentos já registrados. Não certificar segurança clínica por testes sintéticos.
+
+Ciclo focado 6 — run 48915430279: testes e typecheck passaram, npm audit zero; lint bloqueou a expressão regular de caracteres de controle (no-control-regex). Correção: sanitização por código de caractere, sem suprimir a regra. Reexecutar CI integral.
