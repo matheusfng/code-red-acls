@@ -53,3 +53,13 @@ Verificações da branch: build, TypeScript e testes passaram; lint sem erros (o
 **Revisão de escopo pós-R2:** removidos a exportação PDF do atendimento e os campos editáveis de paciente, médico e CRM. O rascunho em texto continua disponível para copiar, baixar, compartilhar e copiar para e-mail. Segurança e Engenharia aprovaram a remoção em revisão focada. Em Chromium (390 e 1440 px), o TXT baixado corresponde à prévia e as APIs simuladas de compartilhamento e cópia recebem o texto esperado. Nenhuma coleta foi adicionada. jsPDF e fontes Noto foram mantidos no repositório, sem uso no bundle web, para possível uso posterior.
 
 **Atalho do WhatsApp:** a ação copia o rascunho e, após confirmação, apresenta um link fixo para o WhatsApp Web. O texto não entra na URL; não há navegação ou envio automático. Segurança e Engenharia aprovaram após corrigir a exibição de confirmação antiga durante nova tentativa. O teste no Chromium (390 e 1440 px) verificou o texto copiado, a espera e os caminhos de sucesso e falha do fallback.
+
+
+## Hardening 10X — retomada 11/12/2026
+
+| Módulo | Ciclo | Design | AppSec | Engenharia | Assistencial | Evidência |
+|---|---:|---|---|---|---|---|
+| Timer e relatórios | 1 | REPROVADO | REPROVADO | REPROVADO | REPROVADO | Commit a951101: teste temporal isolado aprovado (1251 cenários); aceite integral ainda não obtido. |
+| CI e regressão | 2 | REPROVADO | REPROVADO | REPROVADO | REPROVADO | Run 48914318580: npm ci, cinco suítes, TypeScript app/node, lint (0 erros, 8 avisos), build passaram. Browser não rodou: Ubuntu 26.04 incompatível com Playwright 1.55. npm audit: 6 moderadas e 1 alta, incluindo dependências de build/CLI. |
+
+Ciclo 3: fixar Ubuntu 24.04 e gerar candidato de lockfile sem --force. Não confundir um candidato com correção integrada. Main preservada, PR 18 em rascunho. Aceite clínico exige simulação e revisão humana; aviso de navegação não recupera dados de sessão.
