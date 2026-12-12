@@ -6,26 +6,47 @@ async function check(results, id, description, fn) {
   try { const detail = await fn(); results.push({id,description,status:'PASS',detail}); }
   catch(error) { results.push({id,description,status:'FAIL',error:String(error)}); }
 }
-const geometry = async (page) => page.evaluate(() => {
+// Range bounds measure the full glyph boxes; measure their radial clearance too,
+// rather than confusing normal font ascenders/descenders with clipped text.
+const geometry = async (page, stress = false) => page.evaluate(stress => {
   const dial=document.querySelector('[data-testid=cycle-dial]');
-  const ring=dial.querySelector('.code-red-dial-rings').getBoundingClientRect();
-  const cx=ring.left+ring.width/2,cy=ring.top+ring.height/2;
-  const safeRadius=ring.width*(72-3.5)/192-3;
   const selectors=['.code-red-dial-cycle-row','[data-testid=cycle-time]','.code-red-dial-caption','[data-testid=completed-cycles]'];
-  const bounds=selectors.map(selector=>{
-    const el=dial.querySelector(selector),r=el.getBoundingClientRect();
-    const range=document.createRange();range.selectNodeContents(el);
-    const text=range.getBoundingClientRect();
-    const maxRadius=Math.max(...[[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]].map(([x,y])=>Math.hypot(x-cx,y-cy)));
-    return {selector,text:el.textContent,maxRadius,safeRadius,box:{x:r.x,y:r.y,w:r.width,h:r.height},textFits:text.width<=r.width+1&&text.height<=r.height+1};
-  });
-  const overlap=bounds.slice(1).some((b,i)=>b.box.y<bounds[i].box.y+bounds[i].box.h-1);
-  return {bounds,overlap,diameter:dial.getBoundingClientRect().width};
-});
+  function inspect(){
+    const ring=dial.querySelector('.code-red-dial-rings').getBoundingClientRect();
+    const cx=ring.left+ring.width/2,cy=ring.top+ring.height/2;
+    const safeRadius=ring.width*(72-3.5)/192-3;
+    const radial=(r)=>Math.max(...[[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]].map(([x,y])=>Math.hypot(x-cx,y-cy)));
+    const bounds=selectors.map(selector=>{
+      const el=dial.querySelector(selector),r=el.getBoundingClientRect(),range=document.createRange();
+      range.selectNodeContents(el);
+      const text=range.getBoundingClientRect();
+      const union={left:Math.min(r.left,text.left),right:Math.max(r.right,text.right),top:Math.min(r.top,text.top),bottom:Math.max(r.bottom,text.bottom)};
+      const clipping=[el,...(selector==='.code-red-dial-cycle-row'?[el.querySelector('.code-red-cycle-label')]:[])].some(e=>['hidden','clip','auto','scroll'].includes(getComputedStyle(e).overflowY)||['hidden','clip','auto','scroll'].includes(getComputedStyle(e).overflowX));
+      return {selector,text:el.textContent,maxRadius:radial(union),safeRadius,box:union,textFits:!clipping&&text.width<=r.width+2};
+    });
+    const overlap=bounds.slice(1).some((b,i)=>b.box.top<bounds[i].box.bottom-1);
+    const heart=dial.querySelector('[data-testid=cpr-heart]').getBoundingClientRect(),label=dial.querySelector('.code-red-cycle-label').getBoundingClientRect();
+    return {bounds,overlap,heartClear:heart.right<=label.left&&radial(heart)<=safeRadius,diameter:dial.getBoundingClientRect().width};
+  }
+  if(!stress)return inspect();
+  const values=[['02:00','Ciclo 1','0 completos'],['01:59','Ciclo 2','1 completos'],['01:36','Ciclo 4','3 completos'],['00:59','Ciclo 9','8 completos'],['00:15','Ciclo 10','9 completos'],['00:10','Ciclo 12','11 completos'],['00:05','Ciclo 20','19 completos'],['00:01','Ciclo 99','98 completos'],['00:00','Ciclo 100','99 completos'],['01:00','Ciclo 999','998 completos']];
+  const elements=['cycle-time','cycle-number','completed-cycles'].map(id=>dial.querySelector('[data-testid='+id+']'));
+  const textNodes=elements.map(el=>Array.from(el.childNodes).filter(n=>n.nodeType===Node.TEXT_NODE));
+  const original=textNodes.map(nodes=>nodes.map(n=>n.nodeValue));
+  const checks=[];
+  try {
+    for(const valuesForState of values){
+      textNodes.forEach((nodes,i)=>nodes.forEach((n,j)=>{n.nodeValue=j===0?valuesForState[i]:'';}));
+      checks.push({values:valuesForState,...inspect()});
+    }
+  } finally {textNodes.forEach((nodes,i)=>nodes.forEach((n,j)=>{n.nodeValue=original[i][j];}));}
+  return checks;
+},stress);
 function assertDial(g) {
   assert.ok(g.diameter>=220,'dial diameter '+g.diameter);
-  assert.equal(g.overlap,false,'dial content vertical overlap');
-  for(const b of g.bounds){assert.ok(b.maxRadius<=b.safeRadius,b.selector+' crosses inner ring '+JSON.stringify(b));assert.ok(b.textFits,b.selector+' text clipping');}
+  assert.equal(g.overlap,false,'dial content vertical overlap '+JSON.stringify(g.bounds));
+  assert.ok(g.heartClear,'heart overlaps cycle label or ring');
+  for(const b of g.bounds){assert.ok(b.maxRadius<=b.safeRadius,b.selector+' crosses inner ring '+JSON.stringify(b));assert.ok(b.textFits,b.selector+' clipping '+JSON.stringify(b));}
 }
 async function elementFit(page,selector,min=0){
   return page.locator(selector+':visible').evaluateAll((els,min)=>els.map(el=>{
@@ -47,16 +68,16 @@ export async function auditDesign(page,width,stage,results,evidence){
   }
   if(stage==='command'){
     await check(results,3,'Stress visual de dez estados do relógio',async()=>{
-      const time=page.getByTestId('cycle-time'),cycle=page.getByTestId('cycle-number'),done=page.getByTestId('completed-cycles');
-      const values=[['02:00','Ciclo 1','0 completos'],['01:59','Ciclo 2','1 completos'],['01:36','Ciclo 4','3 completos'],['00:59','Ciclo 9','8 completos'],['00:15','Ciclo 10','9 completos'],['00:10','Ciclo 12','11 completos'],['00:05','Ciclo 20','19 completos'],['00:01','Ciclo 99','98 completos'],['00:00','Ciclo 100','99 completos'],['01:00','Ciclo 999','998 completos']];
-      const original=await Promise.all([time.textContent(),cycle.textContent(),done.textContent()]);
-      const checks=[];
+      const checks=await geometry(page,true);
+      assert.equal(checks.length,10);
+      for(const g of checks)assertDial(g);
+      const time=page.getByTestId('cycle-time');
+      // Negative control: the test must reject an intentionally oversized numeral.
       try{
-        for(const [t,c,d] of values){
-          await page.evaluate(({t,c,d})=>{document.querySelector('[data-testid=cycle-time]').textContent=t;document.querySelector('[data-testid=cycle-number]').textContent=c;document.querySelector('[data-testid=completed-cycles]').textContent=d;},{t,c,d});
-          const g=await geometry(page);assertDial(g);checks.push({t,c,d,diameter:g.diameter});
-        }
-      }finally{await page.evaluate(([t,c,d])=>{document.querySelector('[data-testid=cycle-time]').textContent=t;document.querySelector('[data-testid=cycle-number]').textContent=c;document.querySelector('[data-testid=completed-cycles]').textContent=d;},original);}
+        await time.evaluate(el=>el.style.setProperty('font-size','35cqw','important'));
+        const bad=await geometry(page);
+        assert.throws(()=>assertDial(bad),'oversized text must fail the geometry gate');
+      }finally{await time.evaluate(el=>el.style.removeProperty('font-size'));}
       return checks;
     });
     await check(results,4,'Ações de emergência sem corte e alvos de 48px',async()=>{const xs=await elementFit(page,'.code-red-action-grid button',48);assertFit(xs);return xs;});
