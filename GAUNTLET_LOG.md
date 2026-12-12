@@ -63,3 +63,5 @@ Verificações da branch: build, TypeScript e testes passaram; lint sem erros (o
 | CI e regressão | 2 | REPROVADO | REPROVADO | REPROVADO | REPROVADO | Run 48914318580: npm ci, cinco suítes, TypeScript app/node, lint (0 erros, 8 avisos), build passaram. Browser não rodou: Ubuntu 26.04 incompatível com Playwright 1.55. npm audit: 6 moderadas e 1 alta, incluindo dependências de build/CLI. |
 
 Ciclo 3: fixar Ubuntu 24.04 e gerar candidato de lockfile sem --force. Não confundir um candidato com correção integrada. Main preservada, PR 18 em rascunho. Aceite clínico exige simulação e revisão humana; aviso de navegação não recupera dados de sessão.
+
+Ciclo 3 — run 48914501632: instalação, cinco suítes, TypeScript, lint (avisos existentes), build e browser passaram em 390/768/1440px; axe sem violações na tela inicial. Audit ainda reprovado (7 achados). Candidato não forçado do mesmo run: 3 achados restantes (2 moderados/1 alto). Ciclo 4: incorporar os 47 deltas do lockfile gerado, reexecutar todos os testes, avaliar overrides de parser/tar em ambiente descartável antes de adotar. Sem aceite global ou clínico.

@@ -39,16 +39,23 @@ jobs:
       - name: Dependency audit (all dependencies)
         if: ${{ always() }}
         run: npm audit --audit-level=moderate
-      - name: Generate non-forced dependency repair candidate (not committed)
+      - name: Evaluate targeted dependency overrides (not committed)
         if: ${{ always() }}
         run: |
           mkdir -p gauntlet-evidence
           cp package-lock.json "$RUNNER_TEMP/gauntlet-lock-before.json"
-          npm audit fix --package-lock-only --ignore-scripts > gauntlet-evidence/audit-fix.log 2>&1 || true
+          cp package.json "$RUNNER_TEMP/gauntlet-package-before.json"
+          # Trial only: evaluate targeted overrides without altering the tested commit.
+          npm view @capacitor/cli@7 version --json > gauntlet-evidence/capacitor-versions.json
+          npm view tar@8.0.2 engines --json > gauntlet-evidence/tar-engines.json
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json")); p.overrides={...p.overrides,"@tailwindcss/typography":{"postcss-selector-parser":"6.1.6"},"@capacitor/cli":{"tar":"^8.0.2"}};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n");'
+          npm install --package-lock-only --ignore-scripts > gauntlet-evidence/audit-fix.log 2>&1 || { cat gauntlet-evidence/audit-fix.log; exit 1; }
           npm audit --json > gauntlet-evidence/audit-after.json || true
           node --input-type=module -e 'import fs from "node:fs"; const a=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/gauntlet-lock-before.json")); const b=JSON.parse(fs.readFileSync("package-lock.json")); for(const key of new Set([...Object.keys(a.packages),...Object.keys(b.packages)])){if(JSON.stringify(a.packages[key])!==JSON.stringify(b.packages[key])) console.log("LOCK_DELTA "+JSON.stringify([key,b.packages[key]??null]));} const report=JSON.parse(fs.readFileSync("gauntlet-evidence/audit-after.json")); console.log("AUDIT_AFTER "+JSON.stringify(report.metadata?.vulnerabilities));'
           cp package-lock.json gauntlet-evidence/package-lock.candidate.json
+          cp package.json gauntlet-evidence/package.candidate.json
           cp "$RUNNER_TEMP/gauntlet-lock-before.json" package-lock.json
+          cp "$RUNNER_TEMP/gauntlet-package-before.json" package.json
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
