@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
 
 export interface FeedbackData {
@@ -24,6 +24,8 @@ const buildBody = (data: FeedbackData, includeContact: boolean) => [
 
 export const useFeedback = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const notice = useRef<ReturnType<typeof toast> | null>(null);
+  const dismissFeedbackNotice = useCallback(() => { notice.current?.dismiss(); notice.current = null; }, []);
 
   const openDialog = () => setIsOpen(true);
   const closeDialog = () => setIsOpen(false);
@@ -33,7 +35,8 @@ export const useFeedback = () => {
     const title = `[Code Red] ${data.tipo}`;
     const url = `${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(buildBody(data, false))}`;
     window.open(url, '_blank', 'noopener,noreferrer');
-    toast({
+    dismissFeedbackNotice();
+    notice.current = toast({
       title: 'Abrindo o GitHub',
       description: 'Seu feedback vira uma issue pública no GitHub. Revise a mensagem antes de publicar; não inclua dados pessoais ou de pacientes.',
     });
@@ -45,7 +48,8 @@ export const useFeedback = () => {
     const subject = `[Code Red] Feedback - ${data.tipo}`;
     const url = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildBody(data, true))}`;
     window.open(url, '_blank', 'noopener,noreferrer');
-    toast({
+    dismissFeedbackNotice();
+    notice.current = toast({
       title: 'Abrindo seu e-mail',
       description: 'O feedback vai direto para o autor do Code Red.',
     });
@@ -58,5 +62,6 @@ export const useFeedback = () => {
     closeDialog,
     sendFeedback,
     sendFeedbackByEmail,
+    dismissFeedbackNotice,
   };
 };

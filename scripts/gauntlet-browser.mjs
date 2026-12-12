@@ -35,11 +35,14 @@ try {
       assert.doesNotMatch(url.searchParams.get('body'), /synthetic@example|Pessoa Sintética/);
       assert.doesNotMatch(url.searchParams.get('title'), /Pessoa Sintética/);
       await page.getByRole('button', { name: 'FV/TV sem pulso' }).click();
+      assert.equal(await page.getByRole('button', { name: 'Enviar feedback' }).isDisabled(), true);
+      await page.getByText('Circunstâncias especiais — não usar de rotina na PCR', { exact: true }).waitFor();
       await page.getByRole('button', { name: /^Adrenalina/ }).click();
       await page.getByRole('button', { name: /^DESFIB/ }).click();
       await page.getByRole('button', { name: 'BPM', exact:true }).click();
       await page.getByRole('button', { name: 'Pausar compressões' }).click();
       assert.equal(await page.getByTestId('cpr-heart').evaluate(e => e.classList.contains('cpr-heart')), false);
+      await page.getByText('Abrindo o GitHub', { exact:true }).waitFor({ state:'hidden' });
       await page.screenshot({ path: join(evidence, 'session-' + width + '.png'), fullPage: true });
       await page.getByRole('button', { name: 'PARAR', exact:true }).click();
       await page.getByRole('button', { name: /Retorno da Circulação Espontânea/ }).click();

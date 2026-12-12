@@ -142,6 +142,7 @@ export const ACLSTimer: React.FC = () => {
 
   const handleStart = () => {
     if (timer.endTime) handleReset();
+    feedback.dismissFeedbackNotice();
     timer.startTimer();
   };
 
@@ -248,6 +249,7 @@ export const ACLSTimer: React.FC = () => {
           </div>
           <Button
             onClick={feedback.openDialog}
+            disabled={!!timer.startTime && !timer.endTime}
             variant="ghost"
             size="icon"
             className="h-9 w-9 shrink-0 rounded-full border border-border bg-card text-muted-foreground"

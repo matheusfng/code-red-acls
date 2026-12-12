@@ -23,7 +23,7 @@ export const DebriefPanel: React.FC<DebriefPanelProps> = ({ findings }) => {
         {findings.length === 0 ? (
           <p className="flex items-center gap-2 rounded-md border border-slate-700 bg-[#181d24] p-3 text-sm text-slate-200">
             <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0 text-[#7fd08a]" />
-            Nenhum ponto de atenção encontrado nos registros.
+            Nenhum ponto de atenção detectado pelas regras automáticas. Isso não comprova adequação clínica.
           </p>
         ) : (
           findings.map((f, i) => (
