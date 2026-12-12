@@ -49,10 +49,11 @@ export function buildPCRReport(
   lines.push(`Gerado em: ${formatDateTime(now)}`);
   lines.push('');
 
+  if (!data.endTime) lines.push('Rascunho parcial: corresponde aos registros no momento da geração, não à evolução em tempo real.');
   lines.push('INÍCIO');
   lines.push(`- Data/hora do início: ${data.startTime ? formatDateTime(data.startTime) : NAO_REGISTRADO}`);
   lines.push(`- Ritmo/tipo selecionado: ${data.arrestType || NAO_REGISTRADO}`);
-  lines.push(`- Tempo total registrado: ${formatTime(data.totalSeconds)}`);
+  lines.push(`- Tempo cronometrado (exclui pausas do cronômetro): ${formatTime(data.totalSeconds)}`);
   lines.push(`- Ciclos de 2 minutos completos: ${data.completedCycles}`);
   lines.push('');
 

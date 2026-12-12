@@ -106,3 +106,10 @@ test('Materiais não são somados a toques de medicação nem viram volume admin
 });
 
 console.log(`\n${passed} testes passaram`);
+
+test('rascunho parcial e distinção do tempo cronometrado', () => {
+  const r = buildPCRReport(base, fmt, t0);
+  assert.match(r, /Rascunho parcial/);
+  assert.match(r, /exclui pausas do cronômetro/);
+  assert.doesNotMatch(buildPCRReport({...base,endTime:at(600)},fmt,t0), /Rascunho parcial/);
+});

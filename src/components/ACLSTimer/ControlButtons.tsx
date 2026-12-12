@@ -105,7 +105,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           onClick={withHapticFeedback(isRunning ? onPause : onStart)}
           variant={isRunning ? "secondary" : "default"}
           size="lg"
-          disabled={showPulseCheck}
+          disabled={showPulseCheck && isRunning}
           className={`${buttonLayout} ${isRunning ? 'acls-control--pause' : 'acls-control--primary'}`}
         >
           {isRunning ? (
@@ -116,7 +116,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           ) : (
             <>
               <Play className="w-5 h-5 md:w-6 md:h-6" />
-              INICIAR
+              {canStop ? 'RETOMAR' : 'INICIAR'}
             </>
           )}
         </Button>
