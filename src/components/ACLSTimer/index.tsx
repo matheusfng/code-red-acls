@@ -302,32 +302,11 @@ export const ACLSTimer: React.FC = () => {
           </h2>
           <div className="acls-workspace">
             <div hidden={page !== 'command'} className="code-red-command contents">
-              <div className="contents md:flex md:min-w-0 md:flex-col md:gap-2">
+              <div className="code-red-command-column contents md:flex md:min-w-0 md:flex-col md:gap-2">
                 <div className="code-red-command-top flex min-w-0 flex-col gap-2 px-4 py-2 md:p-0">
-                  <h3 className="code-red-panel-title hidden md:block">Comando da PCR</h3>
+                  <h3 className="code-red-panel-title hidden md:block">Comando da Parada Cardiorrespiratória</h3>
                   {!arrestType && (
                     <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
-                  )}
-                  {arrestType && (
-                    <div className="code-red-rhythm flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-1.5">
-                      <span className="inline-flex items-center gap-2 text-sm font-medium">
-                        <HeartPulse aria-hidden="true" className="h-4 w-4 text-[#ff5b6e]" />
-                        TIPO DE PARADA:
-                      </span>
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#ff5b6e] bg-[#381b23] px-3 py-0.5 text-xs font-semibold text-[#ffd9df]">
-                        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5b6e]" />
-                        {arrestType}
-                      </span>
-                    </div>
-                  )}
-                  {timer.isRunning && (
-                    <div className="code-red-adrenaline-status rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-1.5" role="status">
-                      <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">
-                        {lastDoseTimes['Epinefrina'] !== undefined
-                          ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min (registre no botão ADRENA)`
-                          : 'Adrenalina: nenhuma dose registrada · padrão 1 mg a cada 3 a 5 min'}
-                      </span>
-                    </div>
                   )}
                   <TimerDisplay
                     totalSeconds={timer.totalSeconds}
@@ -354,6 +333,7 @@ export const ACLSTimer: React.FC = () => {
                       metronomeActive={metronomeActive}
                       epinephrineCount={medications.getEpinephrineCount()}
                       epinephrineCountdownText={timer.formatTime(epinephrineCountdown)}
+                      epinephrineReminderLabel={lastDoseTimes.Epinefrina !== undefined ? "Próxima adrenalina · referência de 3 a 5 min" : "Adrenalina · nenhuma dose registrada"}
                       defibrillationCount={defibrillations}
                       cardioversionCount={cardioversions}
                       isEpinephrineUrgent={isEpinephrineUrgent}
@@ -376,7 +356,7 @@ export const ACLSTimer: React.FC = () => {
                 </div>
               </div>
 
-              <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4">
+              <div className="code-red-procedure-column contents md:flex md:min-w-0 md:flex-col md:gap-4">
                 {/* Via aerea e procedimentos */}
                 <div className="px-4 mb-4 md:m-0 md:p-0">
                   <AirwayProceduresPanel
@@ -415,11 +395,12 @@ export const ACLSTimer: React.FC = () => {
               <aside className="code-red-live-column" aria-label="Registro em tempo real">
                 <ActionLog medications={medications.medications} shockLog={medications.shockLog} events={timeline.events} showEmpty formatTime={timer.formatTime} />
                 <ChecklistPanel checkedItems={checkedItems} onToggleCheck={toggleCheck} />
-                <div className="acls-glass rounded-lg p-3"><h3 className="text-sm font-semibold">Resumo e evolução médica</h3><p className="mt-1 text-xs text-muted-foreground">Registros locais · revise antes de usar em prontuário.</p><Button className="mt-3 w-full" variant="outline" onClick={() => setPage("reports")}>Abrir relatórios</Button></div>
+                <div className="acls-glass rounded-lg p-3"><h3 className="text-sm font-semibold">Resumo e evolução médica</h3><p className="mt-1 text-xs text-muted-foreground">Registros locais · revise antes de usar em prontuário.</p><Button className="mt-3 w-full" variant="outline" onClick={() => { focusPageHeading.current = true; setPage("reports"); }}>Abrir relatórios</Button></div>
               </aside>
             </div>
             <div className="contents">
-              <section className="code-red-section" aria-label="Eventos e checklist" hidden={page !== 'timeline'}>
+              <section className="code-red-section code-red-timeline-page" aria-label="Eventos e checklist" hidden={page !== 'timeline'}>
+                <div className="code-red-timeline-stats"><span>PCR <strong>{timer.formatTime(timer.totalSeconds)}</strong></span><span>Ciclo <strong>{timer.currentCycle}</strong></span><span>{arrestType || "Ritmo não registrado"}</span></div>
                 <div className="px-4 md:px-0">
                   <ActionLog
                     medications={medications.medications}
@@ -439,7 +420,7 @@ export const ACLSTimer: React.FC = () => {
                 </div>
               </section>
 
-              <section className="code-red-section" aria-label="Resumo e ações de relatório" hidden={page !== 'reports'}>
+              <section className="code-red-section code-red-reports-page" aria-label="Resumo e ações de relatório" hidden={page !== 'reports'}>
                 {/* Revisao do atendimento (apos encerrar) */}
                 {timer.endTime && hasReportData && (
                   <div className="px-4 md:px-0">

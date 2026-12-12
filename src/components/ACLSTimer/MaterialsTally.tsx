@@ -52,11 +52,11 @@ export function MaterialsTally({ editable, counts, onAdjust }: MaterialsTallyPro
                 {item.unit !== 'unidade' && <span className="block text-xs text-muted-foreground">{item.unit === 'ampola' ? 'Ampola' : item.unit === 'kit' ? 'Kit' : 'Bolsa'}</span>}
               </span>
               <div className="flex shrink-0 items-center gap-2">
-                <Button type="button" variant="outline" size="icon" className="h-11 w-11" aria-label={`Diminuir ${label}`} disabled={!editable || count === 0} onClick={() => onAdjust(item.id, -1)}>
+                <Button type="button" variant="outline" size="icon" className="h-12 w-12" aria-label={`Diminuir ${label}`} disabled={!editable || count === 0} onClick={() => onAdjust(item.id, -1)}>
                   <Minus size={16} aria-hidden="true" />
                 </Button>
                 <span className="min-w-6 text-center font-mono tabular-nums" aria-live="polite">{count}</span>
-                <Button type="button" variant="outline" size="icon" className="h-11 w-11" aria-label={`Aumentar ${label}`} disabled={!editable} onClick={() => onAdjust(item.id, 1)}>
+                <Button type="button" variant="outline" size="icon" className="h-12 w-12" aria-label={`Aumentar ${label}`} disabled={!editable} onClick={() => onAdjust(item.id, 1)}>
                   <Plus size={16} aria-hidden="true" />
                 </Button>
               </div>
@@ -64,9 +64,9 @@ export function MaterialsTally({ editable, counts, onAdjust }: MaterialsTallyPro
           );
         })}
       </ul>
-      <details className="acls-glass rounded-lg">
+      <details className="code-red-consumption-summary acls-glass rounded-lg">
         <summary className="cursor-pointer px-3 py-3 text-sm font-semibold">
-          Revisar contagem · <span aria-live="polite">{total} {total === 1 ? 'item' : 'itens'}</span>
+          Total selecionado · <span aria-live="polite">{total} {total === 1 ? 'item' : 'itens'}</span>
         </summary>
         {selected.length ? (
           <ul className="space-y-2 border-t border-border px-3 py-3 text-sm">

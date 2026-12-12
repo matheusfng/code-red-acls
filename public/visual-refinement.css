@@ -1,0 +1,59 @@
+/* GAUNTLET 01 — Fundo neutro de baixo estresse */
+body:has(.code-red-neon){background:#05070b;} .code-red-neon{background:radial-gradient(ellipse at 45% 28%,#0b202b 0%,#05070b 63%);}
+
+/* GAUNTLET 02 — Superfícies com borda especular */
+.code-red-neon .acls-glass,.code-red-neon .code-red-airway-card,.code-red-neon .code-red-medication-card{border-color:#233246;background:linear-gradient(155deg,#1b2630,#111723 80%);border-radius:12px;box-shadow:inset 0 1px 0 #bbdeee1a;}
+
+/* GAUNTLET 03 — Marca e cabeçalho compactos */
+.code-red-neon .code-red-header{min-height:54px;padding-block:7px;gap:9px;} .code-red-neon .code-red-header h1{font-size:19px;letter-spacing:-.025em;} @media(min-width:1240px){.code-red-neon .code-red-header h1{font-size:24px;}}
+
+/* GAUNTLET 04 — Telemetria em dois cartões */
+.code-red-neon .code-red-clock-stats{background:none;box-shadow:none;border:0;gap:10px;overflow:visible;} .code-red-neon .code-red-clock-stats>div{border:1px solid #344450!important;border-radius:10px;background:#111723;padding:10px 12px;} .code-red-neon .code-red-clock-stats>div:first-child>div{font-size:27px;}
+
+/* GAUNTLET 05 — Relógio central proporcional */
+.code-red-neon .code-red-view[data-page="command"] .acls-dial{width:clamp(220px,65vw,274px);max-width:100%;} @media(min-width:768px){.code-red-neon .code-red-view[data-page="command"] .acls-dial{width:min(100%,260px);}} @media(min-width:1240px){.code-red-neon .code-red-view[data-page="command"] .acls-dial{width:min(100%,282px);}}
+
+/* GAUNTLET 06 — Anéis ciano e carmim mais definidos */
+.code-red-neon .acls-dial{background:radial-gradient(circle,#172a34 0%,#0b1219 64%);box-shadow:inset 0 0 20px #00f0ff0e,0 0 24px #00f0ff1a;} .code-red-neon .acls-dial-progress{filter:drop-shadow(0 0 5px #00f0ff99);} .code-red-neon .code-red-inner-progress{filter:drop-shadow(0 0 4px #ff2d5580);}
+
+/* GAUNTLET 07 — Hierarquia do centro do cronômetro */
+.code-red-neon .code-red-dial-cycle-row{display:flex;align-items:center;gap:6px;} .code-red-neon .code-red-dial-cycle-row svg{width:16px;height:16px;} .code-red-neon .acls-dial-time{font-size:clamp(42px,12vw,56px);font-variant-numeric:tabular-nums;font-weight:700;} .code-red-neon .code-red-dial-caption{max-width:none;line-height:1.2;}
+
+/* GAUNTLET 08 — Metadados anexados ao dial */
+.code-red-neon .code-red-timer-display{position:relative;} .code-red-neon .code-red-dial-meta{gap:6px;margin-top:-9px;} .code-red-neon .code-red-dial-meta>span{padding:5px 8px;border-radius:9px;line-height:1.25;} .code-red-neon .code-red-dial-meta .code-red-percent{position:absolute;right:0;top:78px;text-align:center;border-color:#356778;background:#112832;}
+
+/* GAUNTLET 09 — Faixa única de adrenalina */
+.code-red-neon .code-red-reminder-row{background:#30230f;border-color:#79541d;color:#ffe0a4;min-height:39px;padding:6px 9px;} .code-red-neon .code-red-reminder-row>p{flex:1;line-height:1.25;} .code-red-neon .code-red-reminder-row>[role=timer]{border:1px solid #8c611c;background:#46320d;color:#ffce83;}
+
+/* GAUNTLET 10 — Grade de ações com alvos de toque */
+.code-red-neon .code-red-action-grid{gap:8px;} .code-red-neon .code-red-action-grid .acls-control{min-height:52px;border-radius:11px;line-height:1.16;letter-spacing:0;font-weight:700;} .code-red-neon .code-red-action-grid .acls-control>svg{flex-shrink:0;width:20px;height:20px;}
+
+/* GAUNTLET 11 — Prioridade do desfecho no celular */
+@media(max-width:767px){.code-red-neon .code-red-action-grid .code-red-rce,.code-red-neon .code-red-action-grid .code-red-stop{grid-column:1/-1;min-height:48px;} .code-red-neon .code-red-action-grid .code-red-stop{min-height:48px;}} .code-red-neon .code-red-rce{font-weight:700;}
+
+/* GAUNTLET 12 — Hierarquia de ações secundárias */
+.code-red-neon .code-red-start,.code-red-neon .code-red-bpm,.code-red-neon .code-red-reset,.code-red-neon .code-red-cardio{--control-glow:4%;--control-fill:12%;} .code-red-neon .code-red-compressions{--control-glow:4%;} .code-red-neon .code-red-action-grid[data-running=false] .code-red-start{order:0;grid-column:1/-1;--control-fill:28%;--control-glow:22%;}
+
+/* GAUNTLET 13 — Navegação inferior precisa */
+.code-red-neon .code-red-nav{border-radius:28px;padding:5px;gap:3px;} .code-red-neon .code-red-nav button{border-radius:22px;min-height:54px;} .code-red-neon .code-red-nav button[aria-current=page]{background:#163441;} @media(max-width:767px){.code-red-neon .code-red-nav{inset-inline:12px;bottom:max(9px,env(safe-area-inset-bottom));}}
+
+/* GAUNTLET 14 — Navegação lateral iPad */
+@media(min-width:960px) and (max-width:1239px){.code-red-neon{max-width:none;padding-left:168px;padding-right:16px;} .code-red-neon .code-red-header{min-height:62px;} .code-red-neon .code-red-nav{position:fixed;top:78px;left:12px;bottom:16px;width:144px;display:flex;flex-direction:column;justify-content:flex-start;border-radius:12px;padding:7px;} .code-red-neon .code-red-nav button{flex-direction:row;justify-content:flex-start;gap:7px;padding:7px;min-height:48px;border-radius:8px;text-align:left;} .code-red-neon .code-red-nav button>span{display:block;min-height:0;} .code-red-neon .code-red-nav button>svg{width:18px;}}
+
+/* GAUNTLET 15 — Comando e histórico simultâneos no tablet */
+@media(min-width:960px) and (max-width:1239px){.code-red-neon .code-red-view[data-page=command] .acls-workspace{grid-template-columns:minmax(0,1.18fr) minmax(0,.86fr);gap:12px;} .code-red-neon .code-red-view[data-page=command] .code-red-live-column{display:flex;grid-column:2;grid-row:1;} .code-red-neon .code-red-view[data-page=command] .code-red-command-column{grid-column:1;grid-row:1;} .code-red-neon .code-red-view[data-page=command] .code-red-procedure-column{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}}
+
+/* GAUNTLET 16 — Estação desktop com três painéis */
+@media(min-width:1240px){.code-red-neon .code-red-view[data-page=command] .acls-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);gap:16px;} .code-red-neon .code-red-command-column{padding:13px;border:1px solid #233246;border-radius:12px;background:#111723aa;} .code-red-neon .code-red-panel-title{font-size:15px;line-height:1.3;} .code-red-neon .code-red-nav{flex-basis:33rem;} .code-red-neon .code-red-nav button{flex-direction:row;min-height:40px;} .code-red-neon .code-red-nav button>span{min-height:0;}}
+
+/* GAUNTLET 17 — Linha do tempo com ícones semânticos */
+.code-red-neon .code-red-event-icon{display:grid;place-items:center;flex:0 0 25px;color:var(--event-accent);} .code-red-neon .code-red-event-icon svg{width:22px;height:22px;} .code-red-neon .code-red-event{gap:8px;padding:10px 8px;} .code-red-neon .code-red-event-time{font-size:12px;line-height:1.1;} .code-red-neon .code-red-event-label{line-height:1.3;} .code-red-neon .code-red-log-caption{display:inline-block;font-size:11px;color:#aab4c3;font-weight:500;margin-left:6px;} .code-red-neon .code-red-timeline-stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-inline:16px;padding:10px;border:1px solid #233246;border-radius:10px;background:#111723;font-size:12px;color:#c4d2e0;}
+
+/* GAUNTLET 18 — Procedimentos e medicações em superfícies consistentes */
+.code-red-neon .code-red-procedure-buttons button{min-height:48px;padding:6px 7px;white-space:normal;line-height:1.2;} .code-red-neon .code-red-medication-card button[data-medication=AMIODARONE]{border-color:#bf5af270;background:#22182f;} .code-red-neon .code-red-medication-card button[data-medication=LIDOCAINE]{border-color:#3f849c;background:#142832;} .code-red-neon .code-red-medication-card button[data-medication=CALCIUM]{border-color:#8b6b40;background:#272117;} .code-red-neon .code-red-medication-card button[data-medication=BICARBONATE]{border-color:#398092;background:#13262d;}
+
+/* GAUNTLET 19 — Materiais: categorias e controles de reposição */
+.code-red-neon .code-red-materials .code-red-categories{gap:6px;} .code-red-neon .code-red-materials .code-red-categories button{min-height:66px;border-radius:10px;} .code-red-neon .code-red-materials li>div>button{height:48px;width:48px;border-radius:10px;} .code-red-neon .code-red-materials .code-red-consumption-summary{border-color:#344450;padding:3px;background:#111723;} .code-red-neon .code-red-materials li>div>span{font-size:20px;font-weight:700;}
+
+/* GAUNTLET 20 — Relatório clínico com hierarquia de desfecho */
+.code-red-neon .code-red-reports-page{gap:12px;} .code-red-neon .code-red-reports-page>.code-red-summary-card,.code-red-neon .code-red-reports-page>div:has(.code-red-summary-card){order:-2;} .code-red-neon .code-red-reports-page>div:has(.code-red-report-actions){order:-1;} .code-red-neon .code-red-session-summary>div{min-height:70px;border-color:#233246;background:#111723;} .code-red-neon .code-red-generate-report{background:#00d8e8;color:#05242a;border:1px solid #91faff;} .code-red-neon .code-red-outcome.is-rce{background:#113225;border-color:#00ff6680;color:#adffcb;} .code-red-neon .code-red-report-actions button{white-space:normal;line-height:1.2;}

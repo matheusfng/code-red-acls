@@ -63,12 +63,14 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             className="acls-dial-progress motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
             pathLength="120" strokeDasharray="120" strokeDashoffset={120 - Math.min(120, Math.max(0, remainingCycleTime))} />
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+        <div className="code-red-dial-center absolute inset-0 flex flex-col items-center justify-center gap-1">
+          <div className="code-red-dial-cycle-row">
           <Heart aria-hidden="true" fill="currentColor" data-testid="cpr-heart" className={`h-6 w-6 ${
             compressionGuide ? 'cpr-heart text-[#ff5b6e]'
               : metronomeActive ? 'text-[#ff5b6e]/70' : 'text-[#677382]'
           }`} />
           <span className="code-red-cycle-label">CICLO {currentCycle}</span>
+          </div>
           <span className={`acls-dial-time font-semibold tracking-tight tabular-nums transition-colors duration-300 ${
             isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'text-[#f5f7fb]'
           }`}>{formatTime(remainingCycleTime)}</span>
@@ -76,7 +78,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
           <span className="code-red-cycle-chip">{completedCycles} completos</span>
         </div>
       </div>
-      <div className="code-red-dial-meta"><span>Metrônomo <strong>{metronomeActive ? "110 BPM" : "Desligado"}</strong></span><span>Restante <strong>{Math.round(Math.max(0, Math.min(120, remainingCycleTime)) / 120 * 100)}%</strong></span></div>
+      <div className="code-red-dial-meta"><span>Metrônomo <strong>{metronomeActive ? "110 BPM" : "Desligado"}</strong></span><span>Tempo do ciclo <strong>2 min</strong></span><span className="code-red-percent">Restante <strong>{Math.round(Math.max(0, Math.min(120, remainingCycleTime)) / 120 * 100)}%</strong></span></div>
     </div>
   );
 };

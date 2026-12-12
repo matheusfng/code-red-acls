@@ -40,7 +40,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
   onAddMedication,
 }) => {
   return (
-    <Card className="rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
+    <Card className="code-red-medication-card rounded-lg border-slate-700 bg-[#101419] text-slate-100 shadow-none">
       <CardHeader className="p-4 pb-3">
         <CardTitle className="text-lg font-semibold tracking-tight">Medicações Rápidas</CardTitle>
         <p className="text-xs text-slate-400">Toque para registrar uma administração já realizada, não para indicar tratamento.</p>
@@ -57,6 +57,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
               {group.list.map(({ label, key }) => (
                 <Button
                   key={label}
+                  data-medication={key}
                   onClick={() => onAddMedication(label)}
                   variant="outline"
                   disabled={!isRunning}

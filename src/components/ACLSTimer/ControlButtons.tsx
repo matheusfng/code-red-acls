@@ -11,6 +11,7 @@ interface ControlButtonsProps {
   metronomeActive: boolean;
   epinephrineCount: number;
   epinephrineCountdownText: string;
+  epinephrineReminderLabel: string;
   defibrillationCount: number;
   cardioversionCount: number;
   isEpinephrineUrgent: boolean;
@@ -51,6 +52,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   metronomeActive,
   epinephrineCount,
   epinephrineCountdownText,
+  epinephrineReminderLabel,
   defibrillationCount,
   cardioversionCount,
   isEpinephrineUrgent,
@@ -101,7 +103,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   };
   return (
     <>
-      <div className="code-red-action-grid">
+      <div className="code-red-action-grid" data-running={isRunning}>
       <div className="contents">
         {/* Botão principal grande - Play/Pause */}
         <Button
@@ -147,7 +149,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           <div className={`code-red-epi-reminder code-red-reminder-row flex min-h-10 flex-wrap items-center justify-between gap-1 rounded-md border px-2 py-1 text-center motion-safe:transition-colors ${
             isEpinephrineUrgent || isCycleEndingCritical ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
           }`}>
-            <p className="text-xs font-semibold text-foreground">Lembrete</p>
+            <p className="text-xs font-semibold">{epinephrineReminderLabel}</p>
             <span role="timer" aria-label="Lembrete de adrenalina" aria-live="off" className={`relative shrink-0 rounded px-2 py-1 font-mono text-sm font-semibold tabular-nums ${
               isEpinephrineUrgent || isCycleEndingCritical ? 'bg-[#ff5b6e] text-[#210b10]' : 'bg-[#39341c] text-[#fde047]'
             }`}>
@@ -163,7 +165,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       {/* Segunda linha - Controles secundários */}
       <div className="contents">
         <Button
-          aria-label="PARAR"
+          aria-label="Encerrar atendimento"
           onClick={withHapticFeedback(handleStopClick)}
           variant="destructive"
           size="lg"
@@ -224,7 +226,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       {/* Terceira linha - Choques */}
       <div className="contents">
         <Button
-          aria-label={`DESFIB (${defibrillationCount})`}
+          aria-label={`Choque — registrar desfibrilação (${defibrillationCount})`}
           onClick={withHapticFeedback(onDefibrillation)}
           variant="outline"
           size="lg"

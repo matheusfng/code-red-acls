@@ -28,19 +28,19 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
   reportPreview,
 }) => {
   return (
-    <Card className="acls-glass">
-      <CardHeader>
+    <Card className="code-red-report-actions acls-glass">
+      <CardHeader className="p-4 pb-2">
         <CardTitle className="flex items-center gap-2 text-xl font-semibold leading-tight tracking-tight">
           <FileText aria-hidden="true" className="w-5 h-5 text-success" />
           Relatórios Médicos
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3 p-4 pt-1">
         {/* Generate Report Button */}
         <Button
           onClick={onGenerateReport}
           disabled={!hasData || isGenerating}
-          className="w-full"
+          className="code-red-generate-report w-full min-h-12"
           size="lg"
         >
           {isGenerating ? (
@@ -95,7 +95,7 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
                   className="min-h-12 gap-1 rounded-md px-3 text-xs font-medium motion-reduce:transition-none border-transparent bg-success text-success-foreground hover:bg-success/90 hover:text-success-foreground"
                 >
                   <Copy className="!h-[18px] !w-[18px]" />
-                  Copiar
+                  Copiar para prontuário
                 </Button>
               )}
               
@@ -107,7 +107,7 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
                   className="min-h-12 gap-1 rounded-md px-3 text-xs font-medium motion-reduce:transition-none border-primary bg-slate-900 text-primary hover:bg-slate-800 hover:text-primary"
                 >
                   <Download className="!h-[18px] !w-[18px]" />
-                  Baixar
+                  Exportar TXT
                 </Button>
               )}
               

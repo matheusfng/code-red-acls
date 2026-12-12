@@ -30,7 +30,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   }
 
   return (
-    <Card className="acls-glass">
+    <Card className="code-red-summary-card acls-glass">
       <CardHeader className="p-4 pb-2">
         <CardTitle className="text-xl font-semibold leading-tight tracking-tight">Resumo clínico</CardTitle>
         {endTime && <div className={`code-red-outcome ${outcome === "RCE" ? "is-rce" : ""}`}><HeartPulse aria-hidden="true" className="w-5 h-5"/>{outcome === "RCE" ? "RCE — Retorno da circulação espontânea" : outcome === "OBITO" ? "Óbito registrado" : "Desfecho não registrado"}</div>}
@@ -58,7 +58,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         )}
         
         <div className="text-sm">
-          <span className="text-muted-foreground"><Timer aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Duração Total:</span>{' '}
+          <span className="text-muted-foreground"><Timer aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Tempo cronometrado:</span>{' '}
           <span className="text-foreground font-mono">{formatTime(totalSeconds)}</span>
         </div>
         

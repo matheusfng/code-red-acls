@@ -12,7 +12,7 @@ function codeRedOffline(): Plugin {
     apply: "build",
     configResolved(config) { out = path.resolve(config.root, config.build.outDir); },
     closeBundle() {
-      const files = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png",
+      const files = ["/", "/visual-refinement.css", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png",
         ...readdirSync(path.join(out, "assets"), { recursive: true, withFileTypes: true })
           .filter((item) => item.isFile())
           .map((item) => "/" + path.relative(out, path.join(item.parentPath, item.name)).split(path.sep).join("/"))

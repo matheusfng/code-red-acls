@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { auditVisualRounds } from './gauntlet-visual-rounds.mjs';
 const require = createRequire(join(process.env.GAUNTLET_DEPS, 'package.json'));
 const { chromium } = require('playwright');
 const axe = require('axe-core');
@@ -45,7 +46,7 @@ try {
       assert.equal(await page.getByRole('button', { name: 'Enviar feedback' }).isDisabled(), true);
       await page.getByText('Circunstâncias especiais — não usar de rotina na PCR', { exact: true }).waitFor();
       await page.getByRole('button', { name: /^Adrenalina/ }).click();
-      await page.getByRole('button', { name: /^DESFIB/ }).click();
+      await page.getByRole('button', { name: /^Choque — registrar desfibrilação/ }).click();
       await page.getByRole('button', { name: 'Intubação orotraqueal', exact:true }).click();
       await page.getByRole('button', { name: 'Acesso intraósseo', exact:true }).click();
       await page.getByRole('button', { name: 'BPM', exact:true }).click();
@@ -77,7 +78,8 @@ try {
       await page.getByRole('button',{name:'Linha do Tempo',exact:true}).click();
       await page.screenshot({path:join(evidence,'timeline-'+width+'.png'),fullPage:true});
       await page.getByRole('button',{name:'Comando',exact:true}).click();
-      await page.getByRole('button', { name: 'PARAR', exact:true }).click();
+      await auditVisualRounds(page, width, evidence);
+      await page.getByRole('button', { name: 'Encerrar atendimento', exact:true }).click();
       await page.getByRole('button', { name: /Retorno da Circulação Espontânea/ }).click();
       await page.getByRole('button',{name:'Materiais',exact:true}).click();
       await page.getByRole('button',{name:'Soros',exact:true}).click();

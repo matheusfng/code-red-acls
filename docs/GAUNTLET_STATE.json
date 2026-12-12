@@ -47,5 +47,12 @@
     "No six independent agent execution available; reviews are six analytical perspectives of one coordinator.",
     "No clinical clearance; prior visual redesign not yet accepted.",
     "100/500 cycles not executed."
-  ]
+  ],
+  "visual_batch": {
+    "requested": 20,
+    "status": "IMPLEMENTED_AWAITING_CI",
+    "strategy": "Twenty sequential CSS refinement candidates, applied and measured in a real browser, then final stylesheet and full regression. Shared semantic markup prerequisites are outside the 20 CSS cycles.",
+    "base": "77b8f87668b92a2ed667aecb42236f9b60f8e354",
+    "independent_agents": false
+  }
 }

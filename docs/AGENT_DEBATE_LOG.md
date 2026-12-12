@@ -17,3 +17,6 @@ Tentativa 1: ActionLog recebe foco e nome de região; CSS com contorno de foco; 
 
 ### Resultado da tentativa 1
 CI [48918097085](https://github.com/matheusfng/code-red-acls/actions/runs/48918097085) integralmente aprovado: testes, TypeScript, lint (0 erros, 8 avisos), build, browser em 390/768/1024/1440 px, axe sem violações detectadas, npm audit zero e Capacitor Android scaffold/sync. Commit testado: a6c53e7523dee741d3ea0b6b29badf021792d4da. Preview Vercel READY: https://code-red-acls-jj3n7bdis-fng3.vercel.app. A correção atômica está tecnicamente validada; o conselho independente de seis agentes não foi executado, portanto o contador de rodadas formalmente aprovadas permanece 0. Não há liberação clínica. A main não foi alterada.
+
+## Lote visual 20X
+Comparação com screenshots 390/1024/1440: eliminar duplicação de ritmo e adrenalina, organizar teclado/ações e aproximação do tablet à referência, conservar dados reais e sem inventar ECG/doses. Vinte ajustes de CSS enumerados, cada um reaplicado e medido em browser, além da preparação semântica dos componentes. Não equivale a vinte aprovações de conselho independente. Aceite pendente do CI.

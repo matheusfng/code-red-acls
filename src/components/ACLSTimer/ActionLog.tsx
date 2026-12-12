@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Activity, Zap, Syringe, HeartPulse, Check, Wind, UserRound } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Medication, Shock } from '@/hooks/useMedications';
 import type { TimelineEvent, TimelineKind } from '@/hooks/useTimeline';
@@ -159,7 +160,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
   return (
     <Card className="acls-glass text-[#f5f7fb]">
       <CardHeader className="p-4 pb-2">
-        <CardTitle className="text-xl font-semibold leading-tight">{showEmpty ? 'Eventos registrados' : 'Linha do Tempo'}</CardTitle>
+        <CardTitle className="text-xl font-semibold leading-tight">Linha do tempo <span className="code-red-log-caption">Registros</span></CardTitle>
       </CardHeader>
       <CardContent className="p-4 pt-0">
         {start > 0 && <button type="button" onClick={showPrevious} className="mb-2 text-sm text-[#80d6ee] underline">Ver anteriores ({start})</button>}
@@ -173,7 +174,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
                 data-medication={item.medicationName}
                 className="code-red-event relative flex items-center gap-2 rounded-md border border-[#373e48] bg-[#191d23] p-2.5 motion-safe:animate-fade-in"
               >
-                <div className="flex shrink-0 flex-col font-mono tabular-nums">
+                <div className="code-red-event-time flex shrink-0 flex-col font-mono tabular-nums">
                   <span className="text-sm">{formatTime(item.totalTime)}</span>
                   <span className="text-xs text-[#bac2ce]">{item.time.toLocaleTimeString('pt-BR', { hour12: false })}</span>
                   {item.cycle !== undefined && (
@@ -181,8 +182,9 @@ export const ActionLog: React.FC<ActionLogProps> = ({
                   )}
                 </div>
                 <span aria-hidden="true" className={`acls-event-marker absolute top-1/2 size-2 -translate-y-1/2 rounded-full ${dotColor[item.kind]}`} />
-                <span className="min-w-0 break-words text-sm font-medium leading-5">
-                  {item.label}
+                <span className="code-red-event-icon" aria-hidden="true">{item.kind === "shock" ? <Zap/> : item.kind === "medication" ? <Syringe/> : item.kind === "airway" ? <Wind/> : item.kind === "outcome" ? <Check/> : item.kind === "team" ? <UserRound/> : item.kind === "rhythm" ? <HeartPulse/> : <Activity/>}</span>
+                <span className="code-red-event-label min-w-0 break-words text-sm font-medium leading-5">
+                  {item.medicationName === "Epinefrina" ? "Adrenalina" : item.medicationName ?? item.label}
                   {item.detail && <span className="block text-xs font-normal text-[#bac2ce]">{item.detail}</span>}
                 </span>
               </li>

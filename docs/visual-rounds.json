@@ -1,0 +1,142 @@
+[
+  {
+    "id": "01",
+    "title": "Fundo neutro de baixo estresse",
+    "selector": ".code-red-shell",
+    "property": "backgroundImage",
+    "expected": "radial-gradient"
+  },
+  {
+    "id": "02",
+    "title": "Superfícies com borda especular",
+    "selector": ".code-red-clock-stats",
+    "property": "borderTopColor",
+    "expected": "rgb(35, 50, 70)"
+  },
+  {
+    "id": "03",
+    "title": "Marca e cabeçalho compactos",
+    "selector": ".code-red-header",
+    "property": "minHeight",
+    "expected": "54px"
+  },
+  {
+    "id": "04",
+    "title": "Telemetria em dois cartões",
+    "selector": ".code-red-clock-stats",
+    "property": "gap",
+    "expected": "10px"
+  },
+  {
+    "id": "05",
+    "title": "Relógio central proporcional",
+    "selector": ".acls-dial",
+    "property": "width",
+    "expected": ""
+  },
+  {
+    "id": "06",
+    "title": "Anéis ciano e carmim mais definidos",
+    "selector": ".acls-dial",
+    "property": "boxShadow",
+    "expected": "rgb"
+  },
+  {
+    "id": "07",
+    "title": "Hierarquia do centro do cronômetro",
+    "selector": ".code-red-dial-cycle-row",
+    "property": "display",
+    "expected": "flex"
+  },
+  {
+    "id": "08",
+    "title": "Metadados anexados ao dial",
+    "selector": ".code-red-percent",
+    "property": "position",
+    "expected": "absolute"
+  },
+  {
+    "id": "09",
+    "title": "Faixa única de adrenalina",
+    "selector": ".code-red-reminder-row",
+    "property": "minHeight",
+    "expected": "39px"
+  },
+  {
+    "id": "10",
+    "title": "Grade de ações com alvos de toque",
+    "selector": ".code-red-shock",
+    "property": "minHeight",
+    "expected": "52px"
+  },
+  {
+    "id": "11",
+    "title": "Prioridade do desfecho no celular",
+    "selector": ".code-red-rce",
+    "property": "fontWeight",
+    "expected": "700"
+  },
+  {
+    "id": "12",
+    "title": "Hierarquia de ações secundárias",
+    "selector": ".code-red-reset",
+    "property": "--control-glow",
+    "expected": "4%"
+  },
+  {
+    "id": "13",
+    "title": "Navegação inferior precisa",
+    "selector": ".code-red-nav",
+    "property": "borderTopLeftRadius",
+    "expected": "28px"
+  },
+  {
+    "id": "14",
+    "title": "Navegação lateral iPad",
+    "selector": ".code-red-nav",
+    "property": "position",
+    "expected": ""
+  },
+  {
+    "id": "15",
+    "title": "Comando e histórico simultâneos no tablet",
+    "selector": ".code-red-live-column",
+    "property": "display",
+    "expected": ""
+  },
+  {
+    "id": "16",
+    "title": "Estação desktop com três painéis",
+    "selector": ".acls-workspace",
+    "property": "gap",
+    "expected": ""
+  },
+  {
+    "id": "17",
+    "title": "Linha do tempo com ícones semânticos",
+    "selector": ".code-red-event-icon",
+    "property": "display",
+    "expected": "grid"
+  },
+  {
+    "id": "18",
+    "title": "Procedimentos e medicações em superfícies consistentes",
+    "selector": ".code-red-procedure-buttons button",
+    "property": "minHeight",
+    "expected": "48px"
+  },
+  {
+    "id": "19",
+    "title": "Materiais: categorias e controles de reposição",
+    "selector": ".code-red-materials li>div>button",
+    "property": "width",
+    "expected": "48px"
+  },
+  {
+    "id": "20",
+    "title": "Relatório clínico com hierarquia de desfecho",
+    "selector": ".code-red-generate-report",
+    "property": "minHeight",
+    "expected": "48px"
+  }
+]
