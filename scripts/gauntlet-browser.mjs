@@ -47,6 +47,11 @@ try {
       await page.getByText('Circunstâncias especiais — não usar de rotina na PCR', { exact: true }).waitFor();
       await page.getByRole('button', { name: /^Adrenalina/ }).click();
       await page.getByRole('button', { name: /^Choque — registrar desfibrilação/ }).click();
+      if(width===1024){
+        const navRight=await page.locator('.code-red-nav').evaluate(e=>e.getBoundingClientRect().right);
+        const mainLeft=await page.locator('.code-red-view').evaluate(e=>e.getBoundingClientRect().left);
+        assert.ok(mainLeft>=navRight+8,'final tablet sidebar overlaps workspace');
+      }
       await page.getByRole('button', { name: 'Intubação orotraqueal', exact:true }).click();
       await page.getByRole('button', { name: 'Acesso intraósseo', exact:true }).click();
       await page.getByRole('button', { name: 'BPM', exact:true }).click();

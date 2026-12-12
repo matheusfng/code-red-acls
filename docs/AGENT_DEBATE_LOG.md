@@ -20,3 +20,5 @@ CI [48918097085](https://github.com/matheusfng/code-red-acls/actions/runs/489180
 
 ## Lote visual 20X
 Comparação com screenshots 390/1024/1440: eliminar duplicação de ritmo e adrenalina, organizar teclado/ações e aproximação do tablet à referência, conservar dados reais e sem inventar ECG/doses. Vinte ajustes de CSS enumerados, cada um reaplicado e medido em browser, além da preparação semântica dos componentes. Não equivale a vinte aprovações de conselho independente. Aceite pendente do CI.
+
+Lote visual 20X — tentativa 1 (48919484941): 60 verificações de refinamento aprovadas em 390/768/1440; iPad bloqueado por sobreposição da navegação. Tentativa 2 (48919751590): z-index resolveu prioridade, mas revelou que a regra de padding da folha legada se sobrepunha à nova, bloqueando procedimentos. Tentativa 3: seletor de shell mais específico e teste geométrico de separação de navegação e workspace. Aceite pendente do novo CI.

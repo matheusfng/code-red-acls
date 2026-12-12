@@ -29,7 +29,12 @@ export async function auditVisualRounds(page, width, evidence) {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'overflow in round '+r.id);
       if(r.expected) assert.ok(after.style.includes(r.expected),r.id+' expected '+r.expected+' got '+after.style);
       if(r.id==='05') assert.ok(after.width>=200&&after.width<=300,'dial dimensions');
-      if(r.id==='14'&&width===1024) assert.equal(after.style,'fixed');
+      if(r.id==='14'&&width===1024) {
+        assert.equal(after.style,'fixed');
+        const navRight=await page.locator('.code-red-nav').evaluate(e=>e.getBoundingClientRect().right);
+        const mainLeft=await page.locator('.code-red-view').evaluate(e=>e.getBoundingClientRect().left);
+        assert.ok(mainLeft>=navRight+8,'tablet navigation must not overlap workspace');
+      }
       if(r.id==='15'&&width===1024) assert.equal(after.style,'flex');
       if(r.id==='16'&&width===1440) assert.equal(after.style,'16px');
       await page.screenshot({path:join(evidence,'visual-'+width+'-round-'+r.id+'.png')});
