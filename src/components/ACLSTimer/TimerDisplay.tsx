@@ -2,6 +2,7 @@ import React from 'react';
 import { Heart } from 'lucide-react';
 
 interface TimerDisplayProps {
+  arrestType: string;
   totalSeconds: number;
   currentCycle: number;
   completedCycles: number;
@@ -15,6 +16,7 @@ interface TimerDisplayProps {
 }
 
 export const TimerDisplay: React.FC<TimerDisplayProps> = ({
+  arrestType,
   totalSeconds,
   currentCycle,
   completedCycles,
@@ -39,8 +41,8 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
           </div>
         </div>
         <div className="flex flex-wrap items-baseline content-center justify-between gap-x-2 px-3 py-2">
-          <span className="text-xl font-semibold text-[#2ccbff]">Ciclo {currentCycle}</span>
-          <span className="text-xs text-[#b9c2cf]">{completedCycles} completos</span>
+          <span className="text-xs uppercase tracking-wide text-[#b9c2cf]">Ritmo registrado</span>
+          <span className="w-full text-sm font-semibold text-[#ffd9df]">{arrestType || "Não selecionado"}</span>
         </div>
       </div>
 
@@ -55,7 +57,8 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         )}
         <svg className="size-[95%] -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
           <circle cx="96" cy="96" r="84" stroke="#303945" />
-          <circle cx="96" cy="96" r="73" className="acls-dial-inner" />
+          <circle cx="96" cy="96" r="72" stroke="#26313a" strokeWidth="7" />
+          <circle cx="96" cy="96" r="72" stroke="#ff2d55" strokeWidth="7" strokeLinecap="round" className="code-red-inner-progress" pathLength="120" strokeDasharray="120" strokeDashoffset={Math.min(120, Math.max(0, remainingCycleTime))} />
           <circle cx="96" cy="96" r="84" stroke="currentColor" strokeLinecap="round"
             className="acls-dial-progress motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
             pathLength="120" strokeDasharray="120" strokeDashoffset={120 - Math.min(120, Math.max(0, remainingCycleTime))} />
@@ -65,12 +68,15 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             compressionGuide ? 'cpr-heart text-[#ff5b6e]'
               : metronomeActive ? 'text-[#ff5b6e]/70' : 'text-[#677382]'
           }`} />
+          <span className="code-red-cycle-label">CICLO {currentCycle}</span>
           <span className={`acls-dial-time font-semibold tracking-tight tabular-nums transition-colors duration-300 ${
             isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'text-[#f5f7fb]'
           }`}>{formatTime(remainingCycleTime)}</span>
           <p className="code-red-dial-caption text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Restante do Ciclo</p>
+          <span className="code-red-cycle-chip">{completedCycles} completos</span>
         </div>
       </div>
+      <div className="code-red-dial-meta"><span>Metrônomo <strong>{metronomeActive ? "110 BPM" : "Desligado"}</strong></span><span>Restante <strong>{Math.round(Math.max(0, Math.min(120, remainingCycleTime)) / 120 * 100)}%</strong></span></div>
     </div>
   );
 };

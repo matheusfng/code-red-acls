@@ -21,6 +21,8 @@ interface ControlButtonsProps {
   onReset: () => void;
   onPulseCheck: () => void;
   onEpinephrine: () => void;
+  onAmiodarone: () => void;
+  amiodaroneCount: number;
   onDefibrillation: () => void;
   onCardioversion: () => void;
   onToggleMetronome: () => void;
@@ -59,6 +61,8 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   onReset,
   onPulseCheck,
   onEpinephrine,
+  onAmiodarone,
+  amiodaroneCount,
   onDefibrillation,
   onCardioversion,
   onToggleMetronome,
@@ -97,8 +101,8 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
   };
   return (
     <>
-      {/* Controles principais - Profissional e mobile-first */}
-      <div className="grid grid-cols-2 gap-2 mb-2">
+      <div className="code-red-action-grid">
+      <div className="contents">
         {/* Botão principal grande - Play/Pause */}
         <Button
           ref={startButtonRef}
@@ -106,7 +110,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant={isRunning ? "secondary" : "default"}
           size="lg"
           disabled={showPulseCheck && isRunning}
-          className={`${buttonLayout} ${isRunning ? 'acls-control--pause' : 'acls-control--primary'}`}
+          className={`${buttonLayout} code-red-start ${isRunning ? 'acls-control--pause' : 'acls-control--primary'}`}
         >
           {isRunning ? (
             <>
@@ -121,13 +125,13 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           )}
         </Button>
         
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="contents">
           <Button
             onClick={withHapticFeedback(onEpinephrine)}
             variant="default"
             size="lg"
             disabled={!isRunning}
-            className={`${buttonLayout} acls-control--adrenaline relative w-full`}
+            className={`${buttonLayout} acls-control--adrenaline code-red-adrenaline relative w-full`}
           >
             {isRunning && (isCycleEndingCritical || isEpinephrineUrgent) && (
               <span aria-hidden="true" className={`pointer-events-none absolute -inset-0.5 rounded-[inherit] border border-emergency motion-reduce:opacity-60 ${
@@ -140,7 +144,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
               Adrenalina {epinephrineCount > 0 && `(${epinephrineCount})`}
             </div>
           </Button>
-          <div className={`code-red-epi-reminder flex min-h-10 flex-wrap items-center justify-between gap-1 rounded-md border px-2 py-1 text-center motion-safe:transition-colors ${
+          <div className={`code-red-epi-reminder code-red-reminder-row flex min-h-10 flex-wrap items-center justify-between gap-1 rounded-md border px-2 py-1 text-center motion-safe:transition-colors ${
             isEpinephrineUrgent || isCycleEndingCritical ? 'border-[#ff5b6e] bg-[#311d25]' : 'border-[#36404c] bg-[#141a22]'
           }`}>
             <p className="text-xs font-semibold text-foreground">Lembrete</p>
@@ -157,23 +161,24 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       </div>
 
       {/* Segunda linha - Controles secundários */}
-      <div className="grid grid-cols-2 gap-2 mb-2">
+      <div className="contents">
         <Button
+          aria-label="PARAR"
           onClick={withHapticFeedback(handleStopClick)}
           variant="destructive"
           size="lg"
           disabled={!canStop}
-          className={`${buttonLayout} acls-control--shock`}
+          className={`${buttonLayout} code-red-stop acls-control--shock`}
         >
           <Square className="w-4 h-4" />
-          PARAR
+          Encerrar
         </Button>
         
         <Button
           onClick={withHapticFeedback(handleResetClick)}
           variant="outline"
           size="lg"
-          className={buttonLayout}
+          className={`${buttonLayout} code-red-reset`}
         >
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
           RESET
@@ -184,10 +189,10 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning || showPulseCheck}
-          className={buttonLayout}
+          className={`${buttonLayout} code-red-check acls-control--primary`}
         >
           <Activity aria-hidden="true" className="w-4 h-4" />
-          PULSO
+          Checar ritmo
         </Button>
         
         <Button
@@ -195,7 +200,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant={metronomeActive ? "default" : "outline"}
           disabled={!isRunning}
           aria-pressed={metronomeActive}
-          className={`${buttonLayout} ${metronomeActive ? 'acls-control--primary' : ''}`}
+          className={`${buttonLayout} code-red-bpm ${metronomeActive ? 'acls-control--primary' : ''}`}
         >
           <Heart className={`w-4 h-4 ${
             metronomeActive ? 'motion-safe:animate-heartbeat' : ''
@@ -208,7 +213,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
               disabled={!isRunning}
               variant="outline"
               aria-pressed={!!compressionsHeld}
-              className={`${buttonLayout} col-span-2 ${compressionsHeld ? 'acls-control--adrenaline' : ''}`}
+              className={`${buttonLayout} code-red-compressions col-span-2 ${compressionsHeld ? 'acls-control--adrenaline' : ''}`}
             >
               <Activity className="h-4 w-4" />
               {compressionsHeld ? 'Retomar compressões' : 'Pausar compressões'}
@@ -217,16 +222,17 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
       </div>
 
       {/* Terceira linha - Choques */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="contents">
         <Button
+          aria-label={`DESFIB (${defibrillationCount})`}
           onClick={withHapticFeedback(onDefibrillation)}
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className={`${buttonLayout} acls-control--shock`}
+          className={`${buttonLayout} code-red-shock acls-control--shock`}
         >
           <Zap className="w-4 h-4 md:w-5 md:h-5" />
-          DESFIB ({defibrillationCount})
+          Choque ({defibrillationCount})
         </Button>
         
         <Button
@@ -234,13 +240,16 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           variant="outline"
           size="lg"
           disabled={!isRunning}
-          className={`${buttonLayout} acls-control--cardioversion`}
+          className={`${buttonLayout} code-red-cardio acls-control--cardioversion`}
         >
           <Activity className="w-4 h-4 md:w-5 md:h-5" />
           CARDIO ({cardioversionCount})
         </Button>
       </div>
 
+        <Button type="button" className={`${buttonLayout} code-red-amiodarone`} disabled={!isRunning} onClick={withHapticFeedback(onAmiodarone)} aria-label="Registrar amiodarona"><Syringe aria-hidden="true" className="w-5 h-5"/> Amiodarona{amiodaroneCount > 0 ? ` (${amiodaroneCount})` : ""}</Button>
+        <Button type="button" className={`${buttonLayout} code-red-rce`} disabled={!canStop} onClick={withHapticFeedback(handleStopClick)}><Heart aria-hidden="true" className="w-5 h-5"/> RCE / desfecho</Button>
+      </div>
       {/* Dialogs */}
       <StopConfirmDialog
         open={canStop && showStopDialog}

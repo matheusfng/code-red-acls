@@ -20,6 +20,7 @@ type Item = {
   label: string;
   detail?: string;
   sequence: number;
+  medicationName?: string;
 };
 
 const compareItems = (a: Item, b: Item) =>
@@ -75,7 +76,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
     };
     medications.slice(current.inputs[0].length).forEach((med) => insert({
       id: med.id, time: med.time, totalTime: med.totalTime, kind: 'medication',
-      label: `Medicação: ${med.name}`, sequence: med.sequence,
+      label: `Medicação: ${med.name}`, sequence: med.sequence, medicationName: med.name,
     }));
     shockLog.slice(current.inputs[1].length).forEach((shock) => insert({
       id: shock.id, time: shock.time, totalTime: shock.totalTime, cycle: shock.cycle,
@@ -169,6 +170,7 @@ export const ActionLog: React.FC<ActionLogProps> = ({
               <li
                 key={item.id}
                 data-kind={item.kind}
+                data-medication={item.medicationName}
                 className="code-red-event relative flex items-center gap-2 rounded-md border border-[#373e48] bg-[#191d23] p-2.5 motion-safe:animate-fade-in"
               >
                 <div className="flex shrink-0 flex-col font-mono tabular-nums">

@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface SessionSummaryProps {
   arrestType: string;
+  outcome: 'RCE' | 'OBITO' | 'EM_ANDAMENTO';
   startTime: Date | null;
   endTime: Date | null;
   totalSeconds: number;
@@ -15,6 +16,7 @@ interface SessionSummaryProps {
 
 export const SessionSummary: React.FC<SessionSummaryProps> = ({
   arrestType,
+  outcome,
   startTime,
   endTime,
   totalSeconds,
@@ -30,7 +32,8 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
   return (
     <Card className="acls-glass">
       <CardHeader className="p-4 pb-2">
-        <CardTitle className="text-xl font-semibold leading-tight tracking-tight">Histórico da PCR</CardTitle>
+        <CardTitle className="text-xl font-semibold leading-tight tracking-tight">Resumo clínico</CardTitle>
+        {endTime && <div className={`code-red-outcome ${outcome === "RCE" ? "is-rce" : ""}`}><HeartPulse aria-hidden="true" className="w-5 h-5"/>{outcome === "RCE" ? "RCE — Retorno da circulação espontânea" : outcome === "OBITO" ? "Óbito registrado" : "Desfecho não registrado"}</div>}
       </CardHeader>
       <CardContent className="code-red-session-summary px-4 pb-4">
         {arrestType && (
@@ -66,7 +69,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         
         <div className="text-sm">
           <span className="text-muted-foreground"><Syringe aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Adrenalina:</span>{' '}
-          <span className="text-foreground">{epinephrineCount} {epinephrineCount === 1 ? 'dose' : 'doses'}</span>
+          <span className="text-foreground">{epinephrineCount} {epinephrineCount === 1 ? 'registro' : 'registros'}</span>
         </div>
         
         <div className="text-sm">

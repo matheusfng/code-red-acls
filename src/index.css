@@ -772,3 +772,59 @@ body {
 .code-red-session-summary > div:first-child {
   grid-column: 1 / -1;
 }
+
+/* Gauntlet 100X visual reference — functional UI, no illustrative ECG or fake telemetry. */
+body:has(.code-red-neon) {background:radial-gradient(ellipse at 50% 26%,#0b2431 0%,#05070b 56%);}
+.code-red-neon {--ref-cyan:#00f0ff;--ref-red:#ff2d55;--ref-amber:#ff9f0a;--ref-purple:#bf5af2;--ref-green:#00ff66;--ref-panel:#111723;max-width:460px;padding-inline:0;}
+.code-red-header {min-height:64px;}
+.code-red-header > div:first-child {border-color:#4c8794;background:#111723;box-shadow:0 0 14px #00f0ff30,inset 0 1px 1px #b8edff50;}
+.code-red-subtitle {font-size:12px;color:#aab4c3;}
+.code-red-live {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:11px;font-weight:700;padding:4px 8px;border:1px solid #44515d;border-radius:99px;color:#c6d1dc;background:#18212a;}
+.code-red-live[data-active="true"] {color:#ff9bab;border-color:#ff2d5577;background:#40141e;}
+.code-red-live > span {width:6px;height:6px;border-radius:50%;background:currentColor;}
+.code-red-panel-title {font-size:16px;font-weight:700;padding:4px 2px;}
+.code-red-neon .acls-glass {background:linear-gradient(155deg,#1a2630,#111723 65%);border:1px solid #344450;box-shadow:inset 0 1px 0 #c3edff19,0 6px 20px #0005;}
+.code-red-neon .code-red-rhythm {order:0;border-color:#394c59;background:#111723;}
+.code-red-neon .code-red-timer-display {order:1;display:flex;gap:10px;}
+.code-red-neon .code-red-adrenaline-status {order:2;}
+.code-red-neon .acls-dial {width:min(75vw,300px);background:radial-gradient(circle,#122530,#091019 69%);border-color:#30515d;box-shadow:0 0 26px #00f0ff18,inset 0 0 20px #00f0ff12;}
+.code-red-neon .acls-dial-progress {stroke:var(--ref-cyan);filter:drop-shadow(0 0 5px #00f0ff);}
+.code-red-neon .acls-dial.text-warning .acls-dial-progress {stroke:var(--ref-amber);filter:drop-shadow(0 0 4px #ff9f0a);}
+.code-red-neon .code-red-inner-progress {filter:drop-shadow(0 0 4px #ff2d5590);}
+.code-red-neon .acls-dial-time {font-size:clamp(38px,13vw,56px);font-weight:700;text-shadow:0 0 14px #00f0ff42;}
+.code-red-cycle-label {font-size:14px;font-weight:700;letter-spacing:.04em;}
+.code-red-cycle-chip {border:1px solid #267b50;background:#102d21;color:#8cf0b3;border-radius:99px;padding:2px 10px;font-size:12px;}
+.code-red-dial-meta {display:flex;justify-content:space-between;gap:8px;margin-top:-6px;font-size:12px;color:#b9c2cf;}
+.code-red-dial-meta>span {background:#111723;border:1px solid #344450;border-radius:9px;padding:6px 10px;}
+.code-red-dial-meta strong {display:block;color:#f5f7fb;font-size:14px;}
+.code-red-action-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+.code-red-action-grid .acls-control {height:auto;min-height:50px;white-space:normal;line-height:1.18;min-width:0;text-align:center;padding:8px 5px;border-radius:12px;}
+.code-red-shock {order:2;} .code-red-adrenaline {order:3;} .code-red-amiodarone {order:4;} .code-red-check {order:5;} .code-red-rce {order:6;} .code-red-stop {order:7;} .code-red-start {order:8;} .code-red-bpm {order:9;} .code-red-compressions {order:10;} .code-red-cardio {order:11;} .code-red-reset {order:12;}
+.code-red-reminder-row {order:1;grid-column:1/-1;}
+.code-red-neon .acls-control--shock {--control-tint:255 45 85;--control-text:#ffb8c7;--control-fill:22%;}
+.code-red-neon .acls-control--adrenaline {--control-tint:255 159 10;--control-text:#ffe0a4;--control-fill:22%;}
+.code-red-neon .acls-control--primary {--control-tint:0 240 255;--control-text:#b5faff;--control-fill:20%;}
+.code-red-neon .code-red-amiodarone {--control-tint:191 90 242;--control-text:#e6c5ff;--control-edge:80%;--control-rim:95%;--control-fill:22%;--control-glow:22%;}
+.code-red-neon .code-red-rce {--control-tint:0 255 102;--control-text:#a1ffc5;--control-edge:70%;--control-rim:90%;--control-fill:16%;--control-glow:18%;}
+.code-red-neon .code-red-stop {--control-fill:13%;}
+.code-red-neon .code-red-nav {background:#111923;border-color:#344450;box-shadow:0 6px 24px #0009,inset 0 1px 0 #b8edff1a;}
+.code-red-neon .code-red-nav button[aria-current='page'] {color:#affaff;border-color:#00f0ff85;box-shadow:inset 0 0 12px #00f0ff22,0 0 10px #00f0ff22;}
+.code-red-live-column {display:none;min-width:0;flex-direction:column;gap:12px;}
+.code-red-neon .code-red-event {border-radius:10px;padding:12px;}
+.code-red-neon .code-red-event[data-kind="shock"] {--event-accent:#ff2d55;}
+.code-red-neon .code-red-event[data-medication="Epinefrina"] {--event-accent:#ff9f0a;}
+.code-red-neon .code-red-event[data-medication="Amiodarona"] {--event-accent:#bf5af2;}
+.code-red-neon .code-red-event[data-kind="rhythm"] {--event-accent:#00f0ff;}
+.code-red-neon .code-red-event > .acls-event-marker {background:var(--event-accent);}
+.code-red-neon .code-red-categories button {min-height:66px;background:linear-gradient(150deg,#263b48,#111723);box-shadow:inset 0 1px 1px #a7ecff30;}
+.code-red-neon .code-red-categories button[aria-pressed="true"] {background:#00d8e8;color:#05242a;border-color:#a3fcff;box-shadow:0 0 14px #00f0ff70;}
+.code-red-neon .code-red-materials li[data-counted] button:enabled {background:#00d8e8;color:#05242a;border-color:#9cfaff;}
+.code-red-neon .code-red-materials li {min-height:64px;}
+.code-red-neon .code-red-session-summary {gap:10px;}
+.code-red-neon .code-red-session-summary > div {padding:12px;border-radius:10px;background:#111723;}
+.code-red-outcome {display:flex;align-items:center;gap:8px;border:1px solid #6e434b;background:#321922;color:#ffccd4;padding:13px;border-radius:10px;font-weight:700;}
+.code-red-outcome.is-rce {border-color:#00ff6680;background:#103322;color:#adffcb;box-shadow:0 0 16px #00ff661a;}
+@media(min-width:768px){.code-red-neon{max-width:1100px;padding-inline:20px;}.code-red-neon .acls-dial{width:min(100%,280px);}.code-red-neon .acls-dial-time{font-size:50px;}.code-red-neon .code-red-action-grid .acls-control{font-size:14px!important;}.code-red-neon .acls-workspace{gap:14px;}}
+@media(min-width:1240px){.code-red-neon{max-width:1600px;padding-inline:24px;}.code-red-neon .code-red-view[data-page="command"] .acls-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);}.code-red-neon .code-red-view[data-page="command"] .code-red-live-column{display:flex;}.code-red-neon .acls-dial{width:min(100%,285px);}.code-red-neon .code-red-event-viewport{max-height:350px;}.code-red-neon .code-red-nav{flex-basis:32rem;}}
+@media(max-width:767px) and (max-height:760px){.code-red-neon .code-red-timer-display{display:flex;}.code-red-neon .code-red-timer-display>.code-red-clock-stats{display:grid;}.code-red-neon .code-red-clock-stats>div+div{border-top:0;border-inline-start:1px solid #344450;}.code-red-neon .acls-dial{width:min(62vw,225px);}.code-red-neon .acls-dial-time{font-size:39px;}.code-red-neon .code-red-dial-caption{max-width:none;}}
+@media(prefers-reduced-motion:reduce){.code-red-neon *, .code-red-neon *::before,.code-red-neon *::after {animation:none!important;transition:none!important;}}

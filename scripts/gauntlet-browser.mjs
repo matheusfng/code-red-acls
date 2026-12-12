@@ -11,7 +11,7 @@ await mkdir(evidence, { recursive: true });
 const browser = await chromium.launch();
 const results = [];
 try {
-  for (const width of [390, 768, 1440]) {
+  for (const width of [390, 768, 1024, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     const errors = [];
@@ -49,6 +49,7 @@ try {
       await page.getByRole('button', { name: 'Intubação orotraqueal', exact:true }).click();
       await page.getByRole('button', { name: 'Acesso intraósseo', exact:true }).click();
       await page.getByRole('button', { name: 'BPM', exact:true }).click();
+      await page.getByRole('button', { name: 'Registrar amiodarona' }).click();
       await page.getByRole('button', { name: 'Pausar compressões' }).click();
       assert.equal(await page.getByTestId('cpr-heart').evaluate(e => e.classList.contains('cpr-heart')), false);
       await page.getByText('Abrindo o GitHub', { exact:true }).waitFor({ state:'hidden' });
@@ -57,15 +58,25 @@ try {
       await page.evaluate(axe.source);
       const activeScan = await page.evaluate(async () => window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
       await writeFile(join(evidence,'axe-session-'+width+'.json'),JSON.stringify(activeScan.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,failureSummary:n.failureSummary}))})),null,2));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true,'active horizontal overflow');
       await page.screenshot({ path: join(evidence, 'session-' + width + '.png'), fullPage: true });
+      await page.getByRole('button',{name:'Linha do Tempo',exact:true}).click();
+      await page.screenshot({path:join(evidence,'timeline-'+width+'.png'),fullPage:true});
+      await page.getByRole('button',{name:'Comando',exact:true}).click();
       await page.getByRole('button', { name: 'PARAR', exact:true }).click();
       await page.getByRole('button', { name: /Retorno da Circulação Espontânea/ }).click();
+      await page.getByRole('button',{name:'Materiais',exact:true}).click();
+      await page.getByRole('button',{name:'Soros',exact:true}).click();
+      await page.getByRole('button',{name:'Aumentar Soro fisiológico 250 mL',exact:true}).click();
+      await page.screenshot({path:join(evidence,'materials-'+width+'.png'),fullPage:true});
       await page.getByRole('button', { name: 'Relatórios', exact:true }).click();
       await page.getByRole('button', { name: 'Gerar Evolução Médica' }).click();
       await page.getByRole('button', { name: 'Ver Completa' }).click();
       const report = await page.locator('pre.acls-report-copy').innerText();
       assert.match(report, /Epinefrina: 1 registro/);
       assert.match(report, /desfibrilação 1x/);
+      assert.match(report, /Amiodarona: 1 registro/);
+      assert.match(report, /Soro fisiológico 250 mL/);
       assert.match(report, /Via aérea: Intubação orotraqueal/);
       assert.match(report, /Procedimento: Acesso intraósseo/);
       const downloadPromise = page.waitForEvent('download');
@@ -86,5 +97,5 @@ try {
   await writeFile(join(evidence, 'results.json'), JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results, null, 2));
 }
-assert.equal(results.length, 3);
+assert.equal(results.length, 4);
 assert.ok(results.every(r => r.flow === 'passed' && r.accessibilityViolations.length === 0), 'Browser or accessibility acceptance failed');

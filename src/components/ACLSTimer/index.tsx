@@ -151,7 +151,10 @@ export const ACLSTimer: React.FC = () => {
     if (!timer.isRunning) handleStart();
     setArrestType(type);
     if (wasRunning) {
-      timeline.addEvent('rhythm', `Ritmo: ${type}`, timer.totalSeconds, timer.currentCycle, timer.showPulseCheck ? 'na checagem de pulso' : undefined);
+      const clock = timer.getEventClock();
+      timeline.addEvent('rhythm', `Ritmo: ${type}`, clock.totalSeconds, clock.currentCycle, timer.showPulseCheck ? 'na checagem de pulso' : undefined);
+    } else if (!timer.startTime || timer.endTime) {
+      timeline.addEvent('rhythm', 'Início da PCR', 0, 1, `Ritmo inicial selecionado: ${type}`);
     }
   };
 
@@ -238,16 +241,16 @@ export const ACLSTimer: React.FC = () => {
 
   return (
     <>
-      <div className={`code-red-shell mx-auto min-h-screen w-full max-w-[440px] text-foreground md:max-w-4xl md:px-6 lg:max-w-[1280px] lg:px-8 motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none ${
-        timer.isCycleEndingWarning ? 'motion-safe:animate-pulse' : ''
-      }`}>
-        <header className="mx-4 flex items-center gap-3 border-b border-border py-2 md:mx-0">
+      <div className="code-red-shell code-red-neon mx-auto min-h-screen w-full text-foreground motion-reduce:[&_*]:!animate-none motion-reduce:[&_*]:!transition-none">
+        <header className="code-red-header mx-4 flex items-center gap-3 border-b border-border py-3 md:mx-0">
           <div aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-border bg-card">
             <HeartPulse className="h-6 w-6 text-[#ff5b6e]" />
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="code-red-brand text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span></h1>
+            <h1 className="code-red-brand text-lg md:text-xl lg:text-2xl font-bold leading-tight tracking-tight">Code <span className="text-[#ff5b6e]">Red</span> PCR</h1>
+            <p className="code-red-subtitle hidden md:block">Central de atendimento e registro ACLS</p>
           </div>
+          <span className="code-red-live" data-active={timer.isRunning}><span aria-hidden="true" />{timer.isRunning ? "Em curso" : timer.endTime ? "Encerrada" : timer.startTime ? "Pausada" : "Pronto"}</span>
           <Button
             onClick={feedback.openDialog}
             disabled={!!timer.startTime && !timer.endTime}
@@ -301,6 +304,7 @@ export const ACLSTimer: React.FC = () => {
             <div hidden={page !== 'command'} className="code-red-command contents">
               <div className="contents md:flex md:min-w-0 md:flex-col md:gap-2">
                 <div className="code-red-command-top flex min-w-0 flex-col gap-2 px-4 py-2 md:p-0">
+                  <h3 className="code-red-panel-title hidden md:block">Comando da PCR</h3>
                   {!arrestType && (
                     <ArrestTypeSelector onSelectArrestType={handleSelectArrestType} />
                   )}
@@ -317,7 +321,7 @@ export const ACLSTimer: React.FC = () => {
                     </div>
                   )}
                   {timer.isRunning && (
-                    <div className="rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-1.5" role="status">
+                    <div className="code-red-adrenaline-status rounded-md border border-[#6b5320] bg-[#2b2210] px-3 py-1.5" role="status">
                       <span className="block text-xs font-medium leading-snug text-[#f2d9a4]">
                         {lastDoseTimes['Epinefrina'] !== undefined
                           ? `Última adrenalina há ${timer.formatTime(Math.max(0, timer.totalSeconds - lastDoseTimes['Epinefrina']))} · padrão 3 a 5 min (registre no botão ADRENA)`
@@ -334,6 +338,7 @@ export const ACLSTimer: React.FC = () => {
                     isCycleEndingWarning={timer.isCycleEndingWarning}
                     isCycleEndingCritical={timer.isCycleEndingCritical}
                     metronomeActive={metronomeActive}
+                    arrestType={arrestType}
                     heartBeat={heartBeat}
                     compressionGuide={timer.isRunning && !timer.showPulseCheck && !compressionsHeld}
                   />
@@ -359,6 +364,8 @@ export const ACLSTimer: React.FC = () => {
                       onReset={handleReset}
                       onPulseCheck={timer.startPulseCheck}
                       onEpinephrine={() => handleAddMedication('Epinefrina')}
+                      onAmiodarone={() => handleAddMedication('Amiodarona')}
+                      amiodaroneCount={medicationCounts.Amiodarona ?? 0}
                       onDefibrillation={() => handleAddShock('Desfibrilação')}
                       onCardioversion={() => handleAddShock('Cardioversão')}
                       onToggleMetronome={() => setMetronomeActive(!metronomeActive)}
@@ -405,6 +412,11 @@ export const ACLSTimer: React.FC = () => {
                   />
                 </div>
               </div>
+              <aside className="code-red-live-column" aria-label="Registro em tempo real">
+                <ActionLog medications={medications.medications} shockLog={medications.shockLog} events={timeline.events} showEmpty formatTime={timer.formatTime} />
+                <ChecklistPanel checkedItems={checkedItems} onToggleCheck={toggleCheck} />
+                <div className="acls-glass rounded-lg p-3"><h3 className="text-sm font-semibold">Resumo e evolução médica</h3><p className="mt-1 text-xs text-muted-foreground">Registros locais · revise antes de usar em prontuário.</p><Button className="mt-3 w-full" variant="outline" onClick={() => setPage("reports")}>Abrir relatórios</Button></div>
+              </aside>
             </div>
             <div className="contents">
               <section className="code-red-section" aria-label="Eventos e checklist" hidden={page !== 'timeline'}>
@@ -447,6 +459,7 @@ export const ACLSTimer: React.FC = () => {
                 <div className="px-4 md:px-0" hidden={!timer.startTime && !timer.endTime && timer.totalSeconds === 0}>
                   <SessionSummary
                     arrestType={arrestType}
+                    outcome={timer.outcome}
                     startTime={timer.startTime}
                     endTime={timer.endTime}
                     totalSeconds={timer.totalSeconds}

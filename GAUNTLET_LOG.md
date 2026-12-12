@@ -71,3 +71,7 @@ Ciclo 4 — run 48914728870: lockfile reparado confirmado por npm ci; suites, ty
 Ciclo 5 — run 48915089673 (fa6d1c7): CI integral verde; npm audit zero; cap add/sync Android passou; browser passou nos três tamanhos e axe inicial sem violações. Inspeção visual real detectou nomes de medicação divididos a 768px, logo o crítico de design não aprova ainda. Ciclo focado seguinte: grid adaptativo, teste de nomes em uma linha, axe em sessão ativa, offline real, exportação TXT comparada à prévia e inclusão explícita dos eventos de via aérea/procedimentos já registrados. Não certificar segurança clínica por testes sintéticos.
 
 Ciclo focado 6 — run 48915430279: testes e typecheck passaram, npm audit zero; lint bloqueou a expressão regular de caracteres de controle (no-control-regex). Correção: sanitização por código de caractere, sem suprimir a regra. Reexecutar CI integral.
+
+
+## Gauntlet visual 100X — branch design/gauntlet-100x
+Orçamento máximo 100 ciclos reais de correção e revalidação, sem contar repetições de teste como ciclos de melhoria. Referência: sete pranchas fornecidas (mobile comando, timeline, materiais, relatório, tablet, desktop e tokens). Critérios: paleta HEX, tipografia, composição, estados, contraste, viewport e regressão; screenshots comparados com referência; sem dados inventados. Ciclo 1: implementação visual inicial e ampliação E2E 390/768/1024/1440. Aceite pendente dos resultados.

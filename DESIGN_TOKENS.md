@@ -132,3 +132,7 @@ Instrument Sans em `sans`, `title`, `body` e `label`, Wix Madefor Display em `he
 - Breakpoints padrão adicionais do Tailwind em 640 px (`sm`), 1280 px (`xl`) e 1536 px (`2xl`). A classe `container` tem configuração própria de 1400 px em `2xl`. O formulário de feedback passa de 1 para 2 colunas em `sm`.
 - Diálogo do relatório com altura de `94dvh`, largura de `calc(100% - 1rem)` e máximos de 440/768/1024 px (base/`md`/`lg`). De base para `md`, campos passam de 1 para 3 colunas e ações de 2 para 4.
 - `src/App.css` fica fora do caminho de importação da aplicação. O arquivo declara `#root` centralizado com máximo de 1280 px e padding de `2rem`, além de estilos de logo com filtro de 300 ms e rotação de 20 s `linear` em loop sob `prefers-reduced-motion: no-preference`.
+
+
+## Referência visual Gauntlet 100X (7 imagens, 11/12/2026)
+Prioridade sobre tokens legados no escopo .code-red-neon. HEX como referência (RGB da prancha contém erros): fundo #05070B, superfície #111723, choque #FF2D55, adrenalina #FF9F0A, amiodarona #BF5AF2, relógio #00F0FF, RCE #00FF66. Texto claro com contraste AA; neon como acento, não como única identificação. Source Code Pro tabular 56px quando couber, Wix Madefor Display, Instrument Sans. Anel externo = tempo restante; interno = tempo decorrido do mesmo ciclo, sem simular sinal fisiológico. Mobile navegação inferior, desktop 3 colunas, tablet adaptativo. Não copiar doses, ECG decorativo, desfechos, tempos ou energia fictícios. Preservar ações de registro e confirmação de desfecho.
