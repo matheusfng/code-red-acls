@@ -22,7 +22,26 @@
     "pillar": "DESIGN_UX",
     "scope": "Acesso por teclado ao histórico de eventos",
     "attempt": 1,
-    "status": "TESTING"
+    "status": "TECHNICAL_PASS_COUNCIL_PENDING",
+    "evidence": {
+      "commit": "a6c53e7523dee741d3ea0b6b29badf021792d4da",
+      "ci_run": 48918097085,
+      "unit_tests": "passed",
+      "typecheck": "passed",
+      "lint": {
+        "errors": 0,
+        "warnings": 8
+      },
+      "build": "passed",
+      "browser_flows": "4/4",
+      "axe_detected_violations": 0,
+      "dependency_audit": 0,
+      "capacitor_android_sync": "passed",
+      "preview": "https://code-red-acls-jj3n7bdis-fng3.vercel.app",
+      "preview_status": "READY"
+    },
+    "independent_council": "not available",
+    "formal_approval": false
   },
   "limitations": [
     "No six independent agent execution available; reviews are six analytical perspectives of one coordinator.",

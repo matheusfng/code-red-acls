@@ -14,3 +14,6 @@ Seis perspectivas do coordenador (não agentes independentes):
 Arbitragem: corrigir o bloqueio empírico do CI visual (escopo de regressão existente), sem misturar outras melhorias. A solução não altera os fluxos de medicação, timers ou exportação. O conselho independente e a aprovação global não foram realizados.
 
 Tentativa 1: ActionLog recebe foco e nome de região; CSS com contorno de foco; Playwright confirma foco e rolagem Home/End quando aplicável, mantém axe e regressão. Viewports obrigatórios 390x844, 1024x768, 1440x900, e 768 adicional. Veredito pendente do CI.
+
+### Resultado da tentativa 1
+CI [48918097085](https://github.com/matheusfng/code-red-acls/actions/runs/48918097085) integralmente aprovado: testes, TypeScript, lint (0 erros, 8 avisos), build, browser em 390/768/1024/1440 px, axe sem violações detectadas, npm audit zero e Capacitor Android scaffold/sync. Commit testado: a6c53e7523dee741d3ea0b6b29badf021792d4da. Preview Vercel READY: https://code-red-acls-jj3n7bdis-fng3.vercel.app. A correção atômica está tecnicamente validada; o conselho independente de seis agentes não foi executado, portanto o contador de rodadas formalmente aprovadas permanece 0. Não há liberação clínica. A main não foi alterada.
