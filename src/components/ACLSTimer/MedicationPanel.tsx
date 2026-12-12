@@ -53,7 +53,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
         ].map(group => (
           <div key={group.title} className="mb-4 last:mb-0">
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">{group.title}</div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-2">
               {group.list.map(({ label, key }) => (
                 <Button
                   key={label}
@@ -67,7 +67,7 @@ export const MedicationPanel: React.FC<MedicationPanelProps> = ({
                     <path d="M8 3h8M12 9v7m-3.5-3.5h7" />
                   </svg>
                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                    <div className="font-semibold text-sm whitespace-normal">{label}</div>
+                    <div data-testid="medication-name" className="font-semibold text-sm whitespace-normal">{label}</div>
                     <div className="mt-0.5 text-xs leading-snug text-slate-300 whitespace-normal">{MEDICATIONS[key].dose}</div>
                     {lastDoseTimes[label] !== undefined && (() => {
                       const since = Math.max(0, totalSeconds - lastDoseTimes[label]);

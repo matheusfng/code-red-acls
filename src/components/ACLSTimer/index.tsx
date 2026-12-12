@@ -191,7 +191,7 @@ export const ACLSTimer: React.FC = () => {
   const { clearReport } = aiReport;
   useEffect(() => {
     clearReport();
-  }, [clearReport, arrestType, medications.medications, medications.shockLog, checkedItems, materialCounts, timer.endTime, timer.outcome, timer.completedCycles, timer.isRunning]);
+  }, [clearReport, arrestType, medications.medications, medications.shockLog, timeline.events, checkedItems, materialCounts, timer.endTime, timer.outcome, timer.completedCycles, timer.isRunning]);
 
   const handleGenerateReport = () => {
     const clock = timer.getEventClock();
@@ -205,6 +205,7 @@ export const ACLSTimer: React.FC = () => {
       outcomeTime: timer.outcomeTime,
       medications: medications.medications,
       shockLog: medications.shockLog,
+      events: timeline.events,
       checkedItems,
       materials: Object.values(materialsCatalog).flat()
         .filter(item => materialCounts[item.id] > 0)
@@ -375,8 +376,16 @@ export const ACLSTimer: React.FC = () => {
                     key={sessionVersion}
                     isRunning={timer.isRunning}
                     teamLeader={teamLeader}
-                    onLogAirway={(label) => timeline.addEvent('airway', `Via aérea: ${label}`, timer.totalSeconds, timer.currentCycle)}
-                    onLogProcedure={(label) => timeline.addEvent('procedure', `Procedimento: ${label}`, timer.totalSeconds, timer.currentCycle)}
+                    onLogAirway={(label) => {
+                      if (!timer.isRunning) return;
+                      const clock = timer.getEventClock();
+                      timeline.addEvent('airway', `Via aérea: ${label}`, clock.totalSeconds, clock.currentCycle);
+                    }}
+                    onLogProcedure={(label) => {
+                      if (!timer.isRunning) return;
+                      const clock = timer.getEventClock();
+                      timeline.addEvent('procedure', `Procedimento: ${label}`, clock.totalSeconds, clock.currentCycle);
+                    }}
                     onSetTeamLeader={(name) => {
                       setTeamLeader(name);
                       timeline.addEvent('team', `Líder da equipe: ${name}`, timer.totalSeconds, timer.currentCycle);
