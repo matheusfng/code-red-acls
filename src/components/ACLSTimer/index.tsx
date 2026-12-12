@@ -280,7 +280,7 @@ export const ACLSTimer: React.FC = () => {
           </nav>
         </header>
 
-        {timer.startTime && <p className="mx-4 my-1 text-xs text-muted-foreground md:mx-0">Registros apenas nesta página. Não recarregue nem feche antes de exportar.</p>}
+        {timer.startTime && <p className="code-red-session-notice mx-4 my-1 text-xs text-muted-foreground md:mx-0">Registros nesta página. Não feche ou recarregue antes de exportar.</p>}
         <div className="code-red-pulse">
           <div className="sr-only" role="status">
             {showCycleNotice ? 'Fim do ciclo próximo' : null}

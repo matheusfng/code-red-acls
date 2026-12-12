@@ -117,7 +117,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           {isRunning ? (
             <>
               <Pause className="w-5 h-5 md:w-6 md:h-6" />
-              PAUSAR
+              Pausar timer
             </>
           ) : (
             <>
@@ -183,7 +183,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           className={`${buttonLayout} code-red-reset`}
         >
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
-          RESET
+          Reiniciar
         </Button>
         
         <Button
@@ -245,7 +245,7 @@ export const ControlButtons: React.FC<ControlButtonsProps> = ({
           className={`${buttonLayout} code-red-cardio acls-control--cardioversion`}
         >
           <Activity className="w-4 h-4 md:w-5 md:h-5" />
-          CARDIO ({cardioversionCount})
+          Cardioversão ({cardioversionCount})
         </Button>
       </div>
 

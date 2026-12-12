@@ -74,7 +74,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
           </DialogTitle>
         </DialogHeader>
         
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+        <div className="code-red-report-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto" tabIndex={0} role="region" aria-label="Conteúdo e ações do relatório">
           {isGenerating ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center space-y-4">
@@ -91,7 +91,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
                 </div>
               )}
               {/* Report Content */}
-              <div className="min-h-24 flex-1 overflow-y-auto rounded-lg">
+              <div className="min-h-24 rounded-lg">
                 <Card className="acls-glass rounded-lg text-slate-100">
                   <CardHeader className="border-b border-slate-700 px-4 py-3">
                     <CardTitle className="flex items-center gap-2 text-base font-semibold tracking-tight"><FileText aria-hidden="true" className="h-4 w-4 shrink-0" /> Evolução Médica</CardTitle>
@@ -105,7 +105,7 @@ export const ReportPanel: React.FC<ReportPanelProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="grid shrink-0 grid-cols-2 gap-2 md:grid-cols-4">
+              <div className="code-red-report-grid grid shrink-0 grid-cols-2 gap-2 md:grid-cols-4">
                 <Button
                   onClick={onCopy}
                   variant="outline"

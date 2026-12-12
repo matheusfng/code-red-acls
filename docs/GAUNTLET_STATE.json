@@ -50,9 +50,26 @@
   ],
   "visual_batch": {
     "requested": 20,
-    "status": "IMPLEMENTED_AWAITING_CI",
+    "status": "CI_PASSED",
     "strategy": "Twenty sequential CSS refinement candidates, applied and measured in a real browser, then final stylesheet and full regression. Shared semantic markup prerequisites are outside the 20 CSS cycles.",
     "base": "77b8f87668b92a2ed667aecb42236f9b60f8e354",
-    "independent_agents": false
+    "independent_agents": false,
+    "evidence": {
+      "commit": "202b73e3d691c2a67ae8acd9f45aab6c564f0f5c",
+      "run": 48920054908
+    }
+  },
+  "design_qa": {
+    "base": "202b73e3d691c2a67ae8acd9f45aab6c564f0f5c",
+    "status": "TESTING",
+    "checks": 10,
+    "viewports": [
+      320,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "independent_council": false
   }
 }

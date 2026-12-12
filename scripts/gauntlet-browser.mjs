@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
-import { auditVisualRounds } from './gauntlet-visual-rounds.mjs';
+import { auditDesign, finishDesignAudit } from './gauntlet-design-qa.mjs';
 const require = createRequire(join(process.env.GAUNTLET_DEPS, 'package.json'));
 const { chromium } = require('playwright');
 const axe = require('axe-core');
@@ -12,10 +12,11 @@ await mkdir(evidence, { recursive: true });
 const browser = await chromium.launch();
 const results = [];
 try {
-  for (const width of [390, 768, 1024, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : width === 1024 ? 768 : 900 }, reducedMotion: 'reduce' });
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: width === 320 ? 568 : width === 390 ? 844 : width === 1024 ? 768 : 900 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     const errors = [];
+    const design = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => { window.__feedbackURL = ''; window.open = (url) => { window.__feedbackURL = String(url); return null; }; });
     try {
@@ -28,6 +29,8 @@ try {
       await page.reload();
       await page.getByRole('heading', { name: /Code Red/ }).first().waitFor();
       await context.setOffline(false);
+      await page.evaluate(() => document.fonts.ready);
+      await auditDesign(page, width, 'initial', design, evidence);
       await page.screenshot({ path: join(evidence, 'initial-' + width + '.png'), fullPage: true });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'initial horizontal overflow');
       await page.evaluate(axe.source);
@@ -79,20 +82,32 @@ try {
       const activeScan = await page.evaluate(async () => window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
       await writeFile(join(evidence,'axe-session-'+width+'.json'),JSON.stringify(activeScan.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,failureSummary:n.failureSummary}))})),null,2));
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true,'active horizontal overflow');
-      await page.screenshot({ path: join(evidence, 'session-' + width + '.png'), fullPage: true });
+      await auditDesign(page, width, 'command', design, evidence);
+      await page.evaluate(() => window.scrollTo(0,0));
+      await page.screenshot({ path: join(evidence, 'session-' + width + '.png'), fullPage: false });
       await page.getByRole('button',{name:'Linha do Tempo',exact:true}).click();
-      await page.screenshot({path:join(evidence,'timeline-'+width+'.png'),fullPage:true});
+      await auditDesign(page, width, 'timeline', design, evidence);
+      await page.evaluate(() => window.scrollTo(0,0));
+      await page.screenshot({path:join(evidence,'timeline-'+width+'.png'),fullPage:false});
       await page.getByRole('button',{name:'Comando',exact:true}).click();
-      await auditVisualRounds(page, width, evidence);
+      // Historical 20X candidate checks are retained in the repository; the new
+      // design gate measures the final rendered product, not CSS declarations.
       await page.getByRole('button', { name: 'Encerrar atendimento', exact:true }).click();
       await page.getByRole('button', { name: /Retorno da Circulação Espontânea/ }).click();
       await page.getByRole('button',{name:'Materiais',exact:true}).click();
       await page.getByRole('button',{name:'Soros',exact:true}).click();
       await page.getByRole('button',{name:'Aumentar Soro fisiológico 250 mL',exact:true}).click();
-      await page.screenshot({path:join(evidence,'materials-'+width+'.png'),fullPage:true});
+      await auditDesign(page, width, 'materials', design, evidence);
+      await page.evaluate(() => window.scrollTo(0,0));
+      await page.screenshot({path:join(evidence,'materials-'+width+'.png'),fullPage:false});
       await page.getByRole('button', { name: 'Relatórios', exact:true }).click();
       await page.getByRole('button', { name: 'Gerar Evolução Médica' }).click();
+      await auditDesign(page, width, 'reports', design, evidence);
+      await page.evaluate(() => window.scrollTo(0,0));
+      await page.screenshot({path:join(evidence,'summary-'+width+'.png'),fullPage:false});
       await page.getByRole('button', { name: 'Ver Completa' }).click();
+      await auditDesign(page, width, 'dialog', design, evidence);
+      await page.screenshot({path:join(evidence,'report-'+width+'.png'),fullPage:false});
       const report = await page.locator('pre.acls-report-copy').innerText();
       assert.match(report, /Epinefrina: 1 registro/);
       assert.match(report, /desfibrilação 1x/);
@@ -105,18 +120,18 @@ try {
       const download = await downloadPromise;
       assert.equal((await readFile(await download.path(),'utf8')).trim(),report.trim());
       assert.match(report, /Retorno da circulação espontânea \(RCE\) registrado/);
-      await page.screenshot({ path: join(evidence, 'report-' + width + '.png'), fullPage: true });
+      await finishDesignAudit(design, width, evidence);
       assert.deepEqual(errors, [], 'browser runtime errors');
       results.push({ width, flow: 'passed', accessibilityViolations: [...scan.violations,...activeScan.violations].map(v => v.id) });
     } catch(error) {
       await page.screenshot({ path: join(evidence, 'failure-' + width + '.png'), fullPage: true }).catch(() => {});
       results.push({ width, flow: 'failed', error: String(error), pageErrors: errors });
-    } finally { await context.close(); }
+    } finally { await writeFile(join(evidence,'design-qa-'+width+'.json'),JSON.stringify(design,null,2)); await context.close(); }
   }
 } finally {
   await browser.close();
   await writeFile(join(evidence, 'results.json'), JSON.stringify(results, null, 2));
   console.log(JSON.stringify(results, null, 2));
 }
-assert.equal(results.length, 4);
+assert.equal(results.length, 5);
 assert.ok(results.every(r => r.flow === 'passed' && r.accessibilityViolations.length === 0), 'Browser or accessibility acceptance failed');

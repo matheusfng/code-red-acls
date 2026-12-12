@@ -38,7 +38,7 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
       <CardContent className="code-red-session-summary px-4 pb-4">
         {arrestType && (
           <div className="text-sm">
-            <span className="text-muted-foreground"><HeartPulse aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Tipo:</span>{' '}
+            <span className="text-muted-foreground"><HeartPulse aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Ritmo registrado</span>{' '}
             <span className="text-foreground font-medium">{arrestType}</span>
           </div>
         )}
@@ -58,12 +58,12 @@ export const SessionSummary: React.FC<SessionSummaryProps> = ({
         )}
         
         <div className="text-sm">
-          <span className="text-muted-foreground"><Timer aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Tempo cronometrado:</span>{' '}
+          <span className="text-muted-foreground"><Timer aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Tempo cronometrado</span>{' '}
           <span className="text-foreground font-mono">{formatTime(totalSeconds)}</span>
         </div>
         
         <div className="text-sm">
-          <span className="text-muted-foreground"><Repeat aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Ciclos Realizados:</span>{' '}
+          <span className="text-muted-foreground"><Repeat aria-hidden="true" className="mr-1 inline-block h-4 w-4 align-text-bottom" /> Ciclos completos</span>{' '}
           <span className="text-foreground">{completedCycles}</span>
         </div>
         

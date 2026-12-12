@@ -34,7 +34,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
       <div className="code-red-clock-stats grid grid-cols-2 divide-x divide-[#36404c] rounded-lg acls-glass">
         <div className="px-3 py-2">
           <p className="text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Tempo Total</p>
-          <div className={`font-mono text-2xl font-semibold leading-tight tabular-nums ${
+          <div data-testid="total-time" className={`code-red-total-time font-mono text-2xl font-semibold leading-tight tabular-nums ${
             isCycleEndingCritical ? 'text-emergency' : 'text-foreground'
           }`}>
             {formatTime(totalSeconds)}
@@ -46,7 +46,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
         </div>
       </div>
 
-      <div className={`acls-dial relative flex aspect-square w-[208px] max-w-full items-center justify-center self-center rounded-full border transition-colors duration-300 md:w-[200px] ${
+      <div data-testid="cycle-dial" className={`acls-dial code-red-precision-dial relative flex aspect-square max-w-full items-center justify-center self-center rounded-full border ${
         isCycleEndingCritical ? 'border-[#ff5b6e] text-[#ff5b6e]'
           : isCycleEndingWarning ? 'border-warning text-warning' : 'border-[#36404c] text-[#2ccbff]'
       }`}>
@@ -55,7 +55,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             isCycleEndingCritical ? 'motion-safe:animate-alert-blink' : 'motion-safe:animate-pulse'
           }`} />
         )}
-        <svg className="size-[95%] -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
+        <svg className="code-red-dial-rings size-[95%] -rotate-90" viewBox="0 0 192 192" fill="none" strokeWidth="8" aria-hidden="true">
           <circle cx="96" cy="96" r="84" stroke="#303945" />
           <circle cx="96" cy="96" r="72" stroke="#26313a" strokeWidth="7" />
           <circle cx="96" cy="96" r="72" stroke="#ff2d55" strokeWidth="7" strokeLinecap="round" className="code-red-inner-progress" pathLength="120" strokeDasharray="120" strokeDashoffset={Math.min(120, Math.max(0, remainingCycleTime))} />
@@ -63,19 +63,19 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
             className="acls-dial-progress motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
             pathLength="120" strokeDasharray="120" strokeDashoffset={120 - Math.min(120, Math.max(0, remainingCycleTime))} />
         </svg>
-        <div className="code-red-dial-center absolute inset-0 flex flex-col items-center justify-center gap-1">
+        <div className="code-red-dial-center">
           <div className="code-red-dial-cycle-row">
           <Heart aria-hidden="true" fill="currentColor" data-testid="cpr-heart" className={`h-6 w-6 ${
             compressionGuide ? 'cpr-heart text-[#ff5b6e]'
               : metronomeActive ? 'text-[#ff5b6e]/70' : 'text-[#677382]'
           }`} />
-          <span className="code-red-cycle-label">CICLO {currentCycle}</span>
+          <span data-testid="cycle-number" className="code-red-cycle-label">Ciclo {currentCycle}</span>
           </div>
-          <span className={`acls-dial-time font-semibold tracking-tight tabular-nums transition-colors duration-300 ${
+          <span data-testid="cycle-time" role="timer" aria-label="Tempo restante do ciclo" aria-live="off" className={`acls-dial-time font-semibold tabular-nums ${
             isCycleEndingCritical ? 'text-[#ff5b6e]' : isCycleEndingWarning ? 'text-warning' : 'text-[#f5f7fb]'
           }`}>{formatTime(remainingCycleTime)}</span>
-          <p className="code-red-dial-caption text-xs font-medium uppercase tracking-wide text-[#b9c2cf]">Restante do Ciclo</p>
-          <span className="code-red-cycle-chip">{completedCycles} completos</span>
+          <p className="code-red-dial-caption text-[#b9c2cf]">Restante do ciclo</p>
+          <span data-testid="completed-cycles" className="code-red-cycle-chip">{completedCycles} completos</span>
         </div>
       </div>
       <div className="code-red-dial-meta"><span>Metrônomo <strong>{metronomeActive ? "110 BPM" : "Desligado"}</strong></span><span>Tempo do ciclo <strong>2 min</strong></span><span className="code-red-percent">Restante <strong>{Math.round(Math.max(0, Math.min(120, remainingCycleTime)) / 120 * 100)}%</strong></span></div>

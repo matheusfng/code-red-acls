@@ -77,7 +77,7 @@ export const ReportActions: React.FC<ReportActionsProps> = ({
             </div>
 
             {/* Quick Action Buttons */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            <div className="code-red-report-grid grid grid-cols-2 gap-2 pt-1">
               <Button
                 onClick={onShowReport}
                 variant="outline"

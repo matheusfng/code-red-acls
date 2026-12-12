@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import { Pause } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 interface PulseCheckAlertProps {
@@ -6,7 +7,7 @@ interface PulseCheckAlertProps {
   pulseCheckSeconds: number;
 }
 
-const pulseCheckTitle = '⏸️ PARAR MASSAGEM';
+const pulseCheckTitle = 'PARAR MASSAGEM';
 const pulseCheckInstruction = 'CHECAR PULSO E TROCAR PESSOA';
 
 export const PulseCheckAlert: React.FC<PulseCheckAlertProps> = ({
@@ -29,7 +30,7 @@ export const PulseCheckAlert: React.FC<PulseCheckAlertProps> = ({
           <Card className="rounded-lg border border-[#FF5B6E] bg-[#191C22] text-[#F5F7FB] shadow-none motion-safe:animate-fade-in">
             <CardContent className="flex flex-col items-center gap-2 p-4 text-center">
               <h2 className="text-2xl font-bold leading-tight text-[#FF5B6E] md:text-3xl">
-                {pulseCheckTitle}
+                <Pause className="mr-2 inline-block h-5 w-5" aria-hidden="true" />{pulseCheckTitle}
               </h2>
               <p className="text-base font-semibold leading-snug md:text-lg">
                 {pulseCheckInstruction}
